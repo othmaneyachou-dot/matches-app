@@ -73,6 +73,20 @@ jobs:
         run: |
           P=gto-app/gto-native-player
           mkdir -p $P/src/android $P/www
+          cat > $P/package.json << 'EOF'
+          {
+            "name": "gto-native-player",
+            "version": "1.0.0",
+            "description": "GTO Native ExoPlayer Plugin",
+            "cordova": {
+              "id": "gto-native-player",
+              "platforms": ["android"]
+            },
+            "keywords": ["cordova", "exoplayer", "gto"],
+            "author": "GTO",
+            "license": "MIT"
+          }
+          EOF
           cat > $P/plugin.xml << 'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
           <plugin xmlns="http://apache.org/cordova/ns/plugins/1.0" id="gto-native-player" version="1.0.0">
