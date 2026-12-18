@@ -10,13 +10,15 @@
 :root { --bg:#0b1020; --bg-soft:#121a33; --surface:#16203d; --surface-2:#1d2948; --border:#2a3760; --primary:#4f8cff; --primary-2:#7aa7ff; --amber:#ffb84d; --text:#eef2ff; --muted:#8f9bc4; --live:#ff4757; }
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Tajawal',sans-serif; }
 body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:76px; overflow-x:hidden; }
-header { padding:16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(11,16,32,0.9); backdrop-filter:blur(16px); z-index:30; border-bottom:1px solid var(--border); }
-.brand { display:flex; align-items:center; gap:10px; }
-.brand .logo { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--primary),var(--amber)); display:flex; align-items:center; justify-content:center; }
-.brand .logo svg { width:20px; height:20px; color:#0b1020; }
-.brand h1 { font-size:20px; font-weight:800; background:linear-gradient(135deg,var(--primary-2),var(--amber)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-#search { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:9px 14px; border-radius:18px; font-size:13px; width:140px; outline:none; }
+body[dir="ltr"] { font-family:-apple-system,'Segoe UI',sans-serif; }
+header { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(11,16,32,0.92); backdrop-filter:blur(16px); z-index:30; border-bottom:1px solid var(--border); gap:8px; }
+.brand { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+.brand .logo { width:32px; height:32px; border-radius:10px; background:linear-gradient(135deg,var(--primary),var(--amber)); display:flex; align-items:center; justify-content:center; }
+.brand .logo svg { width:18px; height:18px; color:#0b1020; }
+.brand h1 { font-size:18px; font-weight:800; background:linear-gradient(135deg,var(--primary-2),var(--amber)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+#search { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:16px; font-size:13px; width:120px; outline:none; flex:1; min-width:80px; }
 #search:focus { border-color:var(--primary); }
+#langSelect { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:8px 6px; border-radius:10px; font-size:12px; outline:none; }
 .hero { margin:12px 16px; padding:18px; border-radius:18px; background:linear-gradient(135deg,#1b2a57,#121a33); border:1px solid var(--border); }
 .hero h2 { font-size:17px; font-weight:800; margin-bottom:6px; }
 .hero p { font-size:12.5px; color:var(--muted); line-height:1.6; }
@@ -52,9 +54,11 @@ header { padding:16px; display:flex; justify-content:space-between; align-items:
 .nav-item.active { color:var(--primary-2); }
 #player { display:none; position:fixed; inset:0; background:#000; z-index:100; }
 #player video, #player iframe { width:100%; height:100%; border:none; background:#000; }
-#top-bar { position:absolute; top:0; right:0; left:0; padding:12px 16px; display:flex; align-items:center; gap:12px; background:linear-gradient(180deg,rgba(0,0,0,0.85),transparent); z-index:110; }
-#back { background:rgba(22,32,61,0.92); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer; }
-#pTitle { font-size:15px; font-weight:700; color:#fff; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#top-bar { position:absolute; top:0; right:0; left:0; padding:12px 16px; display:flex; align-items:center; gap:10px; background:linear-gradient(180deg,rgba(0,0,0,0.85),transparent); z-index:110; flex-wrap:wrap; }
+#back { background:rgba(22,32,61,0.92); color:var(--text); border:1px solid var(--border); padding:8px 12px; border-radius:8px; font-size:13px; cursor:pointer; }
+#pTitle { font-size:14px; font-weight:700; color:#fff; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:100px; }
+.player-actions { display:flex; gap:6px; }
+.player-actions button { background:rgba(22,32,61,0.92); color:var(--text); border:1px solid var(--border); padding:6px 10px; border-radius:8px; font-size:12px; cursor:pointer; }
 #loading { display:none; position:absolute; inset:0; align-items:center; justify-content:center; color:var(--primary-2); font-size:14px; background:rgba(0,0,0,0.65); z-index:105; }
 .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:120; align-items:flex-end; }
 .modal.show { display:flex; }
@@ -67,6 +71,8 @@ header { padding:16px; display:flex; justify-content:space-between; align-items:
 .help-card p { font-size:13px; color:var(--muted); line-height:1.7; }
 .help-card a { color:var(--primary-2); text-decoration:none; font-weight:700; }
 #empty { grid-column:1/-1; text-align:center; padding:50px 20px; color:var(--muted); }
+.lang-modal .lang-btn { display:block; width:100%; text-align:center; background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:12px; border-radius:12px; margin-bottom:10px; font-size:14px; font-weight:700; cursor:pointer; }
+.lang-modal .lang-btn.active { border-color:var(--primary); color:var(--primary-2); }
 </style>
 </head>
 <body>
@@ -79,6 +85,7 @@ header { padding:16px; display:flex; justify-content:space-between; align-items:
     <h1>Orbit Play</h1>
   </div>
   <input id="search" placeholder="بحث...">
+  <button id="langBtn" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 10px;border-radius:10px;font-size:12px;cursor:pointer;">🌐</button>
 </header>
 
 <div id="page-home" class="page active">
@@ -113,45 +120,44 @@ header { padding:16px; display:flex; justify-content:space-between; align-items:
   <div class="loader" id="anLoader">جاري تحميل المزيد...</div>
 </div>
 
+<div id="page-favs" class="page">
+  <div class="hero" style="margin-top:12px;">
+    <h2>المفضلة</h2>
+    <p>كل ما حفظته يظهر هنا تلقائياً.</p>
+  </div>
+  <div class="grid" id="favGrid"></div>
+</div>
+
 <div id="page-help" class="page">
   <div class="hero" style="margin-top:12px;">
     <h2>المساعدة والدعم</h2>
     <p>كل ما تحتاج معرفته لاستخدام التطبيق.</p>
   </div>
   <div class="help-card"><h4>كيف أشغّل قناة مباشرة؟</h4><p>تبويب "قنوات" ← اختر القناة ← ستفتح في المشغل فوراً.</p></div>
-  <div class="help-card"><h4>كيف أشاهد فيلماً أو أنمي؟</h4><p>تبويب "أفلام" أو "أنمي" ← اضغط البوستر ← اختر سيرفر التشغيل.</p></div>
-  <div class="help-card"><h4>البحث لا يعمل؟</h4><p>ابحث داخل تبويب الأفلام أو الأنمي بالاسم الإنجليزي أو العربي، ثم اضغط Enter.</p></div>
-  <div class="help-card"><h4>كيف أحفظ المفضلة؟</h4><p>اضغط القلب ♥ على البوستر — يُحفظ على هاتفك.</p></div>
+  <div class="help-card"><h4>كيف أشاهد فيلماً أو أنمي؟</h4><p>تبويب "أفلام" أو "أنمي" ← اضغط البوستر ← اختر السيرفر والصوت والترجمة.</p></div>
+  <div class="help-card"><h4>كيف أغير اللغة؟</h4><p>اضغط زر 🌐 في الأعلى واختر اللغة — تتغير عناوين الأفلام والأنمي واتجاه التطبيق.</p></div>
+  <div class="help-card"><h4>كيف أحفظ المفضلة؟</h4><p>اضغط القلب ♥ على البوستر — يظهر في تبويب "المفضلة".</p></div>
   <div class="help-card"><h4>للتواصل</h4><p>تلغرام: <a href="https://t.me/cyber7tech_dz" target="_blank">t.me/cyber7tech_dz</a></p></div>
 </div>
 
 <nav class="bottom-nav">
-  <button class="nav-item active" data-page="home">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
-    الرئيسية
-  </button>
-  <button class="nav-item" data-page="channels">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
-    قنوات
-  </button>
-  <button class="nav-item" data-page="movies">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="3"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
-    أفلام
-  </button>
-  <button class="nav-item" data-page="anime">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.5 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.5 9 8.5 12 2"/></svg>
-    أنمي
-  </button>
-  <button class="nav-item" data-page="help">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.2-3 4"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor"/></svg>
-    مساعدة
-  </button>
+  <button class="nav-item active" data-page="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>الرئيسية</button>
+  <button class="nav-item" data-page="channels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>قنوات</button>
+  <button class="nav-item" data-page="movies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="3"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>أفلام</button>
+  <button class="nav-item" data-page="anime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.5 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.5 9 8.5 12 2"/></svg>أنمي</button>
+  <button class="nav-item" data-page="favs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>مفضلة</button>
+  <button class="nav-item" data-page="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.2-3 4"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor"/></svg>مساعدة</button>
 </nav>
 
 <div id="player">
   <div id="top-bar">
     <button id="back">رجوع</button>
     <div id="pTitle"></div>
+    <div class="player-actions">
+      <button id="serverBtn">سيرفر</button>
+      <button id="audioBtn">صوت</button>
+      <button id="subBtn">ترجمة</button>
+    </div>
   </div>
   <div id="loading">جاري التحميل...</div>
   <video id="video" controls playsinline></video>
@@ -161,10 +167,37 @@ header { padding:16px; display:flex; justify-content:space-between; align-items:
 <div class="modal" id="serverModal">
   <div class="modal-box">
     <h3>اختر سيرفر التشغيل</h3>
-    <p>إذا لم يعمل أحد السيرفرات، جرّب الآخر.</p>
-    <button class="server-btn" data-src="https://vidsrc.to/embed">Vidsrc (سريع)</button>
-    <button class="server-btn" data-src="https://vidsrc.me/embed">Vidsrc.me (بديل)</button>
-    <button class="server-btn" data-src="https://embed.su/embed">Embed.su (جودة عالية)</button>
+    <button class="server-btn" data-src="https://vidsrc.to/embed">Vidsrc</button>
+    <button class="server-btn" data-src="https://vidsrc.me/embed">Vidsrc.me</button>
+    <button class="server-btn" data-src="https://embed.su/embed">Embed.su</button>
+  </div>
+</div>
+
+<div class="modal" id="langModal">
+  <div class="modal-box lang-modal">
+    <h3>اختر لغة الواجهة</h3>
+    <button class="lang-btn" data-lang="ar">العربية</button>
+    <button class="lang-btn" data-lang="en">English</button>
+    <button class="lang-btn" data-lang="fr">Français</button>
+    <button class="lang-btn" data-lang="es">Español</button>
+  </div>
+</div>
+
+<div class="modal" id="audioModal">
+  <div class="modal-box">
+    <h3>اختر لغة الصوت</h3>
+    <button class="server-btn" data-audio="original">اللغة الأصلية</button>
+    <button class="server-btn" data-audio="en">English</button>
+    <button class="server-btn" data-audio="ar">العربية</button>
+  </div>
+</div>
+
+<div class="modal" id="subModal">
+  <div class="modal-box">
+    <h3>اختر الترجمة</h3>
+    <button class="server-btn" data-sub="ar">العربية</button>
+    <button class="server-btn" data-sub="en">English</button>
+    <button class="server-btn" data-sub="off">بدون ترجمة</button>
   </div>
 </div>
 
@@ -189,16 +222,10 @@ const movieCats = [
   { name:'الأكثر شعبية', id:'popular' },
   { name:'الأعلى تقييماً', id:'top_rated' },
   { name:'قادمة قريباً', id:'upcoming' },
-  { name:'أكشن', id:28 },
-  { name:'دراما', id:18 },
-  { name:'رعب', id:27 },
-  { name:'كوميديا', id:35 },
-  { name:'خيال علمي', id:878 },
-  { name:'أنيميشن', id:16 },
-  { name:'جريمة', id:80 },
-  { name:'مغامرة', id:12 }
+  { name:'أكشن', id:28 }, { name:'دراما', id:18 }, { name:'رعب', id:27 },
+  { name:'كوميديا', id:35 }, { name:'خيال علمي', id:878 }, { name:'أنيميشن', id:16 },
+  { name:'جريمة', id:80 }, { name:'مغامرة', id:12 }
 ];
-
 const animeCats = [
   { name:'الأكثر شعبية', id:'popular' },
   { name:'الأعلى تقييماً', id:'top_rated' },
@@ -213,13 +240,57 @@ const loading = document.getElementById('loading');
 const searchEl = document.getElementById('search');
 
 let currentType='movie', currentId=null;
+let currentServer='https://vidsrc.to/embed';
+let currentAudio='original', currentSub='ar';
 let homePage=1, moviePage=1, animePage=1;
 let activeMovieCat='popular', activeAnimeCat='popular';
 let homeLoading=false, movieLoading=false, animeLoading=false;
 let homeSearchMode=false, movieSearchMode=false, animeSearchMode=false;
+let userLang = localStorage.getItem('uiLang') || 'ar';
+
+function applyLang(lang){
+  userLang = lang;
+  localStorage.setItem('uiLang', lang);
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'ar' || lang === 'he') ? 'rtl' : 'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active', b.dataset.lang===lang));
+}
+applyLang(userLang);
+
+document.getElementById('langBtn').onclick = () => document.getElementById('langModal').classList.add('show');
+document.querySelectorAll('.lang-btn').forEach(b=>{
+  b.onclick = () => {
+    applyLang(b.dataset.lang);
+    document.getElementById('langModal').classList.remove('show');
+    // reload data with new language
+    loadHome(true);
+  };
+});
+document.getElementById('langModal').onclick = (e)=>{ if(e.target.id==='langModal') e.target.classList.remove('show'); };
+
+document.getElementById('audioBtn').onclick = () => document.getElementById('audioModal').classList.add('show');
+document.querySelectorAll('#audioModal .server-btn').forEach(b=>{
+  b.onclick = () => {
+    currentAudio = b.dataset.audio;
+    document.getElementById('audioModal').classList.remove('show');
+    rebuildEmbed();
+  };
+});
+document.getElementById('audioModal').onclick = (e)=>{ if(e.target.id==='audioModal') e.target.classList.remove('show'); };
+
+document.getElementById('subBtn').onclick = () => document.getElementById('subModal').classList.add('show');
+document.querySelectorAll('#subModal .server-btn').forEach(b=>{
+  b.onclick = () => {
+    currentSub = b.dataset.sub;
+    document.getElementById('subModal').classList.remove('show');
+    rebuildEmbed();
+  };
+});
+document.getElementById('subModal').onclick = (e)=>{ if(e.target.id==='subModal') e.target.classList.remove('show'); };
 
 async function tmdb(path) {
-  const res = await fetch('https://api.themoviedb.org/3' + path + (path.includes('?')?'&':'?') + 'api_key=' + TMDB_KEY + '&language=ar');
+  const lang = userLang === 'ar' ? 'ar' : (userLang === 'fr' ? 'fr-FR' : (userLang === 'es' ? 'es-ES' : 'en-US'));
+  const res = await fetch('https://api.themoviedb.org/3' + path + (path.includes('?')?'&':'?') + 'api_key=' + TMDB_KEY + '&language=' + lang);
   return res.json();
 }
 
@@ -251,13 +322,15 @@ function appendPosters(containerId, list, type, replace) {
   const favs=getFavs();
   if(!list.length && box.children.length===0){ box.innerHTML='<div id="empty">لا توجد نتائج</div>'; return; }
   list.forEach(m=>{
-    const title=m.title||m.name;
+    const title = m.title || m.name;
+    const originalTitle = m.original_title || m.original_name;
     const year=(m.release_date||m.first_air_date||'').slice(0,4);
     const img=m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:'https://via.placeholder.com/342x513/16203d/8f9bc4?text=No+Image';
     const isFav=favs.includes(m.id);
     const d=document.createElement('div');
     d.className='poster';
-    d.innerHTML='<div class="poster-wrap"><img src="'+img+'" loading="lazy"><span class="rating">★ '+(m.vote_average?m.vote_average.toFixed(1):'0.0')+'</span><button class="fav-btn '+(isFav?'on':'')+'">♥</button></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div></div>';
+    const sub = (userLang !== 'ar') && originalTitle && originalTitle !== title ? `<div class="meta">${originalTitle}</div>` : '';
+    d.innerHTML='<div class="poster-wrap"><img src="'+img+'" loading="lazy"><span class="rating">★ '+(m.vote_average?m.vote_average.toFixed(1):'0.0')+'</span><button class="fav-btn '+(isFav?'on':'')+'">♥</button></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div>'+sub+'</div>';
     d.querySelector('.fav-btn').onclick=(e)=>{ e.stopPropagation(); toggleFav(m.id); d.querySelector('.fav-btn').classList.toggle('on'); };
     d.onclick=()=>showServerModal(type,m.id,title);
     box.appendChild(d);
@@ -282,141 +355,4 @@ async function loadHome(reset){
 
 async function loadMovies(reset, searchMode){
   if(movieLoading) return;
-  if(reset){ moviePage=1; movieSearchMode=false; document.getElementById('mvGrid').innerHTML=''; }
-  if(searchMode) movieSearchMode=true;
-  movieLoading=true;
-  const loader=document.getElementById('mvLoader'); loader.classList.add('show');
-  let data;
-  const q=searchEl.value.trim();
-  if(q && movieSearchMode){
-    data=await tmdb('/search/movie?query='+encodeURIComponent(q)+'&page='+moviePage);
-  } else {
-    data=(typeof activeMovieCat==='string')?await tmdb('/movie/'+activeMovieCat+'?page='+moviePage):await tmdb('/discover/movie?with_genres='+activeMovieCat+'&sort_by=popularity.desc&page='+moviePage);
-  }
-  appendPosters('mvGrid',data.results||[],'movie',false);
-  moviePage++;
-  loader.classList.remove('show');
-  movieLoading=false;
-}
-
-async function loadAnime(reset, searchMode){
-  if(animeLoading) return;
-  if(reset){ animePage=1; animeSearchMode=false; document.getElementById('anGrid').innerHTML=''; }
-  if(searchMode) animeSearchMode=true;
-  animeLoading=true;
-  const loader=document.getElementById('anLoader'); loader.classList.add('show');
-  let data;
-  const q=searchEl.value.trim();
-  if(q && animeSearchMode){
-    data=await tmdb('/search/tv?query='+encodeURIComponent(q)+'&page='+animePage);
-  } else {
-    data=await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc&page='+animePage);
-  }
-  appendPosters('anGrid',data.results||[],'tv',false);
-  animePage++;
-  loader.classList.remove('show');
-  animeLoading=false;
-}
-
-function showServerModal(type,id,title){
-  currentType=type; currentId=id;
-  document.getElementById('pTitle').textContent=title;
-  document.getElementById('serverModal').classList.add('show');
-}
-
-document.querySelectorAll('.server-btn').forEach(b=>{
-  b.onclick=()=>{
-    const base=b.dataset.src;
-    document.getElementById('serverModal').classList.remove('show');
-    player.style.display='block';
-    video.style.display='none'; video.pause(); video.src='';
-    frame.style.display='block';
-    frame.src=base+'/'+currentType+'/'+currentId;
-    loading.style.display='none';
-  };
-});
-document.getElementById('serverModal').onclick=(e)=>{ if(e.target.id==='serverModal') e.target.classList.remove('show'); };
-
-function openChannel(c){
-  pTitle.textContent=c.name;
-  player.style.display='block';
-  frame.style.display='none';
-  video.style.display='block';
-  video.src=c.url;
-  loading.style.display='flex';
-  video.onloadeddata=()=>loading.style.display='none';
-  video.play().catch(()=>{});
-}
-
-document.getElementById('back').onclick=()=>{
-  video.pause(); video.src=''; frame.src='';
-  player.style.display='none';
-};
-
-function renderCats(elId, items, active, onClick){
-  const el=document.getElementById(elId); el.innerHTML='';
-  items.forEach(item=>{
-    const b=document.createElement('button');
-    b.className='cat'+(item.id===active?' active':'');
-    b.textContent=item.name;
-    b.onclick=()=>onClick(item.id);
-    el.appendChild(b);
-  });
-}
-
-function setMovieCat(id){
-  activeMovieCat=id;
-  renderCats('mvCats',movieCats,activeMovieCat,setMovieCat);
-  loadMovies(true,false);
-}
-function setAnimeCat(id){
-  activeAnimeCat=id;
-  renderCats('anCats',animeCats,activeAnimeCat,setAnimeCat);
-  loadAnime(true,false);
-}
-
-document.querySelectorAll('.nav-item').forEach(n=>{
-  n.onclick=()=>{
-    document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
-    n.classList.add('active');
-    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-    document.getElementById('page-'+n.dataset.page).classList.add('active');
-    window.scrollTo(0,0);
-    if(n.dataset.page==='home') loadHome(true);
-    if(n.dataset.page==='channels') renderChannelGrid('chGrid','All');
-    if(n.dataset.page==='movies'){
-      renderCats('mvCats',movieCats,activeMovieCat,setMovieCat);
-      loadMovies(true,false);
-    }
-    if(n.dataset.page==='anime'){
-      renderCats('anCats',animeCats,activeAnimeCat,setAnimeCat);
-      loadAnime(true,false);
-    }
-  };
-});
-
-searchEl.addEventListener('keydown',(e)=>{
-  if(e.key==='Enter'){
-    const q=searchEl.value.trim();
-    if(!q) return;
-    if(document.getElementById('page-home').classList.contains('active')){ homeSearchMode=true; loadHome(true); }
-    else if(document.getElementById('page-movies').classList.contains('active')){ loadMovies(true,true); }
-    else if(document.getElementById('page-anime').classList.contains('active')){ loadAnime(true,true); }
-    else if(document.getElementById('page-channels').classList.contains('active')){ renderChannelGrid('chGrid','All'); }
-  }
-});
-
-window.addEventListener('scroll',()=>{
-  if(window.innerHeight + window.scrollY >= document.body.offsetHeight - 300){
-    if(document.getElementById('page-home').classList.contains('active')) loadHome(false);
-    else if(document.getElementById('page-movies').classList.contains('active')) loadMovies(false,false);
-    else if(document.getElementById('page-anime').classList.contains('active')) loadAnime(false,false);
-  }
-});
-
-renderCats('chCats',[{name:'الكل',id:'All'},...new Set(channels.map(c=>c.cat))].map(c=>typeof c==='string'?{name:c,id:c}:c),'All',(id)=>renderChannelGrid('chGrid',id));
-renderChannelGrid('chGrid','All');
-loadHome(true);
-</script>
-</body>
-</html>
+  if
