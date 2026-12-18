@@ -12,7 +12,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 20
         uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -23,35 +23,42 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Cordova
-        run: npm install -g cordova
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Cordova 12 + cordova-android 12
+        run: |
+          npm install -g cordova@12.0.0
+          cordova --version
 
       - name: Create Cordova project
-        run: cordova create gto-app com.gto.stream "GTO"
-
-      - name: Add Android platform
-        run: cd gto-app && cordova platform add android
+        run: |
+          cordova create gto-app com.gto.stream "GTO"
+          cd gto-app
+          cordova platform add android@12.0.1
 
       - name: Copy index.html into www
         run: |
           rm -rf gto-app/www/*
           cp index.html gto-app/www/index.html
 
-      - name: Patch AndroidManifest for internet & cleartext
+      - name: Patch AndroidManifest
         run: |
           cd gto-app/platforms/android/app/src/main
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application android:usesCleartextTraffic="true"|' AndroidManifest.xml
 
-      - name: Build Debug APK
+      - name: Build Debug APK with Cordova
         run: |
-          cd gto-app/platforms/android
-          chmod +x ./gradlew
-          ./gradlew assembleDebug --no-daemon
+          cd gto-app
+          cordova build android --debug --no-telemetry
 
-      - name: Copy APK to release folder
+      - name: Locate and copy APK
         run: |
           mkdir -p release
-          cp gto-app/platforms/android/app/build/outputs/apk/debug/app-debug.apk release/GTO-v1.apk
+          APK=$(find gto-app/platforms/android -name "app-debug.apk" | head -n 1)
+          echo "Found APK: $APK"
+          cp "$APK" release/GTO-v1.apk
+          ls -la release/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
