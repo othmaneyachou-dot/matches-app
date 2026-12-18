@@ -3,66 +3,191 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Freddy Stream</title>
-<meta name="theme-color" content="#120e0a">
+<title>Orbit Play</title>
+<meta name="theme-color" content="#0b1020">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#0f0b08; --surface:#19130e; --surface-2:#241c14; --border:#33271b; --gold:#d4a574; --gold-soft:#e8dcc8; --muted:#8a7a66; --accent:#c0392b; }
-* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-body { background:var(--bg); color:var(--gold-soft); font-family:-apple-system,'Segoe UI',sans-serif; min-height:100vh; padding-bottom:70px; }
-header { padding:16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(15,11,8,0.96); backdrop-filter:blur(10px); z-index:20; border-bottom:1px solid var(--border); }
+:root {
+  --bg: #0b1020;
+  --bg-soft: #121a33;
+  --surface: #16203d;
+  --surface-2: #1d2948;
+  --border: #2a3760;
+  --primary: #4f8cff;
+  --primary-2: #7aa7ff;
+  --amber: #ffb84d;
+  --text: #eef2ff;
+  --muted: #8f9bc4;
+  --live: #ff4757;
+  --green: #2ed573;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Tajawal', sans-serif; }
+body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:76px; overflow-x:hidden; }
+body::before { content:''; position:fixed; top:-120px; right:-120px; width:320px; height:320px; background:radial-gradient(circle, rgba(79,140,255,0.22), transparent 70%); pointer-events:none; z-index:0; }
+body::after { content:''; position:fixed; bottom:60px; left:-140px; width:300px; height:300px; background:radial-gradient(circle, rgba(255,184,77,0.14), transparent 70%); pointer-events:none; z-index:0; }
+
+header { padding:16px 16px 12px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(11,16,32,0.86); backdrop-filter:blur(16px); z-index:30; border-bottom:1px solid var(--border); }
 .brand { display:flex; align-items:center; gap:10px; }
-.brand svg { width:28px; height:28px; color:var(--gold); }
-.brand h1 { font-size:19px; color:var(--gold); }
-#search { background:var(--surface); border:1px solid var(--border); color:var(--gold-soft); padding:9px 14px; border-radius:20px; font-size:13px; width:150px; outline:none; }
-#search:focus { border-color:var(--gold); }
-.tabs { display:flex; gap:8px; padding:12px 16px 6px; overflow-x:auto; scrollbar-width:none; }
-.tabs::-webkit-scrollbar { display:none; }
-.tab { background:var(--surface); color:var(--muted); border:1px solid var(--border); padding:8px 16px; border-radius:20px; font-size:13px; white-space:nowrap; cursor:pointer; display:flex; align-items:center; gap:6px; }
-.tab.active { background:var(--gold); color:#1a1410; border-color:var(--gold); font-weight:700; }
-.cats { display:flex; gap:8px; padding:8px 16px 10px; overflow-x:auto; scrollbar-width:none; }
+.brand .logo { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, var(--primary), var(--amber)); display:flex; align-items:center; justify-content:center; box-shadow:0 4px 16px rgba(79,140,255,0.4); }
+.brand .logo svg { width:20px; height:20px; color:#0b1020; }
+.brand h1 { font-size:20px; font-weight:800; background:linear-gradient(135deg, var(--primary-2), var(--amber)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+#search { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:9px 14px; border-radius:18px; font-size:13px; width:135px; outline:none; }
+#search:focus { border-color:var(--primary); }
+
+.hero { margin:12px 16px; padding:18px; border-radius:18px; background:linear-gradient(135deg, #1b2a57, #121a33); border:1px solid var(--border); position:relative; overflow:hidden; }
+.hero::after { content:''; position:absolute; top:-40px; left:-40px; width:150px; height:150px; background:radial-gradient(circle, rgba(79,140,255,0.35), transparent 70%); }
+.hero h2 { font-size:17px; font-weight:800; margin-bottom:6px; position:relative; z-index:1; }
+.hero p { font-size:12.5px; color:var(--muted); line-height:1.6; position:relative; z-index:1; }
+.hero .badges { display:flex; gap:8px; margin-top:12px; position:relative; z-index:1; flex-wrap:wrap; }
+.badge { background:rgba(79,140,255,0.18); color:var(--primary-2); padding:4px 10px; border-radius:12px; font-size:11px; font-weight:600; border:1px solid rgba(79,140,255,0.3); }
+
+.page { display:none; }
+.page.active { display:block; }
+
+.cats { display:flex; gap:8px; padding:4px 16px 10px; overflow-x:auto; scrollbar-width:none; }
 .cats::-webkit-scrollbar { display:none; }
-.cat { background:var(--surface-2); color:var(--gold-soft); border:1px solid var(--border); padding:6px 12px; border-radius:16px; font-size:12px; white-space:nowrap; cursor:pointer; }
-.cat.active { background:var(--gold); color:#1a1410; font-weight:600; border-color:var(--gold); }
-#grid { padding:4px 16px 24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
-.ch-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; position:relative; }
-.ch-card:active { border-color:var(--gold); }
-.ch-card .name { font-size:14px; font-weight:600; margin-bottom:4px; line-height:1.3; }
+.cat { background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:7px 14px; border-radius:14px; font-size:12px; white-space:nowrap; cursor:pointer; }
+.cat.active { background:var(--primary); color:#fff; font-weight:700; border-color:var(--primary); }
+
+.grid { padding:4px 16px 20px; display:grid; grid-template-columns:repeat(auto-fill, minmax(138px, 1fr)); gap:12px; position:relative; z-index:1; }
+.ch-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; cursor:pointer; position:relative; transition:transform 0.15s, border-color 0.2s; }
+.ch-card:active { transform:scale(0.97); border-color:var(--primary); }
+.ch-card .name { font-size:14px; font-weight:700; margin-bottom:4px; line-height:1.3; }
 .ch-card .cat-name { font-size:11px; color:var(--muted); }
-.live { position:absolute; top:10px; left:10px; background:var(--accent); color:#fff; font-size:9px; padding:2px 6px; border-radius:3px; font-weight:700; display:flex; align-items:center; gap:3px; }
-.poster { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; }
-.poster:active { border-color:var(--gold); }
+.live { position:absolute; top:10px; left:10px; background:var(--live); color:#fff; font-size:9px; padding:2px 6px; border-radius:4px; font-weight:800; }
+.poster { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; cursor:pointer; transition:transform 0.15s, border-color 0.2s; position:relative; }
+.poster:active { transform:scale(0.97); border-color:var(--primary); }
 .poster-wrap { position:relative; }
-.poster img { width:100%; aspect-ratio:2/3; object-fit:cover; display:block; background:#1e1710; }
-.rating { position:absolute; top:8px; right:8px; background:rgba(15,11,8,0.85); color:var(--gold); font-size:11px; font-weight:700; padding:2px 6px; border-radius:4px; }
+.poster img { width:100%; aspect-ratio:2/3; object-fit:cover; display:block; background:#101830; }
+.rating { position:absolute; top:8px; right:8px; background:rgba(11,16,32,0.85); color:var(--amber); font-size:11px; font-weight:800; padding:2px 6px; border-radius:5px; }
+.fav-btn { position:absolute; top:8px; left:8px; width:28px; height:28px; border-radius:50%; background:rgba(11,16,32,0.8); border:1px solid var(--border); color:var(--muted); display:flex; align-items:center; justify-content:center; font-size:14px; }
+.fav-btn.on { color:var(--live); border-color:var(--live); }
 .poster .info { padding:8px 10px 10px; }
-.poster .title { font-size:13px; font-weight:600; line-height:1.25; margin-bottom:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.poster .title { font-size:13px; font-weight:700; line-height:1.25; margin-bottom:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .poster .meta { font-size:11px; color:var(--muted); }
+
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(18,26,51,0.95); backdrop-filter:blur(16px); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 4px 10px; z-index:40; }
+.nav-item { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; font-weight:600; cursor:pointer; padding:4px 8px; border-radius:10px; }
+.nav-item svg { width:21px; height:21px; }
+.nav-item.active { color:var(--primary-2); }
+.nav-item.active svg { filter:drop-shadow(0 0 6px rgba(79,140,255,0.6)); }
+
 #player { display:none; position:fixed; inset:0; background:#000; z-index:100; }
 #player video, #player iframe { width:100%; height:100%; border:none; background:#000; }
-#top-bar { position:absolute; top:0; right:0; left:0; padding:12px 16px; display:flex; align-items:center; gap:12px; background:linear-gradient(180deg,rgba(0,0,0,0.85),transparent); z-index:110; }
-#back { background:rgba(36,28,20,0.9); color:var(--gold-soft); border:1px solid var(--border); padding:8px 14px; border-radius:8px; font-size:14px; cursor:pointer; }
-#pTitle { font-size:15px; font-weight:600; color:#fff; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-#loading { display:none; position:absolute; inset:0; align-items:center; justify-content:center; color:var(--gold); font-size:14px; background:rgba(0,0,0,0.6); z-index:105; }
+#top-bar { position:absolute; top:0; right:0; left:0; padding:12px 16px; display:flex; align-items:center; gap:12px; background:linear-gradient(180deg, rgba(0,0,0,0.85), transparent); z-index:110; }
+#back { background:rgba(22,32,61,0.92); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer; }
+#pTitle { font-size:15px; font-weight:700; color:#fff; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#loading { display:none; position:absolute; inset:0; align-items:center; justify-content:center; color:var(--primary-2); font-size:14px; background:rgba(0,0,0,0.65); z-index:105; }
+
+.modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:120; align-items:flex-end; }
+.modal.show { display:flex; }
+.modal-box { background:var(--bg-soft); width:100%; max-height:85vh; overflow-y:auto; border-radius:20px 20px 0 0; border-top:1px solid var(--border); padding:18px 18px 26px; animation:slideUp 0.25s ease; }
+@keyframes slideUp { from { transform:translateY(100%); } to { transform:translateY(0); } }
+.modal-box h3 { font-size:17px; font-weight:800; margin-bottom:10px; color:var(--primary-2); }
+.modal-box p { font-size:13.5px; color:var(--muted); line-height:1.7; margin-bottom:10px; }
+.modal-box .server-btn { display:block; width:100%; text-align:center; background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:12px; border-radius:12px; margin-bottom:10px; font-size:14px; font-weight:700; cursor:pointer; }
+.modal-box .server-btn:active { border-color:var(--primary); }
+
+.help-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; margin:0 16px 12px; }
+.help-card h4 { font-size:14.5px; font-weight:800; color:var(--amber); margin-bottom:6px; }
+.help-card p { font-size:13px; color:var(--muted); line-height:1.7; }
+.help-card a { color:var(--primary-2); text-decoration:none; font-weight:700; }
 #empty { grid-column:1/-1; text-align:center; padding:50px 20px; color:var(--muted); }
 </style>
 </head>
 <body>
+
 <header>
   <div class="brand">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/><polygon points="10 11 15 14 10 17 10 11" fill="currentColor" stroke="none"/></svg>
-    <h1>Freddy Stream</h1>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="2" y="7" width="20" height="14" rx="3"/><polyline points="17 2 12 7 7 2"/><polygon points="10 11 15 14 10 17 10 11" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <h1>Orbit Play</h1>
   </div>
   <input id="search" placeholder="بحث...">
 </header>
 
-<div class="tabs" id="tabs">
-  <button class="tab active" data-tab="channels">قنوات مباشرة</button>
-  <button class="tab" data-tab="movies">أفلام</button>
-  <button class="tab" data-tab="anime">أنمي</button>
+<div id="page-home" class="page active">
+  <div class="hero">
+    <h2>مرحباً بك في Orbit Play</h2>
+    <p>قنوات مباشرة، أفلام، وأنمي في مكان واحد. تصميم مريح للعين ومشغل سريع بدون تعقيد.</p>
+    <div class="badges">
+      <span class="badge">قنوات مباشرة</span>
+      <span class="badge">آلاف الأفلام</span>
+      <span class="badge">أنمي مترجم</span>
+    </div>
+  </div>
+  <div class="cats" id="homeCats"></div>
+  <div class="grid" id="homeGrid"></div>
 </div>
 
-<div class="cats" id="cats"></div>
-<div id="grid"></div>
+<div id="page-channels" class="page">
+  <div class="cats" id="chCats"></div>
+  <div class="grid" id="chGrid"></div>
+</div>
+
+<div id="page-movies" class="page">
+  <div class="cats" id="mvCats"></div>
+  <div class="grid" id="mvGrid"></div>
+</div>
+
+<div id="page-anime" class="page">
+  <div class="grid" id="anGrid"></div>
+</div>
+
+<div id="page-help" class="page">
+  <div class="hero" style="margin-top:12px;">
+    <h2>المساعدة والدعم</h2>
+    <p>كل ما تحتاج معرفته لاستخدام التطبيق بشكل صحيح وسريع.</p>
+  </div>
+  <div class="help-card">
+    <h4>كيف أشغّل قناة مباشرة؟</h4>
+    <p>اذهب إلى تبويب "قنوات" في الأسفل، اختر القناة، وستفتح مباشرة في المشغل. إذا لم تعمل قناة، جرّب قناة أخرى لأن بعض الروابط قد تتوقف مؤقتاً.</p>
+  </div>
+  <div class="help-card">
+    <h4>كيف أشاهد فيلم أو أنمي؟</h4>
+    <p>افتح تبويب "أفلام" أو "أنمي"، اضغط على البوستر، اختر سيرفر التشغيل المناسب، وسيبدأ الفيديو. للأنمي يمكنك اختيار الموسم والحلقة.</p>
+  </div>
+  <div class="help-card">
+    <h4>لماذا لا يعمل الفيديو أحياناً؟</h4>
+    <p>بعض السيرفرات قد تكون بطيئة أو مغلقة. اضغط على "تغيير السيرفر" وجرّب سيرفراً آخر. تأكد أيضاً من اتصالك بالإنترنت.</p>
+  </div>
+  <div class="help-card">
+    <h4>كيف أحفظ الأفلام المفضلة؟</h4>
+    <p>اضغط على أيقونة القلب ♥ في أعلى البوستر. ستُحفظ تلقائياً على هاتفك ويمكنك الوصول إليها لاحقاً.</p>
+  </div>
+  <div class="help-card">
+    <h4>كيف أضيف التطبيق إلى الشاشة الرئيسية؟</h4>
+    <p>من متصفح Chrome: اضغط الثلاث نقاط ⋮ ← "إضافة إلى الشاشة الرئيسية". سيعمل كتطبيق حقيقي بأيقونة خاصة.</p>
+  </div>
+  <div class="help-card">
+    <h4>للتواصل والاستفسار</h4>
+    <p>إذا كان لديك سؤال أو اقتراح، تواصل معنا عبر التلغرام: <a href="https://t.me/cyber7tech_dz" target="_blank">t.me/cyber7tech_dz</a></p>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+    الرئيسية
+  </button>
+  <button class="nav-item" data-page="channels">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
+    قنوات
+  </button>
+  <button class="nav-item" data-page="movies">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="3"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></svg>
+    أفلام
+  </button>
+  <button class="nav-item" data-page="anime">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.5 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.5 9 8.5 12 2"/></svg>
+    أنمي
+  </button>
+  <button class="nav-item" data-page="help">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.2-3 4"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor"/></svg>
+    مساعدة
+  </button>
+</nav>
 
 <div id="player">
   <div id="top-bar">
@@ -72,6 +197,16 @@ header { padding:16px; display:flex; justify-content:space-between; align-items:
   <div id="loading">جاري التحميل...</div>
   <video id="video" controls playsinline></video>
   <iframe id="frame" allowfullscreen style="display:none"></iframe>
+</div>
+
+<div class="modal" id="serverModal">
+  <div class="modal-box">
+    <h3>اختر سيرفر التشغيل</h3>
+    <p>إذا لم يعمل أحد السيرفرات، جرّب الآخر.</p>
+    <button class="server-btn" data-src="https://vidsrc.to/embed">Vidsrc (سريع)</button>
+    <button class="server-btn" data-src="https://vidsrc.me/embed">Vidsrc.me (بديل)</button>
+    <button class="server-btn" data-src="https://embed.su/embed">Embed.su (جودة عالية)</button>
+  </div>
 </div>
 
 <script>
@@ -101,98 +236,87 @@ const movieCats = [
   { name:'خيال علمي', id:878 }
 ];
 
-const grid = document.getElementById('grid');
-const catsEl = document.getElementById('cats');
-const searchEl = document.getElementById('search');
-const player = document.getElementById('player');
 const video = document.getElementById('video');
 const frame = document.getElementById('frame');
+const player = document.getElementById('player');
 const pTitle = document.getElementById('pTitle');
 const loading = document.getElementById('loading');
-let activeTab = 'channels';
-let activeCat = 'All';
-let currentList = [];
+const searchEl = document.getElementById('search');
+
 let currentType = 'movie';
+let currentId = null;
+let movieList = [];
+let animeList = [];
+let activeMovieCat = 'popular';
 
 async function tmdb(path) {
   const res = await fetch('https://api.themoviedb.org/3' + path + (path.includes('?') ? '&' : '?') + 'api_key=' + TMDB_KEY + '&language=ar');
   return res.json();
 }
 
-async function loadMovies(catId) {
-  currentType = 'movie';
-  grid.innerHTML = '<div id="empty">جاري التحميل...</div>';
-  const data = (typeof catId === 'string')
-    ? await tmdb('/movie/' + catId)
-    : await tmdb('/discover/movie?with_genres=' + catId + '&sort_by=popularity.desc');
-  currentList = data.results || [];
-  renderPosters();
+function getFavs() { return JSON.parse(localStorage.getItem('favs') || '[]'); }
+function toggleFav(id) {
+  let favs = getFavs();
+  if (favs.includes(id)) favs = favs.filter(x => x !== id);
+  else favs.push(id);
+  localStorage.setItem('favs', JSON.stringify(favs));
 }
 
-async function loadAnime() {
-  currentType = 'tv';
-  grid.innerHTML = '<div id="empty">جاري التحميل...</div>';
-  const data = await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc');
-  currentList = data.results || [];
-  renderPosters();
-}
-
-function renderPosters() {
-  const q = searchEl.value.toLowerCase();
-  grid.innerHTML = '';
-  const filtered = currentList.filter(m => (m.title || m.name || '').toLowerCase().includes(q));
-  if (!filtered.length) { grid.innerHTML = '<div id="empty">لا توجد نتائج</div>'; return; }
-  filtered.forEach(m => {
-    const title = m.title || m.name;
-    const year = (m.release_date || m.first_air_date || '').slice(0,4);
-    const img = m.poster_path ? 'https://image.tmdb.org/t/p/w342' + m.poster_path : 'https://via.placeholder.com/342x513/19130e/d4a574?text=No+Image';
-    const d = document.createElement('div');
-    d.className = 'poster';
-    d.innerHTML = '<div class="poster-wrap"><img src="'+img+'" loading="lazy"><span class="rating">★ '+(m.vote_average ? m.vote_average.toFixed(1) : '0.0')+'</span></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div></div>';
-    d.onclick = () => openEmbed(currentType, m.id);
-    grid.appendChild(d);
-  });
-}
-
-function renderCats() {
-  catsEl.innerHTML = '';
-  if (activeTab === 'channels') {
-    const cats = ['All', ...new Set(channels.map(c => c.cat))];
-    cats.forEach(c => {
-      const b = document.createElement('button');
-      b.className = 'cat' + (c === activeCat ? ' active' : '');
-      b.textContent = c === 'All' ? 'الكل' : c;
-      b.onclick = () => { activeCat = c; renderCats(); renderChannels(); };
-      catsEl.appendChild(b);
-    });
-  } else if (activeTab === 'movies') {
-    movieCats.forEach(c => {
-      const b = document.createElement('button');
-      b.className = 'cat' + (c.id === activeCat ? ' active' : '');
-      b.textContent = c.name;
-      b.onclick = () => { activeCat = c.id; renderCats(); loadMovies(c.id); };
-      catsEl.appendChild(b);
-    });
-  } else {
-    catsEl.style.display = 'none';
-    return;
-  }
-  catsEl.style.display = 'flex';
-}
-
-function renderChannels() {
-  const q = searchEl.value.toLowerCase();
-  grid.innerHTML = '';
-  const filtered = channels.filter(c => (activeCat === 'All' || c.cat === activeCat) && c.name.toLowerCase().includes(q));
-  if (!filtered.length) { grid.innerHTML = '<div id="empty">لا توجد نتائج</div>'; return; }
+function renderChannelGrid(containerId, filterCat) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = '';
+  const filtered = channels.filter(c => (filterCat === 'All' || c.cat === filterCat) && c.name.toLowerCase().includes(searchEl.value.toLowerCase()));
   filtered.forEach(c => {
     const d = document.createElement('div');
     d.className = 'ch-card';
     d.innerHTML = '<span class="live">LIVE</span><div class="name">'+c.name+'</div><div class="cat-name">'+c.cat+'</div>';
     d.onclick = () => openChannel(c);
-    grid.appendChild(d);
+    box.appendChild(d);
   });
 }
+
+function renderPosterGrid(containerId, list, type) {
+  const box = document.getElementById(containerId);
+  box.innerHTML = '';
+  const favs = getFavs();
+  const q = searchEl.value.toLowerCase();
+  const filtered = list.filter(m => (m.title || m.name || '').toLowerCase().includes(q));
+  if (!filtered.length) { box.innerHTML = '<div id="empty">لا توجد نتائج</div>'; return; }
+  filtered.forEach(m => {
+    const title = m.title || m.name;
+    const year = (m.release_date || m.first_air_date || '').slice(0,4);
+    const img = m.poster_path ? 'https://image.tmdb.org/t/p/w342' + m.poster_path : 'https://via.placeholder.com/342x513/16203d/8f9bc4?text=No+Image';
+    const isFav = favs.includes(m.id);
+    const d = document.createElement('div');
+    d.className = 'poster';
+    d.innerHTML = '<div class="poster-wrap"><img src="'+img+'" loading="lazy"><span class="rating">★ '+(m.vote_average ? m.vote_average.toFixed(1) : '0.0')+'</span><button class="fav-btn '+(isFav?'on':'')+'">♥</button></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div></div>';
+    d.querySelector('.fav-btn').onclick = (e) => { e.stopPropagation(); toggleFav(m.id); renderPosterGrid(containerId, list, type); };
+    d.onclick = () => showServerModal(type, m.id, title);
+    box.appendChild(d);
+  });
+}
+
+function showServerModal(type, id, title) {
+  currentType = type; currentId = id;
+  document.getElementById('pTitle').textContent = title;
+  document.getElementById('serverModal').classList.add('show');
+}
+
+document.querySelectorAll('.server-btn').forEach(b => {
+  b.onclick = () => {
+    const base = b.dataset.src;
+    document.getElementById('serverModal').classList.remove('show');
+    player.style.display = 'block';
+    video.style.display = 'none'; video.pause(); video.src = '';
+    frame.style.display = 'block';
+    frame.src = base + '/' + currentType + '/' + currentId;
+    loading.style.display = 'none';
+  };
+});
+
+document.getElementById('serverModal').onclick = (e) => {
+  if (e.target.id === 'serverModal') e.target.classList.remove('show');
+};
 
 function openChannel(c) {
   pTitle.textContent = c.name;
@@ -205,40 +329,63 @@ function openChannel(c) {
   video.play().catch(()=>{});
 }
 
-function openEmbed(type, id) {
-  pTitle.textContent = 'جاري التشغيل...';
-  player.style.display = 'block';
-  video.style.display = 'none';
-  video.pause(); video.src = '';
-  frame.style.display = 'block';
-  frame.src = 'https://vidsrc.to/embed/' + type + '/' + id;
-  loading.style.display = 'none';
-}
-
 document.getElementById('back').onclick = () => {
   video.pause(); video.src=''; frame.src='';
   player.style.display = 'none';
 };
 
-document.querySelectorAll('.tab').forEach(t => {
-  t.onclick = () => {
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-    t.classList.add('active');
-    activeTab = t.dataset.tab;
-    activeCat = 'All';
-    if (activeTab === 'channels') { renderCats(); renderChannels(); }
-    else if (activeTab === 'movies') { activeCat = 'popular'; renderCats(); loadMovies('popular'); }
-    else { renderCats(); loadAnime(); }
+async function loadHome() {
+  const data = await tmdb('/trending/all/week');
+  const list = (data.results || []).filter(x => x.media_type !== 'person');
+  renderPosterGrid('homeGrid', list, 'movie');
+}
+async function loadMovies(catId) {
+  const data = (typeof catId === 'string') ? await tmdb('/movie/' + catId) : await tmdb('/discover/movie?with_genres=' + catId + '&sort_by=popularity.desc');
+  movieList = data.results || [];
+  renderPosterGrid('mvGrid', movieList, 'movie');
+}
+async function loadAnime() {
+  const data = await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc');
+  animeList = data.results || [];
+  renderPosterGrid('anGrid', animeList, 'tv');
+}
+
+function renderCats(elId, items, active, onClick) {
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  items.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'cat' + (item.id === active ? ' active' : '');
+    b.textContent = item.name;
+    b.onclick = () => { onClick(item.id); };
+    el.appendChild(b);
+  });
+}
+
+document.querySelectorAll('.nav-item').forEach(n => {
+  n.onclick = () => {
+    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+    n.classList.add('active');
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + n.dataset.page).classList.add('active');
+    if (n.dataset.page === 'home') loadHome();
+    if (n.dataset.page === 'movies') { renderCats('mvCats', movieCats, activeMovieCat, (id)=>{ activeMovieCat=id; renderCats('mvCats', movieCats, activeMovieCat, arguments.callee); loadMovies(id); }); loadMovies(activeMovieCat); }
+    if (n.dataset.page === 'anime') loadAnime();
   };
 });
 
 searchEl.oninput = () => {
-  if (activeTab === 'channels') renderChannels();
-  else renderPosters();
+  if (document.getElementById('page-home').classList.contains('active')) renderPosterGrid('homeGrid', movieList, 'movie');
+  if (document.getElementById('page-movies').classList.contains('active')) renderPosterGrid('mvGrid', movieList, 'movie');
+  if (document.getElementById('page-anime').classList.contains('active')) renderPosterGrid('anGrid', animeList, 'tv');
+  if (document.getElementById('page-channels').classList.contains('active')) renderChannelGrid('chGrid', 'All');
 };
 
-renderCats();
-renderChannels();
+renderChannelGrid('homeGrid', 'All');
+renderCats('homeCats', [{name:'الكل', id:'All'}], 'All', ()=>{});
+renderCats('chCats', [{name:'الكل', id:'All'}, ...new Set(channels.map(c=>c.cat))].map(c => typeof c==='string'?{name:c,id:c}:c), 'All', (id)=>renderChannelGrid('chGrid', id));
+renderChannelGrid('chGrid', 'All');
+loadHome();
 </script>
 </body>
 </html>
