@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freddy TV</title>
+<style>
+body { background: #120e0a; color: #e8dcc8; font-family: sans-serif; margin: 0; padding: 16px; }
+h1 { color: #d4a574; font-size: 20px; }
+.match { background: #1e1710; border: 1px solid #2e2418; border-radius: 10px; padding: 14px; margin-bottom: 10px; cursor: pointer; }
+.match b { display: block; margin-bottom: 4px; }
+.live { background: #c0392b; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 3px; margin-right: 5px; }
+#player { display: none; position: fixed; inset: 0; background: #000; z-index: 10; }
+#player video { width: 100%; height: 100%; }
+#back { position: absolute; top: 12px; left: 12px; z-index: 20; background: #241c14; color: #fff; border: 1px solid #3a2e22; padding: 8px 14px; border-radius: 6px; }
+</style>
+</head>
+<body>
+<h1>Freddy TV</h1>
+<div id="list"></div>
+<div id="player">
+  <button id="back">Back</button>
+  <video id="video" controls playsinline></video>
+</div>
+<script>
+const channels = [
+  { name: 'Al Jazeera Arabic', live: true, url: 'https://live-hls-web-aja.getaj.net/AJA/index.m3u8' },
+  { name: 'Al Jazeera English', live: true, url: 'https://live-hls-web-aje.getaj.net/AJE/index.m3u8' },
+  { name: 'France 24 Arabic', live: true, url: 'https://static.france24.com/live/F24_AR_HI_HLS/live_web.m3u8' },
+  { name: 'DW Arabic', live: true, url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwarablive/stream.m3u8' },
+  { name: 'NASA TV', live: true, url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8' }
+];
+const list = document.getElementById('list');
+const video = document.getElementById('video');
+const player = document.getElementById('player');
+
+channels.forEach(c => {
+  const d = document.createElement('div');
+  d.className = 'match';
+  d.innerHTML = (c.live ? '<span class="live">LIVE</span>' : '') + '<b>' + c.name + '</b>';
+  d.onclick = () => {
+    player.style.display = 'block';
+    video.src = c.url;
+    video.play();
+  };
+  list.appendChild(d);
+});
+
+document.getElementById('back').onclick = () => {
+  video.pause();
+  player.style.display = 'none';
+};
+</script>
+</body>
+</html>
