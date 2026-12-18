@@ -99,16 +99,19 @@ jobs:
           convert -background none assets/icon.svg -resize 192x192 assets/icon-192.png
           convert -background none assets/splash.svg -resize 1080x1920 assets/splash.png
 
-      - name: Copy icons and splash into Android project
+      - name: Copy icons and splash into Cordova and Android
         run: |
+          mkdir -p gto-app/res/icon/android gto-app/res/screen/android
+          cp $GITHUB_WORKSPACE/assets/icon-512.png gto-app/res/icon/android/icon.png
+          cp $GITHUB_WORKSPACE/assets/splash.png gto-app/res/screen/android/splash.png
           cd gto-app/platforms/android/app/src/main/res
           mkdir -p mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi
-          mkdir -p drawable-port-mdpi drawable-port-hdpi drawable-port-xhdpi drawable-port-xxhdpi drawable-port-xxxhdpi
           cp $GITHUB_WORKSPACE/assets/icon-192.png mipmap-mdpi/ic_launcher.png
           cp $GITHUB_WORKSPACE/assets/icon-192.png mipmap-hdpi/ic_launcher.png
           cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xhdpi/ic_launcher.png
           cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xxhdpi/ic_launcher.png
           cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xxxhdpi/ic_launcher.png
+          mkdir -p drawable-port-mdpi drawable-port-hdpi drawable-port-xhdpi drawable-port-xxhdpi drawable-port-xxxhdpi
           cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-mdpi/screen.png
           cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-hdpi/screen.png
           cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-xhdpi/screen.png
@@ -227,7 +230,7 @@ jobs:
           }
           EOF
 
-      - name: Add ExoPlayer plugin to project
+      - name: Add ExoPlayer plugin
         run: |
           cd gto-app
           cordova plugin add ./gto-exoplayer-plugin --save || true
@@ -254,10 +257,11 @@ jobs:
               <preference name="SplashScreenDelay" value="1000" />
               <preference name="ShowSplashScreen" value="true" />
               <preference name="SplashScreenBackgroundColor" value="#0d0b1a" />
+              <preference name="AndroidWindowSplashScreenAnimatedIcon" value="res/icon/android/icon.png" />
+              <preference name="AndroidWindowSplashScreenBackground" value="#0d0b1a" />
               <icon src="res/icon/android/icon.png" />
               <platform name="android">
                   <icon src="res/icon/android/icon.png" density="xxxhdpi" />
-                  <splash src="res/screen/android/splash.png" density="port-xxxhdpi" />
                   <config-file target="AndroidManifest.xml" parent="/manifest/application">
                       <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
                   </config-file>
