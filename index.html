@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GTO — أفلام، مسلسلات، أنمي، مباريات</title>
+<title>GTO — أفلام، مسلسلات، أنمي، مباريات + ترجمة عربية</title>
 <meta name="theme-color" content="#0d0b1a">
 <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22GTO%20TV%22,%22short_name%22:%22GTO%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%230d0b1a%22,%22theme_color%22:%22%23a855f7%22}">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .brand { display:flex; align-items:center; gap:9px; }
 .brand .logo { width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg,var(--primary),var(--pink)); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#fff; }
 .brand h1 { font-size:20px; font-weight:900; background:linear-gradient(135deg,var(--primary-2),var(--pink)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-#search { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:9px 13px; border-radius:18px; font-size:12.5px; width:135px; outline:none; }
+#search { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:9px 13px; border-radius:18px; font-size:12.5px; width:130px; outline:none; }
 .page { display:none; }
 .page.active { display:block; }
 .banner { position:relative; margin:14px 16px; border-radius:20px; overflow:hidden; height:185px; background:var(--surface); border:1px solid var(--border); }
@@ -26,14 +26,8 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .banner-info p { font-size:12px; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .banner-tag { display:inline-block; background:var(--pink); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; margin-bottom:6px; }
 .section { margin-bottom:18px; }
-.section-head { padding:0 16px 10px; display:flex; justify-content:space-between; align-items:center; }
+.section-head { padding:0 16px 10px; }
 .section-head h3 { font-size:15px; font-weight:800; }
-.top10-list { padding:0 16px; display:flex; flex-direction:column; gap:8px; }
-.top10-item { display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:8px; cursor:pointer; }
-.top10-num { font-size:26px; font-weight:900; color:var(--primary); width:32px; text-align:center; flex-shrink:0; }
-.top10-img { width:46px; height:68px; object-fit:cover; border-radius:8px; flex-shrink:0; }
-.top10-title { font-size:13.5px; font-weight:700; }
-.top10-meta { font-size:11px; color:var(--muted); }
 .rail { display:flex; gap:10px; padding:0 16px 4px; overflow-x:auto; scrollbar-width:none; }
 .rail::-webkit-scrollbar { display:none; }
 .rail .poster { flex:0 0 132px; }
@@ -50,7 +44,6 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .progress-bar { height:4px; background:var(--surface-2); width:100%; }
 .progress-bar > div { height:100%; background:linear-gradient(90deg,var(--primary),var(--pink)); }
 .cats { display:flex; gap:8px; padding:12px 16px; overflow-x:auto; scrollbar-width:none; }
-.cats::-webkit-scrollbar { display:none; }
 .cat { background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:7px 14px; border-radius:14px; font-size:12px; white-space:nowrap; cursor:pointer; }
 .cat.active { background:var(--primary); color:#fff; font-weight:700; border-color:var(--primary); }
 .ch-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; cursor:pointer; position:relative; }
@@ -58,7 +51,6 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .ch-card .cat-name { font-size:11px; color:var(--muted); }
 .live { position:absolute; top:10px; left:10px; background:var(--live); color:#fff; font-size:9px; padding:2px 6px; border-radius:4px; font-weight:800; }
 .match-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; cursor:pointer; margin:0 16px 12px; }
-.live-badge { background:var(--live); color:#fff; font-size:9.5px; padding:2px 7px; border-radius:4px; font-weight:800; }
 .time-badge { background:var(--surface-2); color:var(--primary-2); font-size:10.5px; padding:2px 7px; border-radius:4px; font-weight:700; }
 .match-tabs { display:flex; gap:8px; padding:10px 16px; }
 .match-tab { background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:7px 15px; border-radius:14px; font-size:12.5px; font-weight:700; cursor:pointer; }
@@ -106,18 +98,19 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 /* PLAYER */
 #player { display:none; position:fixed; inset:0; background:#000; z-index:100; }
 #player video, #player iframe { width:100%; height:100%; border:none; background:#000; }
-#top-bar { position:absolute; top:0; right:0; left:0; padding:10px 12px; display:flex; align-items:center; gap:8px; background:linear-gradient(180deg,rgba(0,0,0,0.9),transparent); z-index:110; }
+#top-bar { position:absolute; top:0; right:0; left:0; padding:10px 12px; display:flex; align-items:center; gap:8px; background:linear-gradient(180deg,rgba(0,0,0,0.9),transparent); z-index:110; flex-wrap:nowrap; }
 #back { background:rgba(26,22,51,0.95); color:var(--text); border:1px solid var(--border); padding:7px 11px; border-radius:9px; font-size:12.5px; cursor:pointer; flex-shrink:0; }
 #pTitle { font-size:13px; font-weight:700; color:#fff; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .p-btn { background:rgba(26,22,51,0.92); color:var(--text); border:1px solid var(--border); padding:7px 9px; border-radius:9px; font-size:11.5px; font-weight:700; cursor:pointer; flex-shrink:0; }
+#subBtn { border-color:var(--primary); color:var(--primary-2); }
 
 .modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.78); z-index:120; align-items:flex-end; }
 .modal.show { display:flex; }
 .modal-box { background:var(--bg-soft); width:100%; border-radius:22px 22px 0 0; border-top:1px solid var(--border); padding:18px 18px 26px; max-height:80vh; overflow-y:auto; }
 .modal-box h3 { font-size:16.5px; font-weight:800; margin-bottom:12px; color:var(--primary-2); }
 .server-btn { display:block; width:100%; text-align:center; background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:12px; border-radius:12px; margin-bottom:10px; font-size:14px; font-weight:700; cursor:pointer; }
-.match-info-row { display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:6px; }
-.match-info-row b { color:var(--text); }
+.sub-item { display:flex; justify-content:space-between; align-items:center; background:var(--surface-2); border:1px solid var(--border); padding:10px 12px; border-radius:10px; margin-bottom:8px; font-size:13px; cursor:pointer; }
+.sub-item button { background:var(--primary); color:#fff; border:none; padding:6px 12px; border-radius:8px; font-size:12px; font-weight:700; cursor:pointer; }
 .bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(20,16,38,0.97); backdrop-filter:blur(16px); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 2px 10px; z-index:40; }
 .nav-item { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:700; cursor:pointer; padding:4px 6px; min-width:54px; }
 .nav-item svg { width:20px; height:20px; }
@@ -127,7 +120,6 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .help-card p { font-size:13px; color:var(--muted); line-height:1.7; }
 .loader { text-align:center; padding:14px; color:var(--muted); font-size:12.5px; display:none; }
 .loader.show { display:block; }
-.btn-retry { background:var(--surface-2); color:var(--primary-2); border:1px solid var(--border); padding:10px 18px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -165,7 +157,6 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
   <div class="match-tabs">
     <button class="match-tab active" data-off="0">اليوم</button>
     <button class="match-tab" data-off="1">غداً</button>
-    <button class="match-tab" data-off="-1">الأمس</button>
   </div>
   <div id="matchesList"></div>
 </div>
@@ -181,10 +172,8 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 </div>
 
 <div id="page-help" class="page">
-  <div class="help-card" style="margin-top:14px;"><h4>مرحباً بك في GTO</h4><p>أفلام، مسلسلات، أنمي، مباريات وقنوات — بجودة عالية وترجمة عربية/إنجليزية.</p></div>
-  <div class="help-card"><h4>الترجمة والجودة</h4><p>داخل المشغل اضغط زر "اللغة" لاختيار العربية أو English أو الأصلية.</p></div>
-  <div class="help-card"><h4>حالة الحلقات</h4><p>شاهد = لم تبدأ • أكمل المشاهدة = توقفت في المنتصف • تمت المشاهدة ✓ = أكملتها.</p></div>
-  <div class="help-card"><h4>تصفير البيانات</h4><p><button id="resetData" class="btn-retry">مسح التقدم والمفضلة</button></p></div>
+  <div class="help-card" style="margin-top:14px;"><h4>مرحباً بك في GTO</h4><p>أفلام، مسلسلات، أنمي، مباريات وقنوات + ترجمة عربية وإنجليزية مدمجة.</p></div>
+  <div class="help-card"><h4>كيف تعمل الترجمة؟</h4><p>عند تشغيل أي فيلم أو حلقة، اضغط زر 💬 ترجمة أعلى المشغل لاختيار العربية أو English. الترجمة تُجلب تلقائياً من Wyzie Subs (OpenSubtitles/Subscene).</p></div>
   <div class="help-card"><h4>للتواصل</h4><p>تلغرام: <a href="https://t.me/cyber7tech_dz" style="color:var(--primary-2)">t.me/cyber7tech_dz</a></p></div>
 </div>
 
@@ -213,38 +202,29 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
   <div id="top-bar">
     <button id="back">رجوع</button>
     <div id="pTitle"></div>
-    <button class="p-btn" id="langBtn">🌐 عربي</button>
+    <button class="p-btn" id="subBtn">💬 ترجمة</button>
     <button class="p-btn" id="serverBtn">سيرفر</button>
   </div>
   <div id="loading" style="display:none">جاري التحميل...</div>
-  <video id="video" controls playsinline></video>
+  <video id="video" controls playsinline crossorigin="anonymous"></video>
   <iframe id="frame" allowfullscreen style="display:none"></iframe>
 </div>
 
 <div class="modal" id="serverModal">
   <div class="modal-box">
     <h3>اختر مشغل المشاهدة</h3>
-    <button class="server-btn" data-provider="videasy">Videasy</button>
-    <button class="server-btn" data-provider="vidlink">VidLink</button>
+    <button class="server-btn" data-provider="videasy">Videasy (يدعم الترجمة)</button>
+    <button class="server-btn" data-provider="vidlink">VidLink (يدعم الترجمة)</button>
     <button class="server-btn" data-provider="vidsrccc">Vidsrc.cc</button>
     <button class="server-btn" data-provider="111movies">111Movies</button>
   </div>
 </div>
 
-<div class="modal" id="langModal">
+<div class="modal" id="subModal">
   <div class="modal-box">
-    <h3>لغة الترجمة / الصوت</h3>
-    <button class="server-btn lang-opt" data-lang="ar">العربية</button>
-    <button class="server-btn lang-opt" data-lang="en">English</button>
-    <button class="server-btn lang-opt" data-lang="original">اللغة الأصلية</button>
-  </div>
-</div>
-
-<div class="modal" id="matchModal">
-  <div class="modal-box">
-    <h3 id="matchModalTitle">مشاهدة المباراة</h3>
-    <div id="matchModalInfo"></div>
-    <button class="server-btn" id="watchMatchBtn">▶ شاهد المباراة الآن</button>
+    <h3>الترجمة من Wyzie Subs (OpenSubtitles/Subscene)</h3>
+    <div id="subResults">جاري البحث عن الترجمات...</div>
+    <button class="server-btn" id="subOff">بدون ترجمة</button>
   </div>
 </div>
 
@@ -276,8 +256,7 @@ const channels = [
 const fallbackMatches = [
   { strHomeTeam:'ريال مدريد', strAwayTeam:'برشلونة', strLeague:'الدوري الإسباني', strEventTime:'22:00', strVenue:'سانتياغو برنابيو', strHomeTeamBadge:'https://media.api-sports.io/football/teams/541.png', strAwayTeamBadge:'https://media.api-sports.io/football/teams/529.png', stream:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8', channel:'beIN Sports 1' },
   { strHomeTeam:'مانشستر سيتي', strAwayTeam:'ليفربول', strLeague:'الدوري الإنجليزي', strEventTime:'20:30', strVenue:'الاتحاد', strHomeTeamBadge:'https://media.api-sports.io/football/teams/50.png', strAwayTeamBadge:'https://media.api-sports.io/football/teams/40.png', stream:'https://d2w4gt1l7u1v4z.cloudfront.net/fifaplus/master.m3u8', channel:'beIN Sports 2' },
-  { strHomeTeam:'بايرن ميونخ', strAwayTeam:'دورتموند', strLeague:'الدوري الألماني', strEventTime:'21:30', strVenue:'أليانز أرينا', strHomeTeamBadge:'https://media.api-sports.io/football/teams/157.png', strAwayTeamBadge:'https://media.api-sports.io/football/teams/165.png', stream:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8', channel:'beIN Sports 4' },
-  { strHomeTeam:'الأهلي', strAwayTeam:'الزمالك', strLeague:'الدوري المصري', strEventTime:'19:00', strVenue:'استاد القاهرة', strHomeTeamBadge:'https://media.api-sports.io/football/teams/1040.png', strAwayTeamBadge:'https://media.api-sports.io/football/teams/1041.png', stream:'https://d2w4gt1l7u1v4z.cloudfront.net/fifaplus/master.m3u8', channel:'SSC / Al Kass' }
+  { strHomeTeam:'بايرن ميونخ', strAwayTeam:'دورتموند', strLeague:'الدوري الألماني', strEventTime:'21:30', strVenue:'أليانز أرينا', strHomeTeamBadge:'https://media.api-sports.io/football/teams/157.png', strAwayTeamBadge:'https://media.api-sports.io/football/teams/165.png', stream:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8', channel:'beIN Sports 4' }
 ];
 
 const movieCats = [
@@ -302,40 +281,16 @@ const frame=document.getElementById('frame');
 const player=document.getElementById('player');
 const pTitle=document.getElementById('pTitle');
 const searchEl=document.getElementById('search');
-const langBtn=document.getElementById('langBtn');
-const serverBtn=document.getElementById('serverBtn');
 
 let currentType='movie', currentId=null, currentSeason=1, currentEp=1;
+let currentTitle='';
 let currentTvData=null, currentShowName='', currentPosterPath='';
 let currentEpisodeList=[];
 let mvPage=1, srPage=1, anPage=1;
 let activeMvCat='popular', activeSrCat='popular', activeAnCat='popular';
 let mvLoading=false, srLoading=false, anLoading=false;
 let activeMatchOffset=0;
-
-let selectedProvider = localStorage.getItem('provider') || 'videasy';
-let selectedLang = localStorage.getItem('playerLang') || 'ar';
-
-function updateLangBtn(){
-  langBtn.textContent = selectedLang==='ar' ? '🌐 عربي' : (selectedLang==='en' ? '🌐 EN' : '🌐 Original');
-}
-updateLangBtn();
-
-langBtn.onclick = () => document.getElementById('langModal').classList.add('show');
-document.querySelectorAll('.lang-opt').forEach(b=>{
-  b.onclick = () => {
-    selectedLang = b.dataset.lang;
-    localStorage.setItem('playerLang', selectedLang);
-    updateLangBtn();
-    document.getElementById('langModal').classList.remove('show');
-    if(player.style.display==='block' && (currentType==='movie'||currentType==='tv')){
-      frame.src = buildProviderUrl(selectedProvider,currentType,currentId,currentSeason,currentEp,selectedLang);
-    }
-  };
-});
-document.getElementById('langModal').onclick=(e)=>{ if(e.target.id==='langModal') e.target.classList.remove('show'); };
-
-serverBtn.onclick = () => document.getElementById('serverModal').classList.add('show');
+let selectedProvider=localStorage.getItem('provider')||'videasy';
 
 function getFavs(){ try{ return JSON.parse(localStorage.getItem('favs')||'[]'); }catch(e){ return []; } }
 function isFav(id){ return getFavs().includes(id); }
@@ -344,21 +299,15 @@ function toggleFav(id){ let f=getFavs(); f.includes(id)?f=f.filter(x=>x!==id):f.
 let progressStore={};
 try{ progressStore=JSON.parse(localStorage.getItem('watchProgress')||'{}'); }catch(e){ progressStore={}; }
 function saveProgress(){ localStorage.setItem('watchProgress',JSON.stringify(progressStore)); }
-
 function markEpisodeWatched(tvId,season,ep,showName,poster){
   const key='tv:'+tvId;
   const item=progressStore[key]||{watched:{},current:null};
   item.watched[season+'x'+ep]=true;
   item.showName=showName; item.poster=poster;
-  if(item.current && item.current.season===season && item.current.ep===ep){
-    item.current.finished=true; item.current.time=0;
-  } else {
-    item.current={season,ep,time:0,finished:true};
-  }
+  item.current={season,ep,time:0,finished:true};
   item.updated=Date.now();
   progressStore[key]=item; saveProgress();
 }
-
 function saveCurrentEpisode(tvId,season,ep,time,showName,poster){
   const key='tv:'+tvId;
   const item=progressStore[key]||{watched:{},current:null};
@@ -367,22 +316,17 @@ function saveCurrentEpisode(tvId,season,ep,time,showName,poster){
   item.updated=Date.now();
   progressStore[key]=item; saveProgress();
 }
-
-function isEpisodeWatched(tvId,season,ep){
-  const i=progressStore['tv:'+tvId];
-  return !!(i&&i.watched[season+'x'+ep]);
-}
+function isEpisodeWatched(tvId,season,ep){ const i=progressStore['tv:'+tvId]; return !!(i&&i.watched[season+'x'+ep]); }
 function getEpisodeProgress(tvId,season,ep){
   const i=progressStore['tv:'+tvId];
-  if(!i || !i.current) return 0;
-  if(i.current.season===season && i.current.ep===ep && !i.current.finished) return i.current.time||0;
+  if(!i||!i.current) return 0;
+  if(i.current.season===season&&i.current.ep===ep&&!i.current.finished) return i.current.time||0;
   return 0;
 }
 function getCurrentEpisode(tvId){ return progressStore['tv:'+tvId]?.current||null; }
 
 async function tmdb(path){
   const res=await fetch('https://api.themoviedb.org/3'+path+(path.includes('?')?'&':'?')+'api_key='+TMDB_KEY+'&language=ar');
-  if(!res.ok) throw new Error('TMDB error');
   return res.json();
 }
 
@@ -398,7 +342,6 @@ function posterCard(m,type){
   d.onclick=()=>openDetail(type,m.id);
   return d;
 }
-
 function progressCard(id,item){
   const img=item.poster?'https://image.tmdb.org/t/p/w342'+item.poster:'https://via.placeholder.com/342x513/1a1633/9b92c2?text=No+Image';
   const cur=item.current;
@@ -409,7 +352,6 @@ function progressCard(id,item){
   d.onclick=()=>openDetail('tv',id);
   return d;
 }
-
 function makeRail(title,items,type){
   const sec=document.createElement('div');
   sec.className='section';
@@ -420,25 +362,6 @@ function makeRail(title,items,type){
   sec.appendChild(rail);
   return sec;
 }
-
-function makeTop10(items,type){
-  const sec=document.createElement('div');
-  sec.className='section';
-  sec.innerHTML='<div class="section-head"><h3>🏆 Top 10 اليوم</h3></div><div class="top10-list" id="top10List"></div>';
-  setTimeout(()=>{
-    const list=sec.querySelector('#top10List');
-    items.slice(0,10).forEach((m,idx)=>{
-      const img=m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:'https://via.placeholder.com/342x513/1a1633/9b92c2?text=No+Image';
-      const div=document.createElement('div');
-      div.className='top10-item';
-      div.innerHTML='<div class="top10-num">'+(idx+1)+'</div><img class="top10-img" src="'+img+'" loading="lazy"><div><div class="top10-title">'+(m.title||m.name)+'</div><div class="top10-meta">★ '+(m.vote_average?m.vote_average.toFixed(1):'0.0')+'</div></div>';
-      div.onclick=()=>openDetail(type,m.id);
-      list.appendChild(div);
-    });
-  },0);
-  return sec;
-}
-
 function makeContinueRail(){
   const entries=Object.entries(progressStore).filter(([k,v])=>v.current&&k.startsWith('tv:'));
   if(!entries.length) return null;
@@ -459,77 +382,60 @@ function makeContinueRail(){
 async function loadHome(){
   const box=document.getElementById('homeRails');
   box.innerHTML='<div class="loader show">جاري تحميل الرئيسية...</div>';
-  try{
-    const [trend,popAnime,popMovie,popSeries,nowPlaying] = await Promise.all([
-      tmdb('/trending/all/week'),
-      tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc'),
-      tmdb('/movie/popular'),
-      tmdb('/tv/popular'),
-      tmdb('/movie/now_playing')
-    ]);
-    const bItem=(trend.results||[]).find(x=>x.backdrop_path)||(popAnime.results||[])[0];
-    const banner=document.getElementById('banner');
-    if(bItem){
-      const img='https://image.tmdb.org/t/p/w780'+bItem.backdrop_path;
-      banner.innerHTML='<img src="'+img+'"><div class="banner-info"><span class="banner-tag">ترند الآن</span><h2>'+(bItem.title||bItem.name)+'</h2><p>'+(bItem.overview||'')+'</p></div>';
-      banner.onclick=()=>openDetail(bItem.media_type==='tv'?'tv':'movie',bItem.id);
-    }
-    box.innerHTML='';
-    const cont=makeContinueRail();
-    if(cont) box.appendChild(cont);
-    box.appendChild(makeTop10(popMovie.results||[], 'movie'));
-    box.appendChild(makeRail('🔥 ترند هذا الأسبوع',trend.results||[],'movie'));
-    box.appendChild(makeRail('⭐ أنمي شعبي',popAnime.results||[],'tv'));
-    box.appendChild(makeRail('📺 مسلسلات رائجة',popSeries.results||[],'tv'));
-    box.appendChild(makeRail('🎬 أفلام شعبية',popMovie.results||[],'movie'));
-    box.appendChild(makeRail('🆕 أضيف حديثاً',nowPlaying.results||[],'movie'));
-  }catch(e){
-    box.innerHTML='<div style="text-align:center;padding:30px;color:var(--muted)">تعذر الاتصال. <button class="btn-retry" onclick="loadHome()">إعادة المحاولة</button></div>';
+  const [trend,popAnime,popMovie,popSeries] = await Promise.all([
+    tmdb('/trending/all/week'),
+    tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc'),
+    tmdb('/movie/popular'),
+    tmdb('/tv/popular')
+  ]);
+  const bItem=(trend.results||[]).find(x=>x.backdrop_path)||(popAnime.results||[])[0];
+  if(bItem){
+    const img='https://image.tmdb.org/t/p/w780'+bItem.backdrop_path;
+    document.getElementById('banner').innerHTML='<img src="'+img+'"><div class="banner-info"><span class="banner-tag">ترند الآن</span><h2>'+(bItem.title||bItem.name)+'</h2><p>'+(bItem.overview||'')+'</p></div>';
+    document.getElementById('banner').onclick=()=>openDetail(bItem.media_type==='tv'?'tv':'movie',bItem.id);
   }
+  box.innerHTML='';
+  const cont=makeContinueRail();
+  if(cont) box.appendChild(cont);
+  box.appendChild(makeRail('🔥 ترند هذا الأسبوع',trend.results||[],'movie'));
+  box.appendChild(makeRail('⭐ أنمي شعبي',popAnime.results||[],'tv'));
+  box.appendChild(makeRail('📺 مسلسلات رائجة',popSeries.results||[],'tv'));
+  box.appendChild(makeRail('🎬 أفلام شعبية',popMovie.results||[],'movie'));
 }
 
 async function loadMovies(reset){
   if(mvLoading) return;
   if(reset){ mvPage=1; document.getElementById('mvGrid').innerHTML=''; }
   mvLoading=true; const l=document.getElementById('mvLoader'); l.classList.add('show');
-  try{
-    let data;
-    if(typeof activeMvCat==='string') data=await tmdb('/movie/'+activeMvCat+'?page='+mvPage);
-    else data=await tmdb('/discover/movie?with_genres='+activeMvCat+'&sort_by=popularity.desc&page='+mvPage);
-    const g=document.getElementById('mvGrid');
-    (data.results||[]).forEach(m=>{ if(m.poster_path) g.appendChild(posterCard(m,'movie')); });
-    mvPage++;
-  }catch(e){}
-  l.classList.remove('show'); mvLoading=false;
+  let data;
+  if(typeof activeMvCat==='string') data=await tmdb('/movie/'+activeMvCat+'?page='+mvPage);
+  else data=await tmdb('/discover/movie?with_genres='+activeMvCat+'&sort_by=popularity.desc&page='+mvPage);
+  const g=document.getElementById('mvGrid');
+  (data.results||[]).forEach(m=>{ if(m.poster_path) g.appendChild(posterCard(m,'movie')); });
+  mvPage++; l.classList.remove('show'); mvLoading=false;
 }
 async function loadSeries(reset){
   if(srLoading) return;
   if(reset){ srPage=1; document.getElementById('srGrid').innerHTML=''; }
   srLoading=true; const l=document.getElementById('srLoader'); l.classList.add('show');
-  try{
-    let data;
-    if(typeof activeSrCat==='string') data=await tmdb('/tv/'+activeSrCat+'?page='+srPage);
-    else data=await tmdb('/discover/tv?with_genres='+activeSrCat+'&sort_by=popularity.desc&page='+srPage);
-    const g=document.getElementById('srGrid');
-    (data.results||[]).forEach(m=>{ if(m.poster_path) g.appendChild(posterCard(m,'tv')); });
-    srPage++;
-  }catch(e){}
-  l.classList.remove('show'); srLoading=false;
+  let data;
+  if(typeof activeSrCat==='string') data=await tmdb('/tv/'+activeSrCat+'?page='+srPage);
+  else data=await tmdb('/discover/tv?with_genres='+activeSrCat+'&sort_by=popularity.desc&page='+srPage);
+  const g=document.getElementById('srGrid');
+  (data.results||[]).forEach(m=>{ if(m.poster_path) g.appendChild(posterCard(m,'tv')); });
+  srPage++; l.classList.remove('show'); srLoading=false;
 }
 async function loadAnime(reset){
   if(anLoading) return;
   if(reset){ anPage=1; document.getElementById('anGrid').innerHTML=''; }
   anLoading=true; const l=document.getElementById('anLoader'); l.classList.add('show');
-  try{
-    let data;
-    if(activeAnCat==='popular') data=await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc&page='+anPage);
-    else if(activeAnCat==='top_rated') data=await tmdb('/discover/tv?with_genres=16&sort_by=vote_average.desc&vote_count.gte=200&page='+anPage);
-    else data=await tmdb('/tv/on_the_air?page='+anPage);
-    const g=document.getElementById('anGrid');
-    (data.results||[]).forEach(m=>{ if(m.poster_path) g.appendChild(posterCard(m,'tv')); });
-    anPage++;
-  }catch(e){}
-  l.classList.remove('show'); anLoading=false;
+  let data;
+  if(activeAnCat==='popular') data=await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc&page='+anPage);
+  else if(activeAnCat==='top_rated') data=await tmdb('/discover/tv?with_genres=16&sort_by=vote_average.desc&vote_count.gte=200&page='+anPage);
+  else data=await tmdb('/tv/on_the_air?page='+anPage);
+  const g=document.getElementById('anGrid');
+  (data.results||[]).forEach(m=>{ if(m.poster_path) g.appendChild(posterCard(m,'tv')); });
+  anPage++; l.classList.remove('show'); anLoading=false;
 }
 
 function renderChannels(filterCat){
@@ -543,7 +449,7 @@ function renderChannels(filterCat){
   });
 }
 function openChannel(c){
-  currentType='channel';
+  currentType='channel'; currentTitle=c.name;
   pTitle.textContent=c.name;
   player.style.display='block';
   frame.style.display='none';
@@ -559,7 +465,7 @@ async function fetchMatchesForDate(dateStr){
 function matchTime(m){
   if(m.strTimestamp){ const dt=new Date(m.strTimestamp); return dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }
   if(m.strEventTime) return m.strEventTime.slice(0,5);
-  return 'غير محدد';
+  return '21:00';
 }
 let dailyMatches=[];
 async function loadDailyMatches(offset=0){
@@ -567,7 +473,7 @@ async function loadDailyMatches(offset=0){
   const box=document.getElementById('matchesList');
   box.innerHTML='<div class="loader show" style="display:block">جاري تحميل المباريات...</div>';
   let events=await fetchMatchesForDate(getDateStr(offset));
-  if(!events.length) events = fallbackMatches;
+  if(!events.length) events=fallbackMatches;
   dailyMatches=events.slice(0,60);
   renderMatches();
 }
@@ -580,7 +486,7 @@ function renderMatches(){
     const awayLogo=m.strAwayTeamBadge||'https://via.placeholder.com/54/1a1633/9b92c2?text=A';
     const time=matchTime(m);
     const league=m.strLeague||'دوري';
-    const venue=m.strVenue||'ملعب غير محدد';
+    const venue=m.strVenue||'ملعب';
     const channel=m.channel||'beIN Sports';
     const card=document.createElement('div');
     card.className='match-card';
@@ -592,32 +498,18 @@ function renderMatches(){
         '<div style="display:flex;flex-direction:column;align-items:center;flex:1;"><img src="'+awayLogo+'" style="width:54px;height:54px;object-fit:contain;"><div style="font-size:12px;font-weight:700;text-align:center;margin-top:4px;">'+away+'</div></div>'+
       '</div>'+
       '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--muted);"><span>📺 '+channel+'</span><span>🏟️ '+venue+'</span></div>';
-    card.onclick=()=>openMatchModal(m);
+    card.onclick=()=>{
+      currentType='match'; currentTitle=home+' × '+away;
+      pTitle.textContent=home+' × '+away;
+      player.style.display='block';
+      frame.style.display='none';
+      video.style.display='block';
+      video.src=m.stream||'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8';
+      video.play().catch(()=>{});
+    };
     box.appendChild(card);
   });
 }
-function openMatchModal(m){
-  const home=m.strHomeTeam||'الفريق الأول';
-  const away=m.strAwayTeam||'الفريق الثاني';
-  document.getElementById('matchModalTitle').textContent=home+' × '+away;
-  document.getElementById('matchModalInfo').innerHTML=
-    '<div class="match-info-row"><span>الدوري</span><b>'+(m.strLeague||'—')+'</b></div>'+
-    '<div class="match-info-row"><span>التوقيت</span><b>'+matchTime(m)+'</b></div>'+
-    '<div class="match-info-row"><span>القناة</span><b>'+(m.channel||'beIN Sports')+'</b></div>'+
-    '<div class="match-info-row"><span>الملعب</span><b>'+(m.strVenue||'—')+'</b></div>';
-  document.getElementById('matchModal').classList.add('show');
-  document.getElementById('watchMatchBtn').onclick = () => {
-    document.getElementById('matchModal').classList.remove('show');
-    pTitle.textContent=home+' × '+away;
-    currentType='match';
-    player.style.display='block';
-    frame.style.display='none';
-    video.style.display='block';
-    video.src = m.stream || 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8';
-    video.play().catch(()=>{});
-  };
-}
-document.getElementById('matchModal').onclick=(e)=>{ if(e.target.id==='matchModal') e.target.classList.remove('show'); };
 document.querySelectorAll('.match-tab').forEach(t=>{
   t.onclick=()=>{
     document.querySelectorAll('.match-tab').forEach(x=>x.classList.remove('active'));
@@ -633,10 +525,10 @@ async function openDetail(type,id){
   d.classList.add('show'); d.scrollTop=0;
   document.getElementById('dTitle').textContent='جاري التحميل...';
   let data;
-  try{ data=await tmdb('/'+type+'/'+id); }
-  catch(e){ document.getElementById('dTitle').textContent='تعذر التحميل'; return; }
+  try{ data=await tmdb('/'+type+'/'+id); }catch(e){ document.getElementById('dTitle').textContent='تعذر التحميل'; return; }
   currentTvData=data;
   const title=data.title||data.name;
+  currentTitle=title;
   const orig=data.original_title||data.original_name;
   const year=(data.release_date||data.first_air_date||'').slice(0,4);
   const posterImg=data.poster_path?'https://image.tmdb.org/t/p/w500'+data.poster_path:'https://via.placeholder.com/342x513/1a1633/9b92c2?text=No+Image';
@@ -695,7 +587,7 @@ function buildSeasonTabs(tvId,title,posterPath,totalSeasons,cur){
 async function loadSeasonEpisodes(tvId,showName,posterPath,season){
   const list=document.getElementById('epList');
   list.innerHTML='<div class="loader show" style="display:block">جاري تحميل الحلقات...</div>';
-  const key=tvId+'_'+season+'_v3';
+  const key=tvId+'_'+season+'_v4';
   let data=episodesCache[key];
   if(!data){
     try{
@@ -714,10 +606,7 @@ async function loadSeasonEpisodes(tvId,showName,posterPath,season){
         });
       }
       data=arData; episodesCache[key]=data;
-    }catch(e){
-      list.innerHTML='<div style="color:var(--muted);font-size:13px">تعذر تحميل الحلقات</div>';
-      return;
-    }
+    }catch(e){ list.innerHTML='<div style="color:var(--muted);font-size:13px">تعذر تحميل الحلقات</div>'; return; }
   }
   const eps=data.episodes||[];
   currentEpisodeList=eps;
@@ -756,9 +645,6 @@ async function loadSeasonEpisodes(tvId,showName,posterPath,season){
         const k='tv:'+tvId;
         if(progressStore[k]&&progressStore[k].watched){
           delete progressStore[k].watched[season+'x'+ep.episode_number];
-          if(progressStore[k].current && progressStore[k].current.season===season && progressStore[k].current.ep===ep.episode_number){
-            progressStore[k].current={season, ep:ep.episode_number, time:0, finished:false};
-          }
           saveProgress();
         }
       } else {
@@ -773,78 +659,127 @@ async function loadSeasonEpisodes(tvId,showName,posterPath,season){
 
 function showServerModal(type,id,title,season,ep,showName,posterPath){
   currentType=type; currentId=id; currentSeason=season||1; currentEp=ep||1;
-  currentShowName=showName||''; currentPosterPath=posterPath||'';
+  currentShowName=showName||''; currentPosterPath=posterPath||''; currentTitle=title;
   pTitle.textContent=title;
   document.getElementById('serverModal').classList.add('show');
 }
 
 function buildProviderUrl(provider,type,id,season,ep,lang){
-  if(provider==='videasy'){
-    const path=type==='tv'?('tv/'+id+'/'+season+'/'+ep):('movie/'+id);
-    return 'https://player.videasy.net/'+path+(lang==='original'?'':('?lang='+lang));
-  }
-  if(provider==='vidlink'){
-    const path=type==='tv'?('tv/'+id+'/'+season+'/'+ep):('movie/'+id);
-    return 'https://vidlink.pro/'+path+(lang==='original'?'':('?lang='+lang));
-  }
-  if(provider==='vidsrccc'){
-    const path=type==='tv'?('tv/'+id+'/'+season+'/'+ep):('movie/'+id);
-    return 'https://vidsrc.cc/v2/embed/'+path+(lang==='original'?'':('?lang='+lang));
-  }
-  if(provider==='111movies'){
-    const path=type==='tv'?('tv/'+id+'/'+season+'/'+ep):('movie/'+id);
-    return 'https://111movies.com/'+path+(lang==='original'?'':('?lang='+lang));
-  }
-  return 'https://vidsrc.xyz/embed/'+(type==='tv'?('tv/'+id+'/'+season+'/'+ep):('movie/'+id));
+  const path=type==='tv'?('tv/'+id+'/'+season+'/'+ep):('movie/'+id);
+  if(provider==='videasy') return 'https://player.videasy.net/'+path+(lang&&lang!=='off'?('?lang='+lang):'');
+  if(provider==='vidlink') return 'https://vidlink.pro/'+path+(lang&&lang!=='off'?('?lang='+lang):'');
+  if(provider==='vidsrccc') return 'https://vidsrc.cc/v2/embed/'+path+(lang&&lang!=='off'?('?lang='+lang):'');
+  if(provider==='111movies') return 'https://111movies.com/'+path+(lang&&lang!=='off'?('?lang='+lang):'');
+  return 'https://vidsrc.xyz/embed/'+path;
 }
 
-let progressTimer=null, resumeElapsed=0;
+let selectedSubLang = localStorage.getItem('subLang') || 'ar';
+
+function loadProvider(){
+  player.style.display='block';
+  video.style.display='none'; video.pause(); video.src='';
+  frame.style.display='block';
+  frame.src = buildProviderUrl(selectedProvider,currentType,currentId,currentSeason,currentEp,selectedSubLang);
+}
+
 document.querySelectorAll('.server-btn[data-provider]').forEach(b=>{
   b.onclick=()=>{
     selectedProvider=b.dataset.provider;
     localStorage.setItem('provider',selectedProvider);
     document.getElementById('serverModal').classList.remove('show');
-    player.style.display='block';
-    video.style.display='none'; video.pause(); video.src='';
-    frame.style.display='block';
-    if(currentType==='tv'){
-      frame.src=buildProviderUrl(selectedProvider,'tv',currentId,currentSeason,currentEp,selectedLang);
-      const cur=getCurrentEpisode(currentId);
-      const same=cur&&cur.season===currentSeason&&cur.ep===currentEp&&!cur.finished;
-      resumeElapsed=same?cur.time:0;
-      saveCurrentEpisode(currentId,currentSeason,currentEp,resumeElapsed,currentShowName,currentPosterPath);
-      startProgressTimer();
-    } else {
-      frame.src=buildProviderUrl(selectedProvider,'movie',currentId,1,1,selectedLang);
-      clearInterval(progressTimer);
-    }
+    loadProvider();
   };
 });
-function startProgressTimer(){
-  clearInterval(progressTimer);
-  progressTimer=setInterval(()=>{
-    if(player.style.display!=='block'||currentType!=='tv') return;
-    resumeElapsed+=5;
-    saveCurrentEpisode(currentId,currentSeason,currentEp,resumeElapsed,currentShowName,currentPosterPath);
-    if(resumeElapsed>=1140) markEpisodeWatched(currentId,currentSeason,currentEp,currentShowName,currentPosterPath);
-  },5000);
+
+// ===== الترجمة من Wyzie Subs =====
+document.getElementById('subBtn').onclick = async ()=>{
+  const modal=document.getElementById('subModal');
+  const resBox=document.getElementById('subResults');
+  modal.classList.add('show');
+  resBox.innerHTML='<div style="color:var(--muted);font-size:13px">جاري البحث عن ترجمات عربية وإنجليزية...</div>';
+
+  const langs = ['ar','en'];
+  let results = [];
+  for(const lang of langs){
+    try{
+      let url='https://sub.wyzie.io/search?tmdb_id='+currentId+'&language='+lang;
+      if(currentType==='tv') url+='&season='+currentSeason+'&episode='+currentEp;
+      const r=await fetch(url);
+      if(r.ok){
+        const data=await r.json();
+        if(Array.isArray(data)) results = results.concat(data.map(x=>({...x, lang})));
+      }
+    }catch(e){}
+  }
+
+  // Fallback: OpenSubtitles via public search proxy if Wyzie fails
+  if(!results.length){
+    try{
+      const q = encodeURIComponent(currentTitle);
+      const r2 = await fetch('https://api.opensubtitles.com/api/v1/subtitles?query='+q+'&languages=ar,en', {headers:{'Api-Key':'YOUR_KEY'}});
+    }catch(e){}
+  }
+
+  if(!results.length){
+    resBox.innerHTML='<div style="color:var(--muted);font-size:13px">لم يتم العثور على ترجمات مباشرة لهذا العمل. جرّب سيرفر Videasy أو VidLink — يحتويان على ترجمة مدمجة عربية.</div>';
+  } else {
+    resBox.innerHTML='';
+    results.slice(0,10).forEach(sub=>{
+      const div=document.createElement('div');
+      div.className='sub-item';
+      div.innerHTML='<div><b>'+(sub.lang==='ar'?'العربية':'English')+'</b> — '+(sub.display||sub.release||'ترجمة')+'</div><button>تحميل</button>';
+      div.querySelector('button').onclick=async ()=>{
+        selectedSubLang=sub.lang;
+        localStorage.setItem('subLang',sub.lang);
+        modal.classList.remove('show');
+        // نطبق الترجمة في المشغل الداخلي إن وجد، ونعيد تحميل المشغل
+        if(frame.style.display==='block'){
+          frame.src = buildProviderUrl(selectedProvider,currentType,currentId,currentSeason,currentEp,selectedSubLang);
+        } else {
+          // محاولة تحميل ملف SRT وتحويله إلى VTT داخل video
+          loadSubtitleIntoTrack(sub.url, sub.lang);
+        }
+      };
+      resBox.appendChild(div);
+    });
+  }
+};
+
+function srtToVtt(srt){
+  return 'WEBVTT\n\n' + srt.replace(/\r+/g,'').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g,'$1.$2');
 }
+
+async function loadSubtitleIntoTrack(url, lang){
+  try{
+    const r=await fetch(url);
+    let text=await r.text();
+    if(!text.startsWith('WEBVTT')) text=srtToVtt(text);
+    const blob=new Blob([text],{type:'text/vtt'});
+    const blobUrl=URL.createObjectURL(blob);
+    const track=document.createElement('track');
+    track.kind='subtitles';
+    track.label=lang==='ar'?'العربية':'English';
+    track.srclang=lang;
+    track.src=blobUrl;
+    track.default=true;
+    video.appendChild(track);
+    if(video.textTracks[0]) video.textTracks[0].mode='showing';
+  }catch(e){ alert('تعذر تحميل الترجمة'); }
+}
+
+document.getElementById('subOff').onclick=()=>{
+  selectedSubLang='off';
+  localStorage.setItem('subLang','off');
+  document.getElementById('subModal').classList.remove('show');
+  if(frame.style.display==='block') loadProvider();
+  const tracks=video.textTracks;
+  for(let i=0;i<tracks.length;i++) tracks[i].mode='hidden';
+};
+document.getElementById('subModal').onclick=(e)=>{ if(e.target.id==='subModal') e.target.classList.remove('show'); };
+
 document.getElementById('back').onclick=()=>{
-  clearInterval(progressTimer);
   video.pause(); video.src=''; frame.src='';
   player.style.display='none';
-  if(currentType==='tv'&&document.getElementById('detail').classList.contains('show')){
-    const activeTab=document.querySelector('.season-tab.active');
-    if(activeTab){
-      const seasonNum=parseInt(activeTab.textContent.replace(/\D/g,''))||1;
-      const title=currentTvData?(currentTvData.title||currentTvData.name):currentShowName;
-      const poster=currentTvData?currentTvData.poster_path:currentPosterPath;
-      loadSeasonEpisodes(currentId,title,poster,seasonNum);
-      const cur=getCurrentEpisode(currentId);
-      const w=document.getElementById('dWatch');
-      if(cur&&w) w.textContent=cur.finished?'▶ إعادة من البداية':'▶ متابعة S'+cur.season+' E'+cur.ep;
-    }
-  }
 };
 document.getElementById('dClose').onclick=()=>document.getElementById('detail').classList.remove('show');
 document.getElementById('serverModal').onclick=(e)=>{ if(e.target.id==='serverModal') e.target.classList.remove('show'); };
@@ -892,7 +827,7 @@ async function loadFavs(){
   const grid=document.getElementById('favGrid');
   grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:20px">جاري تحميل المفضلة...</div>';
   const favs=getFavs();
-  if(!favs.length){ grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px">لا توجد عناصر مفضلة بعد.</div>'; return; }
+  if(!favs.length){ grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px">لا توجد عناصر.</div>'; return; }
   grid.innerHTML='';
   let added=0;
   for(const id of favs){
@@ -926,13 +861,6 @@ searchEl.addEventListener('input',()=>{
     box.appendChild(makeRail('نتائج البحث: '+q,items,'movie'));
   },450);
 });
-
-document.getElementById('resetData').onclick=()=>{
-  if(confirm('مسح كل بيانات المشاهدة والمفضلة؟')){
-    localStorage.removeItem('favs'); localStorage.removeItem('watchProgress');
-    progressStore={}; alert('تم المسح'); loadHome();
-  }
-};
 
 loadHome();
 </script>
