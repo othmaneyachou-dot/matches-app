@@ -31,12 +31,11 @@ jobs:
         with:
           gradle-version: '8.5'
 
-      - name: Verify Gradle version
-        run: gradle --version
-
-      - name: Accept Android licenses
+      - name: Install Android SDK components
         run: |
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SDKM --licenses || true
+          $SDKM "platform-tools" "platforms;android-33" "build-tools;33.0.2"
 
       - name: Install Cordova 12
         run: |
