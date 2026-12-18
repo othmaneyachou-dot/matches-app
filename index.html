@@ -2,112 +2,243 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Freddy TV</title>
-<link rel="manifest" href="data:application/manifest+json,{%22name%22:%22Freddy%20TV%22,%22short_name%22:%22FreddyTV%22,%22start_url%22:%22.%22,%22display%22:%22standalone%22,%22background_color%22:%22%23120e0a%22,%22theme_color%22:%22%231a1410%22}">
-<meta name="theme-color" content="#1a1410">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Freddy Stream</title>
+<meta name="theme-color" content="#120e0a">
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-body { background: #120e0a; color: #e8dcc8; font-family: -apple-system, 'Segoe UI', sans-serif; min-height: 100vh; }
-header { padding: 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #2e2418; position: sticky; top: 0; background: #120e0a; z-index: 5; }
-header h1 { font-size: 20px; color: #d4a574; }
-#search { background: #1e1710; border: 1px solid #3a2e22; color: #e8dcc8; padding: 8px 12px; border-radius: 6px; font-size: 13px; width: 140px; }
-#cats { display: flex; gap: 8px; padding: 12px 16px; overflow-x: auto; scrollbar-width: none; }
-#cats::-webkit-scrollbar { display: none; }
-.cat { background: #241c14; color: #b8a890; border: 1px solid #3a2e22; padding: 7px 14px; border-radius: 20px; font-size: 13px; white-space: nowrap; cursor: pointer; }
-.cat.active { background: #d4a574; color: #1a1410; font-weight: 600; }
-#list { padding: 0 16px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-.card { background: #1e1710; border: 1px solid #2e2418; border-radius: 10px; padding: 14px; cursor: pointer; position: relative; }
-.card:active { border-color: #d4a574; }
-.card .name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
-.card .cat-name { font-size: 11px; color: #8a7a66; }
-.card .live { position: absolute; top: 10px; left: 10px; background: #c0392b; color: #fff; font-size: 9px; padding: 2px 6px; border-radius: 3px; font-weight: 700; }
-#player { display: none; position: fixed; inset: 0; background: #000; z-index: 10; }
-#player video { width: 100%; height: 100%; }
-#back { position: absolute; top: 12px; right: 12px; z-index: 20; background: rgba(36,28,20,0.9); color: #e8dcc8; border: 1px solid #3a2e22; padding: 8px 14px; border-radius: 6px; font-size: 14px; }
-#pTitle { position: absolute; top: 14px; left: 90px; right: 16px; color: #fff; font-size: 14px; font-weight: 600; z-index: 20; text-shadow: 0 2px 6px #000; }
+:root { --bg:#0f0b08; --surface:#19130e; --surface-2:#241c14; --border:#33271b; --gold:#d4a574; --gold-soft:#e8dcc8; --muted:#8a7a66; --accent:#c0392b; }
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:var(--bg); color:var(--gold-soft); font-family:-apple-system,'Segoe UI',sans-serif; min-height:100vh; padding-bottom:70px; }
+header { padding:16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(15,11,8,0.96); backdrop-filter:blur(10px); z-index:20; border-bottom:1px solid var(--border); }
+.brand { display:flex; align-items:center; gap:10px; }
+.brand svg { width:28px; height:28px; color:var(--gold); }
+.brand h1 { font-size:19px; color:var(--gold); }
+#search { background:var(--surface); border:1px solid var(--border); color:var(--gold-soft); padding:9px 14px; border-radius:20px; font-size:13px; width:150px; outline:none; }
+#search:focus { border-color:var(--gold); }
+.tabs { display:flex; gap:8px; padding:12px 16px 6px; overflow-x:auto; scrollbar-width:none; }
+.tabs::-webkit-scrollbar { display:none; }
+.tab { background:var(--surface); color:var(--muted); border:1px solid var(--border); padding:8px 16px; border-radius:20px; font-size:13px; white-space:nowrap; cursor:pointer; display:flex; align-items:center; gap:6px; }
+.tab.active { background:var(--gold); color:#1a1410; border-color:var(--gold); font-weight:700; }
+.cats { display:flex; gap:8px; padding:8px 16px 10px; overflow-x:auto; scrollbar-width:none; }
+.cats::-webkit-scrollbar { display:none; }
+.cat { background:var(--surface-2); color:var(--gold-soft); border:1px solid var(--border); padding:6px 12px; border-radius:16px; font-size:12px; white-space:nowrap; cursor:pointer; }
+.cat.active { background:var(--gold); color:#1a1410; font-weight:600; border-color:var(--gold); }
+#grid { padding:4px 16px 24px; display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
+.ch-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; cursor:pointer; position:relative; }
+.ch-card:active { border-color:var(--gold); }
+.ch-card .name { font-size:14px; font-weight:600; margin-bottom:4px; line-height:1.3; }
+.ch-card .cat-name { font-size:11px; color:var(--muted); }
+.live { position:absolute; top:10px; left:10px; background:var(--accent); color:#fff; font-size:9px; padding:2px 6px; border-radius:3px; font-weight:700; display:flex; align-items:center; gap:3px; }
+.poster { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; cursor:pointer; }
+.poster:active { border-color:var(--gold); }
+.poster-wrap { position:relative; }
+.poster img { width:100%; aspect-ratio:2/3; object-fit:cover; display:block; background:#1e1710; }
+.rating { position:absolute; top:8px; right:8px; background:rgba(15,11,8,0.85); color:var(--gold); font-size:11px; font-weight:700; padding:2px 6px; border-radius:4px; }
+.poster .info { padding:8px 10px 10px; }
+.poster .title { font-size:13px; font-weight:600; line-height:1.25; margin-bottom:3px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.poster .meta { font-size:11px; color:var(--muted); }
+#player { display:none; position:fixed; inset:0; background:#000; z-index:100; }
+#player video, #player iframe { width:100%; height:100%; border:none; background:#000; }
+#top-bar { position:absolute; top:0; right:0; left:0; padding:12px 16px; display:flex; align-items:center; gap:12px; background:linear-gradient(180deg,rgba(0,0,0,0.85),transparent); z-index:110; }
+#back { background:rgba(36,28,20,0.9); color:var(--gold-soft); border:1px solid var(--border); padding:8px 14px; border-radius:8px; font-size:14px; cursor:pointer; }
+#pTitle { font-size:15px; font-weight:600; color:#fff; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+#loading { display:none; position:absolute; inset:0; align-items:center; justify-content:center; color:var(--gold); font-size:14px; background:rgba(0,0,0,0.6); z-index:105; }
+#empty { grid-column:1/-1; text-align:center; padding:50px 20px; color:var(--muted); }
 </style>
 </head>
 <body>
 <header>
-  <h1>Freddy TV</h1>
+  <div class="brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/><polygon points="10 11 15 14 10 17 10 11" fill="currentColor" stroke="none"/></svg>
+    <h1>Freddy Stream</h1>
+  </div>
   <input id="search" placeholder="بحث...">
 </header>
-<div id="cats"></div>
-<div id="list"></div>
-<div id="player">
-  <button id="back">رجوع ←</button>
-  <div id="pTitle"></div>
-  <video id="video" controls playsinline></video>
+
+<div class="tabs" id="tabs">
+  <button class="tab active" data-tab="channels">قنوات مباشرة</button>
+  <button class="tab" data-tab="movies">أفلام</button>
+  <button class="tab" data-tab="anime">أنمي</button>
 </div>
+
+<div class="cats" id="cats"></div>
+<div id="grid"></div>
+
+<div id="player">
+  <div id="top-bar">
+    <button id="back">رجوع</button>
+    <div id="pTitle"></div>
+  </div>
+  <div id="loading">جاري التحميل...</div>
+  <video id="video" controls playsinline></video>
+  <iframe id="frame" allowfullscreen style="display:none"></iframe>
+</div>
+
 <script>
+const TMDB_KEY = '7ad65043786bfc2a5256bb5965ab7cb4';
+
 const channels = [
-  { name: 'Al Jazeera Arabic', cat: 'News', url: 'https://live-hls-web-aja.getaj.net/AJA/index.m3u8' },
-  { name: 'Al Jazeera English', cat: 'News', url: 'https://live-hls-web-aje.getaj.net/AJE/index.m3u8' },
-  { name: 'France 24 Arabic', cat: 'News', url: 'https://static.france24.com/live/F24_AR_HI_HLS/live_web.m3u8' },
-  { name: 'France 24 English', cat: 'News', url: 'https://static.france24.com/live/F24_EN_HI_HLS/live_web.m3u8' },
-  { name: 'DW Arabic', cat: 'News', url: 'https://dwamdstream102.akamaized.net/hls/live/2015525/dwarablive/stream.m3u8' },
-  { name: 'Sky News Arabia', cat: 'News', url: 'https://stream.skynewsarabia.com/hls/sna.m3u8' },
-  { name: 'BBC Arabic', cat: 'News', url: 'https://vs-cmaf-pushbarcelona-aka.akamaized.net/__cl/cmaf/bbcarabic/index.m3u8' },
-  { name: 'Euronews Arabic', cat: 'News', url: 'https://rakuten-euronews-arabic-1-eu.rakuten.wurl.tv/playlist.m3u8' },
-  { name: 'Red Bull TV', cat: 'Sports', url: 'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' },
-  { name: 'FIFA+ Live', cat: 'Sports', url: 'https://d2w4gt1l7u1v4z.cloudfront.net/fifaplus/master.m3u8' },
-  { name: 'Mux Sports Test', cat: 'Sports', url: 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8' },
-  { name: 'NASA TV', cat: 'Documentary', url: 'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8' },
-  { name: 'Bloomberg TV', cat: 'Business', url: 'https://bloomberg.com/media-manifest/streams/us.m3u8' }
+  { name:'Al Jazeera Arabic', cat:'أخبار', url:'https://live-hls-web-aja.getaj.net/AJA/index.m3u8' },
+  { name:'Al Jazeera English', cat:'أخبار', url:'https://live-hls-web-aje.getaj.net/AJE/index.m3u8' },
+  { name:'France 24 Arabic', cat:'أخبار', url:'https://static.france24.com/live/F24_AR_HI_HLS/live_web.m3u8' },
+  { name:'France 24 English', cat:'أخبار', url:'https://static.france24.com/live/F24_EN_HI_HLS/live_web.m3u8' },
+  { name:'DW Arabic', cat:'أخبار', url:'https://dwamdstream102.akamaized.net/hls/live/2015525/dwarablive/stream.m3u8' },
+  { name:'Sky News Arabia', cat:'أخبار', url:'https://stream.skynewsarabia.com/hls/sna.m3u8' },
+  { name:'BBC Arabic', cat:'أخبار', url:'https://vs-cmaf-pushbarcelona-aka.akamaized.net/__cl/cmaf/bbcarabic/index.m3u8' },
+  { name:'Red Bull TV', cat:'رياضة', url:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' },
+  { name:'FIFA+ Live', cat:'رياضة', url:'https://d2w4gt1l7u1v4z.cloudfront.net/fifaplus/master.m3u8' },
+  { name:'NASA TV', cat:'وثائقي', url:'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8' },
+  { name:'Bloomberg TV', cat:'اقتصاد', url:'https://bloomberg.com/media-manifest/streams/us.m3u8' }
 ];
 
-const list = document.getElementById('list');
+const movieCats = [
+  { name:'الأكثر شعبية', id:'popular' },
+  { name:'الأعلى تقييماً', id:'top_rated' },
+  { name:'أكشن', id:28 },
+  { name:'دراما', id:18 },
+  { name:'رعب', id:27 },
+  { name:'كوميديا', id:35 },
+  { name:'خيال علمي', id:878 }
+];
+
+const grid = document.getElementById('grid');
 const catsEl = document.getElementById('cats');
 const searchEl = document.getElementById('search');
 const player = document.getElementById('player');
 const video = document.getElementById('video');
+const frame = document.getElementById('frame');
 const pTitle = document.getElementById('pTitle');
+const loading = document.getElementById('loading');
+let activeTab = 'channels';
 let activeCat = 'All';
+let currentList = [];
+let currentType = 'movie';
+
+async function tmdb(path) {
+  const res = await fetch('https://api.themoviedb.org/3' + path + (path.includes('?') ? '&' : '?') + 'api_key=' + TMDB_KEY + '&language=ar');
+  return res.json();
+}
+
+async function loadMovies(catId) {
+  currentType = 'movie';
+  grid.innerHTML = '<div id="empty">جاري التحميل...</div>';
+  const data = (typeof catId === 'string')
+    ? await tmdb('/movie/' + catId)
+    : await tmdb('/discover/movie?with_genres=' + catId + '&sort_by=popularity.desc');
+  currentList = data.results || [];
+  renderPosters();
+}
+
+async function loadAnime() {
+  currentType = 'tv';
+  grid.innerHTML = '<div id="empty">جاري التحميل...</div>';
+  const data = await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc');
+  currentList = data.results || [];
+  renderPosters();
+}
+
+function renderPosters() {
+  const q = searchEl.value.toLowerCase();
+  grid.innerHTML = '';
+  const filtered = currentList.filter(m => (m.title || m.name || '').toLowerCase().includes(q));
+  if (!filtered.length) { grid.innerHTML = '<div id="empty">لا توجد نتائج</div>'; return; }
+  filtered.forEach(m => {
+    const title = m.title || m.name;
+    const year = (m.release_date || m.first_air_date || '').slice(0,4);
+    const img = m.poster_path ? 'https://image.tmdb.org/t/p/w342' + m.poster_path : 'https://via.placeholder.com/342x513/19130e/d4a574?text=No+Image';
+    const d = document.createElement('div');
+    d.className = 'poster';
+    d.innerHTML = '<div class="poster-wrap"><img src="'+img+'" loading="lazy"><span class="rating">★ '+(m.vote_average ? m.vote_average.toFixed(1) : '0.0')+'</span></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div></div>';
+    d.onclick = () => openEmbed(currentType, m.id);
+    grid.appendChild(d);
+  });
+}
 
 function renderCats() {
-  const cats = ['All', ...new Set(channels.map(c => c.cat))];
   catsEl.innerHTML = '';
-  cats.forEach(c => {
-    const b = document.createElement('button');
-    b.className = 'cat' + (c === activeCat ? ' active' : '');
-    b.textContent = c === 'All' ? 'الكل' : c;
-    b.onclick = () => { activeCat = c; renderCats(); render(); };
-    catsEl.appendChild(b);
-  });
+  if (activeTab === 'channels') {
+    const cats = ['All', ...new Set(channels.map(c => c.cat))];
+    cats.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'cat' + (c === activeCat ? ' active' : '');
+      b.textContent = c === 'All' ? 'الكل' : c;
+      b.onclick = () => { activeCat = c; renderCats(); renderChannels(); };
+      catsEl.appendChild(b);
+    });
+  } else if (activeTab === 'movies') {
+    movieCats.forEach(c => {
+      const b = document.createElement('button');
+      b.className = 'cat' + (c.id === activeCat ? ' active' : '');
+      b.textContent = c.name;
+      b.onclick = () => { activeCat = c.id; renderCats(); loadMovies(c.id); };
+      catsEl.appendChild(b);
+    });
+  } else {
+    catsEl.style.display = 'none';
+    return;
+  }
+  catsEl.style.display = 'flex';
 }
 
-function render() {
+function renderChannels() {
   const q = searchEl.value.toLowerCase();
-  const filtered = channels.filter(c =>
-    (activeCat === 'All' || c.cat === activeCat) &&
-    c.name.toLowerCase().includes(q)
-  );
-  list.innerHTML = '';
+  grid.innerHTML = '';
+  const filtered = channels.filter(c => (activeCat === 'All' || c.cat === activeCat) && c.name.toLowerCase().includes(q));
+  if (!filtered.length) { grid.innerHTML = '<div id="empty">لا توجد نتائج</div>'; return; }
   filtered.forEach(c => {
     const d = document.createElement('div');
-    d.className = 'card';
-    d.innerHTML = '<span class="live">LIVE</span><div class="name">' + c.name + '</div><div class="cat-name">' + c.cat + '</div>';
-    d.onclick = () => openPlayer(c);
-    list.appendChild(d);
+    d.className = 'ch-card';
+    d.innerHTML = '<span class="live">LIVE</span><div class="name">'+c.name+'</div><div class="cat-name">'+c.cat+'</div>';
+    d.onclick = () => openChannel(c);
+    grid.appendChild(d);
   });
 }
 
-function openPlayer(c) {
+function openChannel(c) {
   pTitle.textContent = c.name;
   player.style.display = 'block';
+  frame.style.display = 'none';
+  video.style.display = 'block';
   video.src = c.url;
-  video.play().catch(() => {});
+  loading.style.display = 'flex';
+  video.onloadeddata = () => loading.style.display = 'none';
+  video.play().catch(()=>{});
+}
+
+function openEmbed(type, id) {
+  pTitle.textContent = 'جاري التشغيل...';
+  player.style.display = 'block';
+  video.style.display = 'none';
+  video.pause(); video.src = '';
+  frame.style.display = 'block';
+  frame.src = 'https://vidsrc.to/embed/' + type + '/' + id;
+  loading.style.display = 'none';
 }
 
 document.getElementById('back').onclick = () => {
-  video.pause();
+  video.pause(); video.src=''; frame.src='';
   player.style.display = 'none';
 };
 
-searchEl.oninput = render;
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    activeTab = t.dataset.tab;
+    activeCat = 'All';
+    if (activeTab === 'channels') { renderCats(); renderChannels(); }
+    else if (activeTab === 'movies') { activeCat = 'popular'; renderCats(); loadMovies('popular'); }
+    else { renderCats(); loadAnime(); }
+  };
+});
+
+searchEl.oninput = () => {
+  if (activeTab === 'channels') renderChannels();
+  else renderPosters();
+};
+
 renderCats();
-render();
+renderChannels();
 </script>
 </body>
 </html>
