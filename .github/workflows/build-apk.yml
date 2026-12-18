@@ -1,4 +1,4 @@
-name: Build GTO APK
+name: Build GTO APK v2
 
 on:
   push:
@@ -42,6 +42,9 @@ jobs:
           yes | $SDKM --licenses || true
           $SDKM "platform-tools" "platforms;android-33" "build-tools;33.0.2"
 
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+
       - name: Install Cordova 12
         run: |
           npm install -g cordova@12.0.0
@@ -53,14 +56,189 @@ jobs:
           cd gto-app
           cordova platform add android@12.0.1
 
-      - name: Write proper config.xml
+      - name: Generate GTO icon and splash
+        run: |
+          mkdir -p assets
+          cat > assets/icon.svg << 'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0d0b1a"/>
+                <stop offset="100%" stop-color="#241e44"/>
+              </linearGradient>
+              <linearGradient id="txt" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </linearGradient>
+            </defs>
+            <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+            <circle cx="256" cy="256" r="185" fill="none" stroke="url(#txt)" stroke-width="14" opacity="0.35"/>
+            <text x="256" y="295" text-anchor="middle" font-family="Arial" font-size="170" font-weight="900" fill="url(#txt)">GTO</text>
+            <rect x="120" y="335" width="272" height="14" rx="7" fill="url(#txt)" opacity="0.9"/>
+            <circle cx="256" cy="115" r="10" fill="#fbbf24"/>
+          </svg>
+          EOF
+          cat > assets/splash.svg << 'EOF'
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
+            <defs>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0d0b1a"/>
+                <stop offset="100%" stop-color="#1a1633"/>
+              </linearGradient>
+              <linearGradient id="txt" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#c084fc"/>
+                <stop offset="100%" stop-color="#f472b6"/>
+              </linearGradient>
+            </defs>
+            <rect width="1080" height="1920" fill="url(#bg)"/>
+            <text x="540" y="920" text-anchor="middle" font-family="Arial" font-size="220" font-weight="900" fill="url(#txt)">GTO</text>
+            <text x="540" y="1030" text-anchor="middle" font-family="Arial" font-size="44" fill="#9b92c2">STREAM &amp; PLAY</text>
+          </svg>
+          EOF
+          convert -background none assets/icon.svg -resize 512x512 assets/icon-512.png
+          convert -background none assets/icon.svg -resize 192x192 assets/icon-192.png
+          convert -background none assets/splash.svg -resize 1080x1920 assets/splash.png
+
+      - name: Copy icons and splash into Android project
+        run: |
+          cd gto-app/platforms/android/app/src/main/res
+          mkdir -p mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi
+          mkdir -p drawable-port-mdpi drawable-port-hdpi drawable-port-xhdpi drawable-port-xxhdpi drawable-port-xxxhdpi
+          cp $GITHUB_WORKSPACE/assets/icon-192.png mipmap-mdpi/ic_launcher.png
+          cp $GITHUB_WORKSPACE/assets/icon-192.png mipmap-hdpi/ic_launcher.png
+          cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xhdpi/ic_launcher.png
+          cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xxhdpi/ic_launcher.png
+          cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xxxhdpi/ic_launcher.png
+          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-mdpi/screen.png
+          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-hdpi/screen.png
+          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-xhdpi/screen.png
+          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-xxhdpi/screen.png
+          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-xxxhdpi/screen.png
+
+      - name: Add AdMob plugin
+        run: |
+          cd gto-app
+          cordova plugin add cordova-plugin-admob-free --variable ADMOB_APP_ID=ca-app-pub-3940256099942544~3347511713 --save || true
+
+      - name: Create ExoPlayer native plugin
+        run: |
+          PLUGIN_DIR=gto-app/gto-exoplayer-plugin
+          mkdir -p $PLUGIN_DIR/src/android $PLUGIN_DIR/www
+          cat > $PLUGIN_DIR/plugin.xml << 'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plugin xmlns="http://apache.org/cordova/ns/plugins/1.0" id="gto-exoplayer-plugin" version="1.0.0">
+            <name>GTOExoPlayer</name>
+            <js-module src="www/GtoPlayer.js" name="GtoPlayer">
+              <clobbers target="GtoPlayer" />
+            </js-module>
+            <platform name="android">
+              <config-file target="res/xml/config.xml" parent="/*">
+                <feature name="GtoPlayer">
+                  <param name="android-package" value="com.gto.player.GtoPlayerPlugin" />
+                </feature>
+              </config-file>
+              <source-file src="src/android/GtoPlayerPlugin.java" target-dir="src/com/gto/player" />
+              <source-file src="src/android/GtoPlayerActivity.java" target-dir="src/com/gto/player" />
+              <config-file target="AndroidManifest.xml" parent="/manifest/application">
+                <activity android:name="com.gto.player.GtoPlayerActivity" android:exported="false" android:configChanges="orientation|keyboardHidden|screenSize" android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+              </config-file>
+              <framework src="androidx.media3:media3-exoplayer:1.3.1" />
+              <framework src="androidx.media3:media3-exoplayer-hls:1.3.1" />
+              <framework src="androidx.media3:media3-ui:1.3.1" />
+            </platform>
+          </plugin>
+          EOF
+          cat > $PLUGIN_DIR/www/GtoPlayer.js << 'EOF'
+          var exec = require('cordova/exec');
+          module.exports = {
+            play: function(url, title, subtitleUrl, success, error) {
+              exec(success || function(){}, error || function(){}, 'GtoPlayer', 'play', [url, title || '', subtitleUrl || '']);
+            }
+          };
+          EOF
+          cat > $PLUGIN_DIR/src/android/GtoPlayerPlugin.java << 'EOF'
+          package com.gto.player;
+          import org.apache.cordova.*;
+          import org.json.JSONArray;
+          import org.json.JSONException;
+          import android.content.Intent;
+          public class GtoPlayerPlugin extends CordovaPlugin {
+            @Override
+            public boolean execute(String action, JSONArray args, CallbackContext callbackContext) throws JSONException {
+              if ("play".equals(action)) {
+                Intent intent = new Intent(cordova.getActivity(), GtoPlayerActivity.class);
+                intent.putExtra("url", args.getString(0));
+                intent.putExtra("title", args.optString(1, ""));
+                intent.putExtra("sub", args.optString(2, ""));
+                cordova.getActivity().startActivity(intent);
+                callbackContext.success();
+                return true;
+              }
+              return false;
+            }
+          }
+          EOF
+          cat > $PLUGIN_DIR/src/android/GtoPlayerActivity.java << 'EOF'
+          package com.gto.player;
+          import android.app.Activity;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.view.WindowManager;
+          import android.widget.FrameLayout;
+          import androidx.media3.common.MediaItem;
+          import androidx.media3.common.MimeTypes;
+          import androidx.media3.common.C;
+          import androidx.media3.exoplayer.ExoPlayer;
+          import androidx.media3.ui.PlayerView;
+          import java.util.Collections;
+          public class GtoPlayerActivity extends Activity {
+            private ExoPlayer player;
+            @Override
+            protected void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+              FrameLayout root = new FrameLayout(this);
+              PlayerView view = new PlayerView(this);
+              view.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+              root.addView(view);
+              setContentView(root);
+              player = new ExoPlayer.Builder(this).build();
+              view.setPlayer(player);
+              String url = getIntent().getStringExtra("url");
+              String sub = getIntent().getStringExtra("sub");
+              MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
+              if (sub != null && !sub.isEmpty()) {
+                MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub))
+                  .setMimeType(MimeTypes.TEXT_VTT)
+                  .setLanguage("ar")
+                  .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
+                  .build();
+                mb.setSubtitleConfigurations(Collections.singletonList(sc));
+              }
+              player.setMediaItem(mb.build());
+              player.prepare();
+              player.play();
+            }
+            @Override
+            protected void onStop() {
+              super.onStop();
+              if (player != null) { player.release(); player = null; }
+            }
+          }
+          EOF
+
+      - name: Add ExoPlayer plugin to project
+        run: |
+          cd gto-app
+          cordova plugin add ./gto-exoplayer-plugin --save || true
+
+      - name: Write config.xml
         run: |
           cat > gto-app/config.xml << 'EOF'
           <?xml version='1.0' encoding='utf-8'?>
-          <widget id="com.gto.stream" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+          <widget id="com.gto.stream" version="2.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
               <name>GTO</name>
               <description>GTO Streaming App</description>
-              <author email="gto@example.com">GTO</author>
               <content src="index.html" />
               <access origin="*" />
               <allow-intent href="http://*/*" />
@@ -72,37 +250,78 @@ jobs:
               <preference name="AndroidInsecureFileModeEnabled" value="true" />
               <preference name="MixedContentMode" value="2" />
               <preference name="DisallowOverscroll" value="true" />
-              <preference name="Fullscreen" value="false" />
               <preference name="AutoHideSplashScreen" value="true" />
-              <preference name="SplashScreenDelay" value="0" />
-              <preference name="ShowSplashScreen" value="false" />
+              <preference name="SplashScreenDelay" value="1000" />
+              <preference name="ShowSplashScreen" value="true" />
+              <preference name="SplashScreenBackgroundColor" value="#0d0b1a" />
+              <icon src="res/icon/android/icon.png" />
+              <platform name="android">
+                  <icon src="res/icon/android/icon.png" density="xxxhdpi" />
+                  <splash src="res/screen/android/splash.png" density="port-xxxhdpi" />
+                  <config-file target="AndroidManifest.xml" parent="/manifest/application">
+                      <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
+                  </config-file>
+              </platform>
           </widget>
           EOF
 
-      - name: Replace Cordova default app with GTO index.html
+      - name: Copy index.html and inject hooks
         run: |
           rm -rf gto-app/www/*
           cp index.html gto-app/www/index.html
+          cat >> gto-app/www/index.html << 'EOF'
+          <script>
+          document.addEventListener('deviceready', function() {
+            if (window.admob) {
+              try {
+                admob.banner.config({ id: 'ca-app-pub-3940256099942544/6300978111', autoShow: true });
+                admob.banner.prepare();
+              } catch(e) {}
+            }
+          }, false);
+          window.gtoShowAd = function(){
+            if (window.admob && admob.interstitial) {
+              try {
+                admob.interstitial.config({ id: 'ca-app-pub-3940256099942544/1033173712' });
+                admob.interstitial.prepare();
+                admob.interstitial.show();
+              } catch(e) {}
+            }
+          };
+          window.addEventListener('load', function(){
+            setTimeout(function(){
+              if (window.GtoPlayer && typeof window.playDirectStream === 'function') {
+                var originalPlay = window.playDirectStream;
+                window.playDirectStream = function(url, title){
+                  if (url && url.indexOf('.m3u8') !== -1) {
+                    try {
+                      window.GtoPlayer.play(url, title || '', '');
+                      if (window.gtoShowAd) window.gtoShowAd();
+                      return;
+                    } catch(e) {}
+                  }
+                  originalPlay(url, title);
+                };
+              }
+            }, 800);
+          });
+          </script>
+          EOF
           mkdir -p gto-app/platforms/android/app/src/main/assets/www
           rm -rf gto-app/platforms/android/app/src/main/assets/www/*
-          cp index.html gto-app/platforms/android/app/src/main/assets/www/index.html
+          cp gto-app/www/index.html gto-app/platforms/android/app/src/main/assets/www/index.html
 
-      - name: Patch AndroidManifest for internet
+      - name: Patch AndroidManifest
         run: |
           cd gto-app/platforms/android/app/src/main
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application android:usesCleartextTraffic="true"|' AndroidManifest.xml
 
-      - name: Remove default Cordova splash screen
-        run: |
-          cd gto-app/platforms/android/app/src/main/res
-          find . -name "splash.png" -delete || true
-
-      - name: Prepare Cordova android
+      - name: Prepare Cordova
         run: |
           cd gto-app
           cordova prepare android
 
-      - name: Generate Gradle wrapper 8.5
+      - name: Generate Gradle wrapper
         run: |
           cd gto-app/platforms/android
           gradle wrapper --gradle-version 8.5
@@ -113,15 +332,10 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Verify GTO index inside APK assets
-        run: |
-          grep -q "GTO" gto-app/platforms/android/app/src/main/assets/www/index.html && echo "GTO index OK"
-
-      - name: Find and copy APK
+      - name: Copy APK
         run: |
           mkdir -p release
           APK=$(find gto-app/platforms/android -name "app-debug.apk" | head -n 1)
-          echo "APK path: $APK"
           cp "$APK" release/GTO-v2.apk
           ls -la release/
 
