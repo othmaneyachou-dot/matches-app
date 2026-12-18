@@ -1,4 +1,4 @@
-name: Build GTO APK v2
+name: Build GTO Native Player APK
 
 on:
   push:
@@ -62,36 +62,17 @@ jobs:
           cat > assets/icon.svg << 'EOF'
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
             <defs>
-              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#0d0b1a"/>
-                <stop offset="100%" stop-color="#241e44"/>
-              </linearGradient>
-              <linearGradient id="txt" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#c084fc"/>
-                <stop offset="100%" stop-color="#f472b6"/>
-              </linearGradient>
+              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0d0b1a"/><stop offset="100%" stop-color="#241e44"/></linearGradient>
+              <linearGradient id="txt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c084fc"/><stop offset="100%" stop-color="#f472b6"/></linearGradient>
             </defs>
             <rect width="512" height="512" rx="110" fill="url(#bg)"/>
-            <circle cx="256" cy="256" r="185" fill="none" stroke="url(#txt)" stroke-width="14" opacity="0.35"/>
             <text x="256" y="295" text-anchor="middle" font-family="Arial" font-size="170" font-weight="900" fill="url(#txt)">GTO</text>
-            <rect x="120" y="335" width="272" height="14" rx="7" fill="url(#txt)" opacity="0.9"/>
-            <circle cx="256" cy="115" r="10" fill="#fbbf24"/>
           </svg>
           EOF
           cat > assets/splash.svg << 'EOF'
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">
-            <defs>
-              <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#0d0b1a"/>
-                <stop offset="100%" stop-color="#1a1633"/>
-              </linearGradient>
-              <linearGradient id="txt" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#c084fc"/>
-                <stop offset="100%" stop-color="#f472b6"/>
-              </linearGradient>
-            </defs>
-            <rect width="1080" height="1920" fill="url(#bg)"/>
-            <text x="540" y="920" text-anchor="middle" font-family="Arial" font-size="220" font-weight="900" fill="url(#txt)">GTO</text>
+            <rect width="1080" height="1920" fill="#0d0b1a"/>
+            <text x="540" y="920" text-anchor="middle" font-family="Arial" font-size="220" font-weight="900" fill="#c084fc">GTO</text>
             <text x="540" y="1030" text-anchor="middle" font-family="Arial" font-size="44" fill="#9b92c2">STREAM &amp; PLAY</text>
           </svg>
           EOF
@@ -99,41 +80,33 @@ jobs:
           convert -background none assets/icon.svg -resize 192x192 assets/icon-192.png
           convert -background none assets/splash.svg -resize 1080x1920 assets/splash.png
 
-      - name: Copy icons and splash into Cordova and Android
+      - name: Copy icons and splash
         run: |
           mkdir -p gto-app/res/icon/android gto-app/res/screen/android
           cp $GITHUB_WORKSPACE/assets/icon-512.png gto-app/res/icon/android/icon.png
           cp $GITHUB_WORKSPACE/assets/splash.png gto-app/res/screen/android/splash.png
           cd gto-app/platforms/android/app/src/main/res
-          mkdir -p mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi
-          cp $GITHUB_WORKSPACE/assets/icon-192.png mipmap-mdpi/ic_launcher.png
-          cp $GITHUB_WORKSPACE/assets/icon-192.png mipmap-hdpi/ic_launcher.png
-          cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xhdpi/ic_launcher.png
-          cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xxhdpi/ic_launcher.png
-          cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-xxxhdpi/ic_launcher.png
-          mkdir -p drawable-port-mdpi drawable-port-hdpi drawable-port-xhdpi drawable-port-xxhdpi drawable-port-xxxhdpi
-          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-mdpi/screen.png
-          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-hdpi/screen.png
-          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-xhdpi/screen.png
-          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-xxhdpi/screen.png
-          cp $GITHUB_WORKSPACE/assets/splash.png drawable-port-xxxhdpi/screen.png
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p mipmap-$d
+            if [ "$d" = "mdpi" ] || [ "$d" = "hdpi" ]; then
+              cp $GITHUB_WORKSPACE/assets/icon-192.png mipmap-$d/ic_launcher.png
+            else
+              cp $GITHUB_WORKSPACE/assets/icon-512.png mipmap-$d/ic_launcher.png
+            fi
+          done
 
-      - name: Create ExoPlayer native plugin (simplified)
+      - name: Create Enhanced ExoPlayer Native Plugin with Direct Streams and Arabic Subtitles
         run: |
-          PLUGIN_DIR=gto-app/gto-exoplayer-plugin
-          mkdir -p $PLUGIN_DIR/src/android $PLUGIN_DIR/www
-          cat > $PLUGIN_DIR/plugin.xml << 'EOF'
+          P=gto-app/gto-native-player
+          mkdir -p $P/src/android $P/www
+          cat > $P/plugin.xml << 'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
-          <plugin xmlns="http://apache.org/cordova/ns/plugins/1.0" id="gto-exoplayer-plugin" version="1.0.0">
-            <name>GTOExoPlayer</name>
-            <js-module src="www/GtoPlayer.js" name="GtoPlayer">
-              <clobbers target="GtoPlayer" />
-            </js-module>
+          <plugin xmlns="http://apache.org/cordova/ns/plugins/1.0" id="gto-native-player" version="2.0.0">
+            <name>GTOPlayer</name>
+            <js-module src="www/GtoPlayer.js" name="GtoPlayer"><clobbers target="GtoPlayer" /></js-module>
             <platform name="android">
               <config-file target="res/xml/config.xml" parent="/*">
-                <feature name="GtoPlayer">
-                  <param name="android-package" value="com.gto.player.GtoPlayerPlugin" />
-                </feature>
+                <feature name="GtoPlayer"><param name="android-package" value="com.gto.player.GtoPlayerPlugin" /></feature>
               </config-file>
               <source-file src="src/android/GtoPlayerPlugin.java" target-dir="src/com/gto/player" />
               <source-file src="src/android/GtoPlayerActivity.java" target-dir="src/com/gto/player" />
@@ -146,15 +119,18 @@ jobs:
             </platform>
           </plugin>
           EOF
-          cat > $PLUGIN_DIR/www/GtoPlayer.js << 'EOF'
+          cat > $P/www/GtoPlayer.js << 'EOF'
           var exec = require('cordova/exec');
           module.exports = {
-            play: function(url, title, subtitleUrl, success, error) {
-              exec(success || function(){}, error || function(){}, 'GtoPlayer', 'play', [url, title || '', subtitleUrl || '']);
+            playDirect: function(url, title, subUrl, success, error) {
+              exec(success || function(){}, error || function(){}, 'GtoPlayer', 'playDirect', [url, title || '', subUrl || '']);
+            },
+            playTmdb: function(type, tmdbId, season, ep, title, success, error) {
+              exec(success || function(){}, error || function(){}, 'GtoPlayer', 'playTmdb', [type, String(tmdbId), String(season||1), String(ep||1), title || '']);
             }
           };
           EOF
-          cat > $PLUGIN_DIR/src/android/GtoPlayerPlugin.java << 'EOF'
+          cat > $P/src/android/GtoPlayerPlugin.java << 'EOF'
           package com.gto.player;
           import org.apache.cordova.*;
           import org.json.JSONArray;
@@ -162,57 +138,249 @@ jobs:
           import android.content.Intent;
           public class GtoPlayerPlugin extends CordovaPlugin {
             @Override
-            public boolean execute(String action, JSONArray args, CallbackContext callbackContext) throws JSONException {
-              if ("play".equals(action)) {
-                Intent intent = new Intent(cordova.getActivity(), GtoPlayerActivity.class);
+            public boolean execute(String action, JSONArray args, CallbackContext cb) throws JSONException {
+              Intent intent = new Intent(cordova.getActivity(), GtoPlayerActivity.class);
+              if ("playDirect".equals(action)) {
+                intent.putExtra("mode", "direct");
                 intent.putExtra("url", args.getString(0));
                 intent.putExtra("title", args.optString(1, ""));
                 intent.putExtra("sub", args.optString(2, ""));
-                cordova.getActivity().startActivity(intent);
-                callbackContext.success();
-                return true;
+              } else if ("playTmdb".equals(action)) {
+                intent.putExtra("mode", "tmdb");
+                intent.putExtra("type", args.getString(0));
+                intent.putExtra("tmdbId", args.getString(1));
+                intent.putExtra("season", args.getString(2));
+                intent.putExtra("episode", args.getString(3));
+                intent.putExtra("title", args.optString(4, ""));
+              } else {
+                return false;
               }
-              return false;
+              cordova.getActivity().startActivity(intent);
+              cb.success();
+              return true;
             }
           }
           EOF
-          cat > $PLUGIN_DIR/src/android/GtoPlayerActivity.java << 'EOF'
+          cat > $P/src/android/GtoPlayerActivity.java << 'EOF'
           package com.gto.player;
           import android.app.Activity;
+          import android.app.AlertDialog;
           import android.net.Uri;
           import android.os.Bundle;
+          import android.os.Handler;
+          import android.os.Looper;
           import android.view.WindowManager;
+          import android.widget.EditText;
           import android.widget.FrameLayout;
-          import androidx.media3.common.MediaItem;
+          import android.widget.Toast;
           import androidx.media3.common.C;
+          import androidx.media3.common.MediaItem;
           import androidx.media3.exoplayer.ExoPlayer;
           import androidx.media3.ui.PlayerView;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+          import java.io.BufferedReader;
+          import java.io.InputStreamReader;
+          import java.net.HttpURLConnection;
+          import java.net.URL;
+          import java.net.URLEncoder;
+          import java.util.ArrayList;
           import java.util.Collections;
+          import java.util.List;
           public class GtoPlayerActivity extends Activity {
             private ExoPlayer player;
+            private PlayerView playerView;
+            private String TMDB_KEY = "7ad65043786bfc2a5256bb5965ab7cb4";
             @Override
-            protected void onCreate(Bundle savedInstanceState) {
-              super.onCreate(savedInstanceState);
+            protected void onCreate(Bundle b) {
+              super.onCreate(b);
               getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
               FrameLayout root = new FrameLayout(this);
-              PlayerView view = new PlayerView(this);
-              view.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-              root.addView(view);
+              playerView = new PlayerView(this);
+              playerView.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+              root.addView(playerView);
               setContentView(root);
               player = new ExoPlayer.Builder(this).build();
-              view.setPlayer(player);
-              String url = getIntent().getStringExtra("url");
-              String sub = getIntent().getStringExtra("sub");
-              MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
-              if (sub != null && !sub.isEmpty()) {
-                MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub))
-                  .setMimeType("text/vtt")
-                  .setLanguage("ar")
-                  .setSelectionFlags(C.SELECTION_FLAG_DEFAULT)
-                  .build();
-                mb.setSubtitleConfigurations(Collections.singletonList(sc));
+              playerView.setPlayer(player);
+              String mode = getIntent().getStringExtra("mode");
+              if ("direct".equals(mode)) {
+                playMedia(getIntent().getStringExtra("url"), getIntent().getStringExtra("title"), getIntent().getStringExtra("sub"));
+              } else {
+                String type = getIntent().getStringExtra("type");
+                String tmdbId = getIntent().getStringExtra("tmdbId");
+                String season = getIntent().getStringExtra("season");
+                String episode = getIntent().getStringExtra("episode");
+                String title = getIntent().getStringExtra("title");
+                resolveAndPlay(type, tmdbId, season, episode, title);
               }
+            }
+            private String httpGet(String urlStr) {
+              try {
+                URL url = new URL(urlStr);
+                HttpURLConnection c = (HttpURLConnection) url.openConnection();
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(20000);
+                c.setRequestProperty("User-Agent", "Mozilla/5.0");
+                c.setRequestProperty("Accept", "application/json");
+                BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream()));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+                br.close();
+                return sb.toString();
+              } catch (Exception e) { return null; }
+            }
+            private void resolveAndPlay(String type, String tmdbId, String season, String episode, String givenTitle) {
+              new Thread(() -> {
+                try {
+                  String tmdbJson = httpGet("https://api.themoviedb.org/3/" + type + "/" + tmdbId + "?api_key=" + TMDB_KEY + "&language=ar");
+                  String title = givenTitle, origTitle = "", year = "";
+                  if (tmdbJson != null) {
+                    JSONObject o = new JSONObject(tmdbJson);
+                    title = o.optString("title", o.optString("name", givenTitle));
+                    origTitle = o.optString("original_title", o.optString("original_name", ""));
+                    String d = o.optString("release_date", o.optString("first_air_date", ""));
+                    if (d.length() >= 4) year = d.substring(0, 4);
+                  }
+                  // Try subtitles from Wyzie and Stremio
+                  String subUrl = "";
+                  String wyzie = "https://sub.wyzie.io/search?tmdb_id=" + tmdbId + "&language=ar";
+                  if ("tv".equals(type)) wyzie += "&season=" + season + "&episode=" + episode;
+                  String wj = httpGet(wyzie);
+                  if (wj != null && wj.startsWith("[")) {
+                    JSONArray arr = new JSONArray(wj);
+                    for (int i = 0; i < arr.length(); i++) {
+                      String u = arr.getJSONObject(i).optString("url", "");
+                      if (u.startsWith("http")) { subUrl = u; break; }
+                    }
+                  }
+                  if (subUrl.isEmpty()) {
+                    String ext = httpGet("https://api.themoviedb.org/3/" + type + "/" + tmdbId + "/external_ids?api_key=" + TMDB_KEY);
+                    String imdb = "";
+                    if (ext != null) imdb = new JSONObject(ext).optString("imdb_id", "");
+                    if (!imdb.isEmpty()) {
+                      String su = "tv".equals(type)
+                        ? "https://opensubtitles-v3.strem.io/subtitles/series/" + imdb + ":" + season + ":" + episode + ".json"
+                        : "https://opensubtitles-v3.strem.io/subtitles/movie/" + imdb + ".json";
+                      String sj = httpGet(su);
+                      if (sj != null) {
+                        JSONArray arr = new JSONObject(sj).optJSONArray("subtitles");
+                        if (arr != null) {
+                          for (int i = 0; i < arr.length(); i++) {
+                            JSONObject s = arr.getJSONObject(i);
+                            String lg = s.optString("lang", "").toLowerCase();
+                            if (lg.startsWith("ara") || lg.equals("ar")) { subUrl = s.optString("url", ""); break; }
+                          }
+                        }
+                      }
+                    }
+                  }
+                  // Direct stream from Consumet (FlixHQ for movies/tv, Gogoanime/Zoro fallback)
+                  String streamUrl = "";
+                  String query = URLEncoder.encode(origTitle.isEmpty() ? title : origTitle, "UTF-8");
+                  String[] searchBases = new String[]{
+                    "https://api.consumet.org/movies/flixhq/" + query,
+                    "https://api.consumet.org/anime/gogoanime/" + query,
+                    "https://api.consumet.org/anime/zoro/" + query
+                  };
+                  for (String sb : searchBases) {
+                    if (!streamUrl.isEmpty()) break;
+                    String sres = httpGet(sb);
+                    if (sres == null) continue;
+                    JSONArray results = new JSONObject(sres).optJSONArray("results");
+                    if (results == null || results.length() == 0) continue;
+                    String mediaId = results.getJSONObject(0).optString("id", "");
+                    if (mediaId.isEmpty()) continue;
+                    String providerPath = sb.contains("flixhq") ? "movies/flixhq" : (sb.contains("gogoanime") ? "anime/gogoanime" : "anime/zoro");
+                    if (providerPath.equals("movies/flixhq")) {
+                      String info = httpGet("https://api.consumet.org/movies/flixhq/info?id=" + URLEncoder.encode(mediaId, "UTF-8"));
+                      if (info == null) continue;
+                      JSONObject io = new JSONObject(info);
+                      JSONArray eps = io.optJSONArray("episodes");
+                      String episodeId = "";
+                      if (eps != null && eps.length() > 0) {
+                        if ("movie".equals(type)) episodeId = eps.getJSONObject(0).optString("id", "");
+                        else {
+                          for (int i = 0; i < eps.length(); i++) {
+                            JSONObject ep = eps.getJSONObject(i);
+                            if (String.valueOf(ep.optInt("season", 1)).equals(season) && String.valueOf(ep.optInt("number", 1)).equals(episode)) {
+                              episodeId = ep.optString("id", ""); break;
+                            }
+                          }
+                        }
+                      }
+                      if (episodeId.isEmpty() && eps != null && eps.length() > 0) episodeId = eps.getJSONObject(0).optString("id", "");
+                      if (!episodeId.isEmpty()) {
+                        String watch = httpGet("https://api.consumet.org/movies/flixhq/watch?episodeId=" + URLEncoder.encode(episodeId, "UTF-8") + "&mediaId=" + URLEncoder.encode(mediaId, "UTF-8"));
+                        if (watch != null) {
+                          JSONArray sources = new JSONObject(watch).optJSONArray("sources");
+                          if (sources != null) for (int i = 0; i < sources.length(); i++) {
+                            String u = sources.getJSONObject(i).optString("url", "");
+                            if (u.contains(".m3u8")) { streamUrl = u; break; }
+                          }
+                          if (streamUrl.isEmpty() && sources != null && sources.length() > 0) streamUrl = sources.getJSONObject(0).optString("url", "");
+                        }
+                      }
+                    } else {
+                      String epPath = "tv".equals(type) ? ("episode/" + mediaId + "/episode-" + episode) : mediaId;
+                      String info = httpGet("https://api.consumet.org/" + providerPath + "/info?id=" + URLEncoder.encode(mediaId, "UTF-8"));
+                      if (info != null) {
+                        JSONArray eps = new JSONObject(info).optJSONArray("episodes");
+                        String epId = mediaId;
+                        if (eps != null && eps.length() > 0) {
+                          if ("movie".equals(type)) epId = eps.getJSONObject(0).optString("id", mediaId);
+                          else for (int i = 0; i < eps.length(); i++) {
+                            JSONObject ep = eps.getJSONObject(i);
+                            if (String.valueOf(ep.optInt("number", 1)).equals(episode)) { epId = ep.optString("id", mediaId); break; }
+                          }
+                        }
+                        String watch = httpGet("https://api.consumet.org/" + providerPath + "/watch/" + URLEncoder.encode(epId, "UTF-8"));
+                        if (watch != null) {
+                          JSONArray sources = new JSONObject(watch).optJSONArray("sources");
+                          if (sources != null) for (int i = 0; i < sources.length(); i++) {
+                            String u = sources.getJSONObject(i).optString("url", "");
+                            if (u.contains(".m3u8")) { streamUrl = u; break; }
+                          }
+                        }
+                      }
+                    }
+                  }
+                  final String fStream = streamUrl, fSub = subUrl, fTitle = title;
+                  runOnUiThread(() -> {
+                    if (!fStream.isEmpty()) {
+                      playMedia(fStream, fTitle, fSub);
+                    } else {
+                      askManualUrl(fTitle, fSub);
+                    }
+                  });
+                } catch (Exception e) {
+                  runOnUiThread(() -> askManualUrl(givenTitle, ""));
+                }
+              }).start();
+            }
+            private void askManualUrl(String title, String sub) {
+              AlertDialog.Builder b = new AlertDialog.Builder(this);
+              b.setTitle("رابط بث مباشر (M3U8/MP4)");
+              final EditText et = new EditText(this);
+              et.setHint("https://example.com/stream.m3u8");
+              b.setView(et);
+              b.setPositiveButton("تشغيل", (d, w) -> playMedia(et.getText().toString().trim(), title, sub));
+              b.setNegativeButton("إلغاء", (d, w) -> finish());
+              b.show();
+            }
+            private void playMedia(String url, String title, String subUrl) {
+              if (url == null || url.isEmpty()) { Toast.makeText(this, "رابط غير صالح", Toast.LENGTH_SHORT).show(); return; }
+              MediaItem.Builder mb = new MediaItem.Builder().setUri(Uri.parse(url));
+              List<MediaItem.SubtitleConfiguration> subs = new ArrayList<>();
+              if (subUrl != null && !subUrl.isEmpty()) {
+                String mime = subUrl.toLowerCase().contains(".vtt") ? "text/vtt" : "application/x-subrip";
+                MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(subUrl))
+                  .setMimeType(mime).setLanguage("ar").setLabel("العربية").setSelectionFlags(C.SELECTION_FLAG_DEFAULT).build();
+                subs.add(sc);
+              }
+              if (!subs.isEmpty()) mb.setSubtitleConfigurations(subs);
               player.setMediaItem(mb.build());
+              player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setPreferredTextLanguage("ar").setSelectUndeterminedTextLanguage(true).build());
               player.prepare();
               player.play();
             }
@@ -224,16 +392,16 @@ jobs:
           }
           EOF
 
-      - name: Add ExoPlayer plugin
+      - name: Add Native Player plugin
         run: |
           cd gto-app
-          cordova plugin add ./gto-exoplayer-plugin --save || true
+          cordova plugin add ./gto-native-player --save || true
 
       - name: Write config.xml
         run: |
           cat > gto-app/config.xml << 'EOF'
           <?xml version='1.0' encoding='utf-8'?>
-          <widget id="com.gto.stream" version="2.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+          <widget id="com.gto.stream" version="3.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
               <name>GTO</name>
               <description>GTO Streaming App</description>
               <content src="index.html" />
@@ -260,28 +428,33 @@ jobs:
           </widget>
           EOF
 
-      - name: Copy index.html and inject ExoPlayer hook
+      - name: Copy index.html and force Native Player for everything
         run: |
           rm -rf gto-app/www/*
           cp index.html gto-app/www/index.html
           cat >> gto-app/www/index.html << 'EOF'
+          <style>#frame,#serverModal,#subOverlay,#subControls{display:none !important;}</style>
           <script>
-          window.addEventListener('load', function(){
-            setTimeout(function(){
-              if (window.GtoPlayer && typeof window.playDirectStream === 'function') {
-                var originalPlay = window.playDirectStream;
-                window.playDirectStream = function(url, title){
-                  if (url && url.indexOf('.m3u8') !== -1) {
-                    try {
-                      window.GtoPlayer.play(url, title || '', '');
-                      return;
-                    } catch(e) {}
-                  }
-                  originalPlay(url, title);
-                };
-              }
-            }, 800);
-          });
+          function forceNativePlayer(){
+            if (!window.GtoPlayer) { setTimeout(forceNativePlayer, 500); return; }
+            window.showServerModal = function(type,id,title,season,ep,showName,posterPath){
+              try { window.GtoPlayer.playTmdb(type, id, season||1, ep||1, title||showName||''); }
+              catch(e) { alert('المشغل الداخلي غير متاح'); }
+            };
+            window.openChannel = function(c){
+              try { window.GtoPlayer.playDirect(c.url, c.name||'قناة', ''); }
+              catch(e) { alert('المشغل الداخلي غير متاح'); }
+            };
+            window.playDirectStream = function(url, title){
+              try { window.GtoPlayer.playDirect(url, title||'', ''); }
+              catch(e) { alert('المشغل الداخلي غير متاح'); }
+            };
+            document.querySelectorAll('.server-btn[data-provider]').forEach(b=>{
+              b.onclick=function(e){ e.stopPropagation(); };
+            });
+          }
+          document.addEventListener('deviceready', forceNativePlayer, false);
+          window.addEventListener('load', function(){ setTimeout(forceNativePlayer, 1000); });
           </script>
           EOF
           mkdir -p gto-app/platforms/android/app/src/main/assets/www
@@ -313,20 +486,20 @@ jobs:
         run: |
           mkdir -p release
           APK=$(find gto-app/platforms/android -name "app-debug.apk" | head -n 1)
-          cp "$APK" release/GTO-v2.apk
+          cp "$APK" release/GTO-v3.apk
           ls -la release/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GTO-APK-v2
-          path: release/GTO-v2.apk
+          name: GTO-APK-v3
+          path: release/GTO-v3.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v2.0.${{ github.run_number }}
-          name: GTO v2.0.${{ github.run_number }}
-          files: release/GTO-v2.apk
+          tag_name: v3.0.${{ github.run_number }}
+          name: GTO v3.0.${{ github.run_number }}
+          files: release/GTO-v3.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
