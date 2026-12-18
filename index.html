@@ -7,40 +7,28 @@
 <meta name="theme-color" content="#0b1020">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root {
-  --bg: #0b1020;
-  --bg-soft: #121a33;
-  --surface: #16203d;
-  --surface-2: #1d2948;
-  --border: #2a3760;
-  --primary: #4f8cff;
-  --primary-2: #7aa7ff;
-  --amber: #ffb84d;
-  --text: #eef2ff;
-  --muted: #8f9bc4;
-  --live: #ff4757;
-}
-* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Tajawal', sans-serif; }
+:root { --bg:#0b1020; --bg-soft:#121a33; --surface:#16203d; --surface-2:#1d2948; --border:#2a3760; --primary:#4f8cff; --primary-2:#7aa7ff; --amber:#ffb84d; --text:#eef2ff; --muted:#8f9bc4; --live:#ff4757; }
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Tajawal',sans-serif; }
 body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:76px; overflow-x:hidden; }
-header { padding:16px 16px 12px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(11,16,32,0.86); backdrop-filter:blur(16px); z-index:30; border-bottom:1px solid var(--border); }
+header { padding:16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(11,16,32,0.9); backdrop-filter:blur(16px); z-index:30; border-bottom:1px solid var(--border); }
 .brand { display:flex; align-items:center; gap:10px; }
-.brand .logo { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg, var(--primary), var(--amber)); display:flex; align-items:center; justify-content:center; }
+.brand .logo { width:34px; height:34px; border-radius:10px; background:linear-gradient(135deg,var(--primary),var(--amber)); display:flex; align-items:center; justify-content:center; }
 .brand .logo svg { width:20px; height:20px; color:#0b1020; }
-.brand h1 { font-size:20px; font-weight:800; background:linear-gradient(135deg, var(--primary-2), var(--amber)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-#search { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:9px 14px; border-radius:18px; font-size:13px; width:135px; outline:none; }
+.brand h1 { font-size:20px; font-weight:800; background:linear-gradient(135deg,var(--primary-2),var(--amber)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+#search { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:9px 14px; border-radius:18px; font-size:13px; width:140px; outline:none; }
 #search:focus { border-color:var(--primary); }
-.hero { margin:12px 16px; padding:18px; border-radius:18px; background:linear-gradient(135deg, #1b2a57, #121a33); border:1px solid var(--border); }
+.hero { margin:12px 16px; padding:18px; border-radius:18px; background:linear-gradient(135deg,#1b2a57,#121a33); border:1px solid var(--border); }
 .hero h2 { font-size:17px; font-weight:800; margin-bottom:6px; }
 .hero p { font-size:12.5px; color:var(--muted); line-height:1.6; }
 .badges { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
 .badge { background:rgba(79,140,255,0.18); color:var(--primary-2); padding:4px 10px; border-radius:12px; font-size:11px; font-weight:600; border:1px solid rgba(79,140,255,0.3); }
 .page { display:none; }
 .page.active { display:block; }
-.cats { display:flex; gap:8px; padding:4px 16px 10px; overflow-x:auto; scrollbar-width:none; }
+.cats { display:flex; gap:8px; padding:10px 16px 12px; overflow-x:auto; scrollbar-width:none; }
 .cats::-webkit-scrollbar { display:none; }
 .cat { background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:7px 14px; border-radius:14px; font-size:12px; white-space:nowrap; cursor:pointer; }
 .cat.active { background:var(--primary); color:#fff; font-weight:700; border-color:var(--primary); }
-.grid { padding:4px 16px 20px; display:grid; grid-template-columns:repeat(auto-fill, minmax(138px, 1fr)); gap:12px; }
+.grid { padding:4px 16px 20px; display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:12px; }
 .ch-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; cursor:pointer; position:relative; }
 .ch-card:active { border-color:var(--primary); }
 .ch-card .name { font-size:14px; font-weight:700; margin-bottom:4px; line-height:1.3; }
@@ -56,14 +44,15 @@ header { padding:16px 16px 12px; display:flex; justify-content:space-between; al
 .poster .info { padding:8px 10px 10px; }
 .poster .title { font-size:13px; font-weight:700; line-height:1.25; margin-bottom:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .poster .meta { font-size:11px; color:var(--muted); }
-.load-more { display:block; margin:8px auto 24px; background:var(--surface-2); color:var(--primary-2); border:1px solid var(--border); padding:12px 24px; border-radius:14px; font-size:13px; font-weight:700; cursor:pointer; }
-.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(18,26,51,0.95); backdrop-filter:blur(16px); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 4px 10px; z-index:40; }
+.loader { text-align:center; padding:16px; color:var(--muted); font-size:13px; display:none; }
+.loader.show { display:block; }
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(18,26,51,0.96); backdrop-filter:blur(16px); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 4px 10px; z-index:40; }
 .nav-item { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; font-size:10.5px; font-weight:600; cursor:pointer; padding:4px 8px; border-radius:10px; }
 .nav-item svg { width:21px; height:21px; }
 .nav-item.active { color:var(--primary-2); }
 #player { display:none; position:fixed; inset:0; background:#000; z-index:100; }
 #player video, #player iframe { width:100%; height:100%; border:none; background:#000; }
-#top-bar { position:absolute; top:0; right:0; left:0; padding:12px 16px; display:flex; align-items:center; gap:12px; background:linear-gradient(180deg, rgba(0,0,0,0.85), transparent); z-index:110; }
+#top-bar { position:absolute; top:0; right:0; left:0; padding:12px 16px; display:flex; align-items:center; gap:12px; background:linear-gradient(180deg,rgba(0,0,0,0.85),transparent); z-index:110; }
 #back { background:rgba(22,32,61,0.92); color:var(--text); border:1px solid var(--border); padding:8px 14px; border-radius:8px; font-size:13px; cursor:pointer; }
 #pTitle { font-size:15px; font-weight:700; color:#fff; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 #loading { display:none; position:absolute; inset:0; align-items:center; justify-content:center; color:var(--primary-2); font-size:14px; background:rgba(0,0,0,0.65); z-index:105; }
@@ -95,7 +84,7 @@ header { padding:16px 16px 12px; display:flex; justify-content:space-between; al
 <div id="page-home" class="page active">
   <div class="hero">
     <h2>مرحباً بك في Orbit Play</h2>
-    <p>مكتبة ضخمة من القنوات المباشرة، الأفلام، والأنمي — مع تحميل تلقائي للمزيد عند التمرير.</p>
+    <p>قنوات مباشرة، أفلام، وأنمي — التمرير للأسفل يجلب المزيد تلقائياً.</p>
     <div class="badges">
       <span class="badge">قنوات مباشرة</span>
       <span class="badge">آلاف الأفلام</span>
@@ -104,7 +93,7 @@ header { padding:16px 16px 12px; display:flex; justify-content:space-between; al
   </div>
   <div class="cats" id="homeCats"></div>
   <div class="grid" id="homeGrid"></div>
-  <button class="load-more" id="homeMore">تحميل المزيد</button>
+  <div class="loader" id="homeLoader">جاري تحميل المزيد...</div>
 </div>
 
 <div id="page-channels" class="page">
@@ -115,24 +104,25 @@ header { padding:16px 16px 12px; display:flex; justify-content:space-between; al
 <div id="page-movies" class="page">
   <div class="cats" id="mvCats"></div>
   <div class="grid" id="mvGrid"></div>
-  <button class="load-more" id="mvMore">تحميل المزيد</button>
+  <div class="loader" id="mvLoader">جاري تحميل المزيد...</div>
 </div>
 
 <div id="page-anime" class="page">
+  <div class="cats" id="anCats"></div>
   <div class="grid" id="anGrid"></div>
-  <button class="load-more" id="anMore">تحميل المزيد</button>
+  <div class="loader" id="anLoader">جاري تحميل المزيد...</div>
 </div>
 
 <div id="page-help" class="page">
   <div class="hero" style="margin-top:12px;">
     <h2>المساعدة والدعم</h2>
-    <p>كل ما تحتاج معرفته لاستخدام التطبيق بشكل صحيح وسريع.</p>
+    <p>كل ما تحتاج معرفته لاستخدام التطبيق.</p>
   </div>
-  <div class="help-card"><h4>كيف أشغّل قناة مباشرة؟</h4><p>اذهب إلى تبويب "قنوات" في الأسفل، اختر القناة، وستفتح مباشرة في المشغل.</p></div>
-  <div class="help-card"><h4>كيف أشاهد فيلم أو أنمي؟</h4><p>افتح تبويب "أفلام" أو "أنمي"، اضغط على البوستر، اختر سيرفر التشغيل، وسيبدأ الفيديو.</p></div>
-  <div class="help-card"><h4>لماذا لا يعمل الفيديو أحياناً؟</h4><p>بعض السيرفرات قد تكون بطيئة. جرّب سيرفراً آخر من النافذة المنبثقة.</p></div>
-  <div class="help-card"><h4>كيف أحفظ الأفلام المفضلة؟</h4><p>اضغط على أيقونة القلب ♥ في أعلى البوستر. ستُحفظ تلقائياً على هاتفك.</p></div>
-  <div class="help-card"><h4>للتواصل والاستفسار</h4><p>تواصل معنا عبر التلغرام: <a href="https://t.me/cyber7tech_dz" target="_blank">t.me/cyber7tech_dz</a></p></div>
+  <div class="help-card"><h4>كيف أشغّل قناة مباشرة؟</h4><p>تبويب "قنوات" ← اختر القناة ← ستفتح في المشغل فوراً.</p></div>
+  <div class="help-card"><h4>كيف أشاهد فيلماً أو أنمي؟</h4><p>تبويب "أفلام" أو "أنمي" ← اضغط البوستر ← اختر سيرفر التشغيل.</p></div>
+  <div class="help-card"><h4>البحث لا يعمل؟</h4><p>ابحث داخل تبويب الأفلام أو الأنمي بالاسم الإنجليزي أو العربي، ثم اضغط Enter.</p></div>
+  <div class="help-card"><h4>كيف أحفظ المفضلة؟</h4><p>اضغط القلب ♥ على البوستر — يُحفظ على هاتفك.</p></div>
+  <div class="help-card"><h4>للتواصل</h4><p>تلغرام: <a href="https://t.me/cyber7tech_dz" target="_blank">t.me/cyber7tech_dz</a></p></div>
 </div>
 
 <nav class="bottom-nav">
@@ -209,6 +199,12 @@ const movieCats = [
   { name:'مغامرة', id:12 }
 ];
 
+const animeCats = [
+  { name:'الأكثر شعبية', id:'popular' },
+  { name:'الأعلى تقييماً', id:'top_rated' },
+  { name:'مكتمل', id:'ended' }
+];
+
 const video = document.getElementById('video');
 const frame = document.getElementById('frame');
 const player = document.getElementById('player');
@@ -216,166 +212,210 @@ const pTitle = document.getElementById('pTitle');
 const loading = document.getElementById('loading');
 const searchEl = document.getElementById('search');
 
-let currentType = 'movie';
-let currentId = null;
-let homePage = 1, moviePage = 1, animePage = 1;
-let homeList = [], movieList = [], animeList = [];
-let activeMovieCat = 'popular';
-let loadingMore = false;
+let currentType='movie', currentId=null;
+let homePage=1, moviePage=1, animePage=1;
+let activeMovieCat='popular', activeAnimeCat='popular';
+let homeLoading=false, movieLoading=false, animeLoading=false;
+let homeSearchMode=false, movieSearchMode=false, animeSearchMode=false;
 
 async function tmdb(path) {
-  const res = await fetch('https://api.themoviedb.org/3' + path + (path.includes('?') ? '&' : '?') + 'api_key=' + TMDB_KEY + '&language=ar');
+  const res = await fetch('https://api.themoviedb.org/3' + path + (path.includes('?')?'&':'?') + 'api_key=' + TMDB_KEY + '&language=ar');
   return res.json();
 }
 
-function getFavs() { return JSON.parse(localStorage.getItem('favs') || '[]'); }
-function toggleFav(id) {
-  let favs = getFavs();
-  if (favs.includes(id)) favs = favs.filter(x => x !== id);
-  else favs.push(id);
-  localStorage.setItem('favs', JSON.stringify(favs));
+function getFavs(){ return JSON.parse(localStorage.getItem('favs')||'[]'); }
+function toggleFav(id){
+  let favs=getFavs();
+  if(favs.includes(id)) favs=favs.filter(x=>x!==id); else favs.push(id);
+  localStorage.setItem('favs',JSON.stringify(favs));
 }
 
 function renderChannelGrid(containerId, filterCat) {
-  const box = document.getElementById(containerId);
-  box.innerHTML = '';
-  const q = searchEl.value.toLowerCase();
-  const filtered = channels.filter(c => (filterCat === 'All' || c.cat === filterCat) && c.name.toLowerCase().includes(q));
-  if (!filtered.length) { box.innerHTML = '<div id="empty">لا توجد نتائج</div>'; return; }
-  filtered.forEach(c => {
-    const d = document.createElement('div');
-    d.className = 'ch-card';
-    d.innerHTML = '<span class="live">LIVE</span><div class="name">'+c.name+'</div><div class="cat-name">'+c.cat+'</div>';
-    d.onclick = () => openChannel(c);
+  const box=document.getElementById(containerId);
+  box.innerHTML='';
+  const q=searchEl.value.toLowerCase();
+  const filtered=channels.filter(c=>(filterCat==='All'||c.cat===filterCat)&&c.name.toLowerCase().includes(q));
+  if(!filtered.length){ box.innerHTML='<div id="empty">لا توجد نتائج</div>'; return; }
+  filtered.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='ch-card';
+    d.innerHTML='<span class="live">LIVE</span><div class="name">'+c.name+'</div><div class="cat-name">'+c.cat+'</div>';
+    d.onclick=()=>openChannel(c);
     box.appendChild(d);
   });
 }
 
-function appendPosters(containerId, list, type) {
-  const box = document.getElementById(containerId);
-  const favs = getFavs();
-  const q = searchEl.value.toLowerCase();
-  const filtered = list.filter(m => (m.title || m.name || '').toLowerCase().includes(q));
-  if (!filtered.length && box.children.length === 0) { box.innerHTML = '<div id="empty">لا توجد نتائج</div>'; return; }
-  filtered.forEach(m => {
-    const title = m.title || m.name;
-    const year = (m.release_date || m.first_air_date || '').slice(0,4);
-    const img = m.poster_path ? 'https://image.tmdb.org/t/p/w342' + m.poster_path : 'https://via.placeholder.com/342x513/16203d/8f9bc4?text=No+Image';
-    const isFav = favs.includes(m.id);
-    const d = document.createElement('div');
-    d.className = 'poster';
-    d.innerHTML = '<div class="poster-wrap"><img src="'+img+'" loading="lazy"><span class="rating">★ '+(m.vote_average ? m.vote_average.toFixed(1) : '0.0')+'</span><button class="fav-btn '+(isFav?'on':'')+'">♥</button></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div></div>';
-    d.querySelector('.fav-btn').onclick = (e) => { e.stopPropagation(); toggleFav(m.id); d.querySelector('.fav-btn').classList.toggle('on'); };
-    d.onclick = () => showServerModal(type, m.id, title);
+function appendPosters(containerId, list, type, replace) {
+  const box=document.getElementById(containerId);
+  if(replace) box.innerHTML='';
+  const favs=getFavs();
+  if(!list.length && box.children.length===0){ box.innerHTML='<div id="empty">لا توجد نتائج</div>'; return; }
+  list.forEach(m=>{
+    const title=m.title||m.name;
+    const year=(m.release_date||m.first_air_date||'').slice(0,4);
+    const img=m.poster_path?'https://image.tmdb.org/t/p/w342'+m.poster_path:'https://via.placeholder.com/342x513/16203d/8f9bc4?text=No+Image';
+    const isFav=favs.includes(m.id);
+    const d=document.createElement('div');
+    d.className='poster';
+    d.innerHTML='<div class="poster-wrap"><img src="'+img+'" loading="lazy"><span class="rating">★ '+(m.vote_average?m.vote_average.toFixed(1):'0.0')+'</span><button class="fav-btn '+(isFav?'on':'')+'">♥</button></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div></div>';
+    d.querySelector('.fav-btn').onclick=(e)=>{ e.stopPropagation(); toggleFav(m.id); d.querySelector('.fav-btn').classList.toggle('on'); };
+    d.onclick=()=>showServerModal(type,m.id,title);
     box.appendChild(d);
   });
 }
 
-async function loadHome(reset) {
-  if (reset) { homePage = 1; homeList = []; document.getElementById('homeGrid').innerHTML = ''; }
-  const data = await tmdb('/trending/all/week?page=' + homePage);
-  const newItems = (data.results || []).filter(x => x.media_type !== 'person');
-  homeList = homeList.concat(newItems);
-  appendPosters('homeGrid', newItems, 'movie');
+async function loadHome(reset){
+  if(homeLoading) return;
+  if(reset){ homePage=1; homeSearchMode=false; document.getElementById('homeGrid').innerHTML=''; }
+  homeLoading=true;
+  const loader=document.getElementById('homeLoader'); loader.classList.add('show');
+  let data;
+  const q=searchEl.value.trim();
+  if(q && homeSearchMode) data=await tmdb('/search/multi?query='+encodeURIComponent(q)+'&page='+homePage);
+  else data=await tmdb('/trending/all/week?page='+homePage);
+  const items=(data.results||[]).filter(x=>x.media_type!=='person');
+  appendPosters('homeGrid',items,'movie',false);
   homePage++;
+  loader.classList.remove('show');
+  homeLoading=false;
 }
 
-async function loadMovies(catId, reset) {
-  if (reset) { moviePage = 1; movieList = []; document.getElementById('mvGrid').innerHTML = ''; }
-  const data = (typeof catId === 'string')
-    ? await tmdb('/movie/' + catId + '?page=' + moviePage)
-    : await tmdb('/discover/movie?with_genres=' + catId + '&sort_by=popularity.desc&page=' + moviePage);
-  const newItems = data.results || [];
-  movieList = movieList.concat(newItems);
-  appendPosters('mvGrid', newItems, 'movie');
+async function loadMovies(reset, searchMode){
+  if(movieLoading) return;
+  if(reset){ moviePage=1; movieSearchMode=false; document.getElementById('mvGrid').innerHTML=''; }
+  if(searchMode) movieSearchMode=true;
+  movieLoading=true;
+  const loader=document.getElementById('mvLoader'); loader.classList.add('show');
+  let data;
+  const q=searchEl.value.trim();
+  if(q && movieSearchMode){
+    data=await tmdb('/search/movie?query='+encodeURIComponent(q)+'&page='+moviePage);
+  } else {
+    data=(typeof activeMovieCat==='string')?await tmdb('/movie/'+activeMovieCat+'?page='+moviePage):await tmdb('/discover/movie?with_genres='+activeMovieCat+'&sort_by=popularity.desc&page='+moviePage);
+  }
+  appendPosters('mvGrid',data.results||[],'movie',false);
   moviePage++;
+  loader.classList.remove('show');
+  movieLoading=false;
 }
 
-async function loadAnime(reset) {
-  if (reset) { animePage = 1; animeList = []; document.getElementById('anGrid').innerHTML = ''; }
-  const data = await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc&page=' + animePage);
-  const newItems = data.results || [];
-  animeList = animeList.concat(newItems);
-  appendPosters('anGrid', newItems, 'tv');
+async function loadAnime(reset, searchMode){
+  if(animeLoading) return;
+  if(reset){ animePage=1; animeSearchMode=false; document.getElementById('anGrid').innerHTML=''; }
+  if(searchMode) animeSearchMode=true;
+  animeLoading=true;
+  const loader=document.getElementById('anLoader'); loader.classList.add('show');
+  let data;
+  const q=searchEl.value.trim();
+  if(q && animeSearchMode){
+    data=await tmdb('/search/tv?query='+encodeURIComponent(q)+'&page='+animePage);
+  } else {
+    data=await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc&page='+animePage);
+  }
+  appendPosters('anGrid',data.results||[],'tv',false);
   animePage++;
+  loader.classList.remove('show');
+  animeLoading=false;
 }
 
-function showServerModal(type, id, title) {
-  currentType = type; currentId = id;
-  document.getElementById('pTitle').textContent = title;
+function showServerModal(type,id,title){
+  currentType=type; currentId=id;
+  document.getElementById('pTitle').textContent=title;
   document.getElementById('serverModal').classList.add('show');
 }
 
-document.querySelectorAll('.server-btn').forEach(b => {
-  b.onclick = () => {
-    const base = b.dataset.src;
+document.querySelectorAll('.server-btn').forEach(b=>{
+  b.onclick=()=>{
+    const base=b.dataset.src;
     document.getElementById('serverModal').classList.remove('show');
-    player.style.display = 'block';
-    video.style.display = 'none'; video.pause(); video.src = '';
-    frame.style.display = 'block';
-    frame.src = base + '/' + currentType + '/' + currentId;
-    loading.style.display = 'none';
+    player.style.display='block';
+    video.style.display='none'; video.pause(); video.src='';
+    frame.style.display='block';
+    frame.src=base+'/'+currentType+'/'+currentId;
+    loading.style.display='none';
   };
 });
+document.getElementById('serverModal').onclick=(e)=>{ if(e.target.id==='serverModal') e.target.classList.remove('show'); };
 
-document.getElementById('serverModal').onclick = (e) => {
-  if (e.target.id === 'serverModal') e.target.classList.remove('show');
-};
-
-function openChannel(c) {
-  pTitle.textContent = c.name;
-  player.style.display = 'block';
-  frame.style.display = 'none';
-  video.style.display = 'block';
-  video.src = c.url;
-  loading.style.display = 'flex';
-  video.onloadeddata = () => loading.style.display = 'none';
+function openChannel(c){
+  pTitle.textContent=c.name;
+  player.style.display='block';
+  frame.style.display='none';
+  video.style.display='block';
+  video.src=c.url;
+  loading.style.display='flex';
+  video.onloadeddata=()=>loading.style.display='none';
   video.play().catch(()=>{});
 }
 
-document.getElementById('back').onclick = () => {
+document.getElementById('back').onclick=()=>{
   video.pause(); video.src=''; frame.src='';
-  player.style.display = 'none';
+  player.style.display='none';
 };
 
-function renderCats(elId, items, active, onClick) {
-  const el = document.getElementById(elId);
-  el.innerHTML = '';
-  items.forEach(item => {
-    const b = document.createElement('button');
-    b.className = 'cat' + (item.id === active ? ' active' : '');
-    b.textContent = item.name;
-    b.onclick = () => onClick(item.id);
+function renderCats(elId, items, active, onClick){
+  const el=document.getElementById(elId); el.innerHTML='';
+  items.forEach(item=>{
+    const b=document.createElement('button');
+    b.className='cat'+(item.id===active?' active':'');
+    b.textContent=item.name;
+    b.onclick=()=>onClick(item.id);
     el.appendChild(b);
   });
 }
 
-document.querySelectorAll('.nav-item').forEach(n => {
-  n.onclick = () => {
-    document.querySelectorAll('.nav-item').forEach(x => x.classList.remove('active'));
+function setMovieCat(id){
+  activeMovieCat=id;
+  renderCats('mvCats',movieCats,activeMovieCat,setMovieCat);
+  loadMovies(true,false);
+}
+function setAnimeCat(id){
+  activeAnimeCat=id;
+  renderCats('anCats',animeCats,activeAnimeCat,setAnimeCat);
+  loadAnime(true,false);
+}
+
+document.querySelectorAll('.nav-item').forEach(n=>{
+  n.onclick=()=>{
+    document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
     n.classList.add('active');
-    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-    document.getElementById('page-' + n.dataset.page).classList.add('active');
-    if (n.dataset.page === 'home') loadHome(true);
-    if (n.dataset.page === 'channels') renderChannelGrid('chGrid', 'All');
-    if (n.dataset.page === 'movies') {
-      renderCats('mvCats', movieCats, activeMovieCat, (id) => { activeMovieCat = id; renderCats('mvCats', movieCats, activeMovieCat, arguments.callee); loadMovies(id, true); });
-      loadMovies(activeMovieCat, true);
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+n.dataset.page).classList.add('active');
+    window.scrollTo(0,0);
+    if(n.dataset.page==='home') loadHome(true);
+    if(n.dataset.page==='channels') renderChannelGrid('chGrid','All');
+    if(n.dataset.page==='movies'){
+      renderCats('mvCats',movieCats,activeMovieCat,setMovieCat);
+      loadMovies(true,false);
     }
-    if (n.dataset.page === 'anime') loadAnime(true);
+    if(n.dataset.page==='anime'){
+      renderCats('anCats',animeCats,activeAnimeCat,setAnimeCat);
+      loadAnime(true,false);
+    }
   };
 });
 
-document.getElementById('homeMore').onclick = () => loadHome(false);
-document.getElementById('mvMore').onclick = () => loadMovies(activeMovieCat, false);
-document.getElementById('anMore').onclick = () => loadAnime(false);
+searchEl.addEventListener('keydown',(e)=>{
+  if(e.key==='Enter'){
+    const q=searchEl.value.trim();
+    if(!q) return;
+    if(document.getElementById('page-home').classList.contains('active')){ homeSearchMode=true; loadHome(true); }
+    else if(document.getElementById('page-movies').classList.contains('active')){ loadMovies(true,true); }
+    else if(document.getElementById('page-anime').classList.contains('active')){ loadAnime(true,true); }
+    else if(document.getElementById('page-channels').classList.contains('active')){ renderChannelGrid('chGrid','All'); }
+  }
+});
 
-searchEl.oninput = () => {
-  if (document.getElementById('page-channels').classList.contains('active')) renderChannelGrid('chGrid', 'All');
-};
+window.addEventListener('scroll',()=>{
+  if(window.innerHeight + window.scrollY >= document.body.offsetHeight - 300){
+    if(document.getElementById('page-home').classList.contains('active')) loadHome(false);
+    else if(document.getElementById('page-movies').classList.contains('active')) loadMovies(false,false);
+    else if(document.getElementById('page-anime').classList.contains('active')) loadAnime(false,false);
+  }
+});
 
-renderCats('chCats', [{name:'الكل', id:'All'}, ...new Set(channels.map(c=>c.cat))].map(c => typeof c==='string'?{name:c,id:c}:c), 'All', (id)=>renderChannelGrid('chGrid', id));
-renderChannelGrid('chGrid', 'All');
+renderCats('chCats',[{name:'الكل',id:'All'},...new Set(channels.map(c=>c.cat))].map(c=>typeof c==='string'?{name:c,id:c}:c),'All',(id)=>renderChannelGrid('chGrid',id));
+renderChannelGrid('chGrid','All');
 loadHome(true);
 </script>
 </body>
