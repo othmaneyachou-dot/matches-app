@@ -53,15 +53,54 @@ jobs:
           cd gto-app
           cordova platform add android@12.0.1
 
-      - name: Copy index.html into www
+      - name: Write proper config.xml
+        run: |
+          cat > gto-app/config.xml << 'EOF'
+          <?xml version='1.0' encoding='utf-8'?>
+          <widget id="com.gto.stream" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+              <name>GTO</name>
+              <description>GTO Streaming App</description>
+              <author email="gto@example.com">GTO</author>
+              <content src="index.html" />
+              <access origin="*" />
+              <allow-intent href="http://*/*" />
+              <allow-intent href="https://*/*" />
+              <allow-navigation href="*" />
+              <preference name="android-minSdkVersion" value="22" />
+              <preference name="android-targetSdkVersion" value="33" />
+              <preference name="android-compileSdkVersion" value="33" />
+              <preference name="AndroidInsecureFileModeEnabled" value="true" />
+              <preference name="MixedContentMode" value="2" />
+              <preference name="DisallowOverscroll" value="true" />
+              <preference name="Fullscreen" value="false" />
+              <preference name="AutoHideSplashScreen" value="true" />
+              <preference name="SplashScreenDelay" value="0" />
+              <preference name="ShowSplashScreen" value="false" />
+          </widget>
+          EOF
+
+      - name: Replace Cordova default app with GTO index.html
         run: |
           rm -rf gto-app/www/*
           cp index.html gto-app/www/index.html
+          mkdir -p gto-app/platforms/android/app/src/main/assets/www
+          rm -rf gto-app/platforms/android/app/src/main/assets/www/*
+          cp index.html gto-app/platforms/android/app/src/main/assets/www/index.html
 
       - name: Patch AndroidManifest for internet
         run: |
           cd gto-app/platforms/android/app/src/main
           sed -i 's|<application|<uses-permission android:name="android.permission.INTERNET" />\n    <application android:usesCleartextTraffic="true"|' AndroidManifest.xml
+
+      - name: Remove default Cordova splash screen
+        run: |
+          cd gto-app/platforms/android/app/src/main/res
+          find . -name "splash.png" -delete || true
+
+      - name: Prepare Cordova android
+        run: |
+          cd gto-app
+          cordova prepare android
 
       - name: Generate Gradle wrapper 8.5
         run: |
@@ -74,26 +113,29 @@ jobs:
           chmod +x ./gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: Verify GTO index inside APK assets
+        run: |
+          grep -q "GTO" gto-app/platforms/android/app/src/main/assets/www/index.html && echo "GTO index OK"
+
       - name: Find and copy APK
         run: |
           mkdir -p release
           APK=$(find gto-app/platforms/android -name "app-debug.apk" | head -n 1)
           echo "APK path: $APK"
-          cp "$APK" release/GTO-v1.apk
+          cp "$APK" release/GTO-v2.apk
           ls -la release/
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GTO-APK
-          path: release/GTO-v1.apk
+          name: GTO-APK-v2
+          path: release/GTO-v2.apk
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.${{ github.run_number }}
-          name: GTO v1.0.${{ github.run_number }}
-          files: release/GTO-v1.apk
-          generate_release_notes: false
+          tag_name: v2.0.${{ github.run_number }}
+          name: GTO v2.0.${{ github.run_number }}
+          files: release/GTO-v2.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
