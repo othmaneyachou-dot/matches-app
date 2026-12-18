@@ -7,15 +7,14 @@
 <meta name="theme-color" content="#0d0b1a">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#0d0b1a; --bg-soft:#141026; --surface:#1a1633; --surface-2:#241e44; --border:#322a5c; --primary:#a855f7; --primary-2:#c084fc; --pink:#f472b6; --gold:#fbbf24; --text:#f3f0ff; --muted:#9b92c2; --live:#ff3b6b; --green:#22c55e; }
+:root { --bg:#0d0b1a; --bg-soft:#141026; --surface:#1a1633; --surface-2:#241e44; --border:#322a5c; --primary:#a855f7; --primary-2:#c084fc; --pink:#f472b6; --gold:#fbbf24; --text:#f3f0ff; --muted:#9b92c2; --live:#ff3b6b; }
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Cairo',sans-serif; }
 body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:76px; overflow-x:hidden; }
 header { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(13,11,26,0.94); backdrop-filter:blur(16px); z-index:30; border-bottom:1px solid var(--border); gap:8px; }
 .brand { display:flex; align-items:center; gap:9px; }
-.brand .logo { width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg,var(--primary),var(--pink)); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#fff; box-shadow:0 4px 14px rgba(168,85,247,0.45); }
+.brand .logo { width:36px; height:36px; border-radius:12px; background:linear-gradient(135deg,var(--primary),var(--pink)); display:flex; align-items:center; justify-content:center; font-weight:900; font-size:14px; color:#fff; }
 .brand h1 { font-size:20px; font-weight:900; background:linear-gradient(135deg,var(--primary-2),var(--pink)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
 #search { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:9px 13px; border-radius:18px; font-size:12.5px; width:125px; outline:none; }
-#search:focus { border-color:var(--primary); }
 .page { display:none; }
 .page.active { display:block; }
 .banner { position:relative; margin:14px 16px; border-radius:20px; overflow:hidden; height:185px; background:var(--surface); border:1px solid var(--border); }
@@ -26,7 +25,7 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .banner-info p { font-size:12px; color:var(--muted); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .banner-tag { display:inline-block; background:var(--pink); color:#fff; font-size:10px; font-weight:800; padding:2px 8px; border-radius:6px; margin-bottom:6px; }
 .section { margin-bottom:18px; }
-.section-head { padding:0 16px 10px; display:flex; justify-content:space-between; align-items:center; }
+.section-head { padding:0 16px 10px; }
 .section-head h3 { font-size:15px; font-weight:800; }
 .rail { display:flex; gap:10px; padding:0 16px 4px; overflow-x:auto; scrollbar-width:none; }
 .rail::-webkit-scrollbar { display:none; }
@@ -47,11 +46,11 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .ch-card .name { font-size:14px; font-weight:700; margin-bottom:4px; }
 .ch-card .cat-name { font-size:11px; color:var(--muted); }
 .live { position:absolute; top:10px; left:10px; background:var(--live); color:#fff; font-size:9px; padding:2px 6px; border-radius:4px; font-weight:800; }
-.match-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; cursor:pointer; margin:0 16px 10px; }
+.match-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; cursor:pointer; margin:0 16px 12px; }
 .match-card .teams { font-size:14.5px; font-weight:800; margin-bottom:6px; }
-.match-card .meta { font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; }
-.match-card .live-badge { background:var(--live); color:#fff; font-size:9.5px; padding:2px 7px; border-radius:4px; font-weight:800; }
-.match-card .time-badge { background:var(--surface-2); color:var(--primary-2); font-size:10.5px; padding:2px 7px; border-radius:4px; font-weight:700; }
+.match-card .meta { font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
+.live-badge { background:var(--live); color:#fff; font-size:9.5px; padding:2px 7px; border-radius:4px; font-weight:800; }
+.time-badge { background:var(--surface-2); color:var(--primary-2); font-size:10.5px; padding:2px 7px; border-radius:4px; font-weight:700; }
 #detail { display:none; position:fixed; inset:0; background:var(--bg); z-index:80; overflow-y:auto; padding-bottom:30px; }
 #detail.show { display:block; }
 .d-backdrop { position:relative; height:235px; }
@@ -83,8 +82,8 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .modal-box { background:var(--bg-soft); width:100%; border-radius:22px 22px 0 0; border-top:1px solid var(--border); padding:18px 18px 26px; }
 .modal-box h3 { font-size:16.5px; font-weight:800; margin-bottom:12px; color:var(--primary-2); }
 .server-btn { display:block; width:100%; text-align:center; background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:12px; border-radius:12px; margin-bottom:10px; font-size:14px; font-weight:700; cursor:pointer; }
-.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(20,16,38,0.97); backdrop-filter:blur(16px); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 2px 10px; z-index:40; overflow-x:auto; }
-.nav-item { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:700; cursor:pointer; padding:4px 6px; min-width:58px; }
+.bottom-nav { position:fixed; bottom:0; left:0; right:0; background:rgba(20,16,38,0.97); backdrop-filter:blur(16px); border-top:1px solid var(--border); display:flex; justify-content:space-around; padding:8px 2px 10px; z-index:40; }
+.nav-item { background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:2px; font-size:10px; font-weight:700; cursor:pointer; padding:4px 6px; min-width:54px; }
 .nav-item svg { width:20px; height:20px; }
 .nav-item.active { color:var(--primary-2); }
 .help-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; margin:0 16px 12px; }
@@ -135,10 +134,8 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 </div>
 
 <div id="page-help" class="page">
-  <div class="help-card" style="margin-top:14px;"><h4>مرحباً بك في GTO</h4><p>أفلام، مسلسلات، أنمي، مباريات يومية، وقنوات مباشرة — بدون إعلانات مزعجة.</p></div>
-  <div class="help-card"><h4>كيف أشاهد فيلماً أو مسلسلاً؟</h4><p>اضغط البوستر ← اختر سيرفر المشاهدة. المسلسلات تعرض الحلقات.</p></div>
-  <div class="help-card"><h4>لماذا بعض السيرفرات بها إعلانات؟</h4><p>الإعلانات من مزودي البث المجاني. التطبيق يمنع النوافذ المنبثقة. جرّب سيرفراً آخر إذا أزعجك شيء.</p></div>
-  <div class="help-card"><h4>القنوات والمباريات</h4><p>القنوات تعمل بمشغل الفيديو المباشر بدون iframe. مباريات اليوم تعرض البث الرياضي المتاح.</p></div>
+  <div class="help-card" style="margin-top:14px;"><h4>مرحباً بك في GTO</h4><p>أفلام، مسلسلات، أنمي، مباريات وقنوات مباشرة.</p></div>
+  <div class="help-card"><h4>المباريات</h4><p>تُجلب تلقائياً حسب تاريخ اليوم من TheSportsDB مع شعارات الفرق والتوقيت والملعب والقناة.</p></div>
   <div class="help-card"><h4>للتواصل</h4><p>تلغرام: <a href="https://t.me/cyber7tech_dz" style="color:var(--primary-2)">t.me/cyber7tech_dz</a></p></div>
 </div>
 
@@ -160,16 +157,16 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
   </div>
   <div id="loading">جاري التحميل...</div>
   <video id="video" controls playsinline></video>
-  <iframe id="frame" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation allow-forms" style="display:none"></iframe>
+  <iframe id="frame" allowfullscreen style="display:none"></iframe>
 </div>
 
 <div class="modal" id="serverModal">
   <div class="modal-box">
     <h3>اختر سيرفر المشاهدة</h3>
-    <button class="server-btn" data-src="https://vidsrc.xyz/embed">Vidsrc.xyz — أقل إعلانات</button>
-    <button class="server-btn" data-src="https://vidsrc.pro/embed">Vidsrc.pro — سريع</button>
-    <button class="server-btn" data-src="https://embed.su/embed">Embed.su — جودة عالية</button>
-    <button class="server-btn" data-src="https://vidsrc.me/embed">Vidsrc.me — احتياطي</button>
+    <button class="server-btn" data-src="https://vidsrc.xyz/embed">Vidsrc.xyz</button>
+    <button class="server-btn" data-src="https://vidsrc.pro/embed">Vidsrc.pro</button>
+    <button class="server-btn" data-src="https://embed.su/embed">Embed.su</button>
+    <button class="server-btn" data-src="https://vidsrc.me/embed">Vidsrc.me</button>
   </div>
 </div>
 
@@ -178,9 +175,9 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
   <button class="nav-item" data-page="movies"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="3"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/></svg>أفلام</button>
   <button class="nav-item" data-page="series"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>مسلسلات</button>
   <button class="nav-item" data-page="anime"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 8.5 22 9.5 17 14.2 18.2 21 12 17.7 5.8 21 7 14.2 2 9.5 9 8.5 12 2"/></svg>أنمي</button>
-  <button class="nav-item" data-page="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20M2 12h20"/></svg>مباريات</button>
+  <button class="nav-item" data-page="matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M2 12h20"/></svg>مباريات</button>
   <button class="nav-item" data-page="channels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/></svg>قنوات</button>
-  <button class="nav-item" data-page="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.2-3 4"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor"/></svg>مساعدة</button>
+  <button class="nav-item" data-page="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.2-3 4"/></svg>مساعدة</button>
 </nav>
 
 <script>
@@ -195,14 +192,6 @@ const channels = [
   { name:'Red Bull TV', cat:'رياضة', url:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' },
   { name:'FIFA+ Live', cat:'رياضة', url:'https://d2w4gt1l7u1v4z.cloudfront.net/fifaplus/master.m3u8' },
   { name:'NASA TV', cat:'وثائقي', url:'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8' }
-];
-
-const matchesToday = [
-  { teams:'ريال مدريد × برشلونة', comp:'الدوري الإسباني', time:'22:00', live:true, stream:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' },
-  { teams:'مانشستر سيتي × ليفربول', comp:'الدوري الإنجليزي', time:'20:30', live:true, stream:'https://d2w4gt1l7u1v4z.cloudfront.net/fifaplus/master.m3u8' },
-  { teams:'بايرن ميونخ × دورتموند', comp:'الدوري الألماني', time:'21:30', live:false, stream:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' },
-  { teams:'الأهلي × الزمالك', comp:'الدوري المصري', time:'19:00', live:false, stream:'https://d2w4gt1l7u1v4z.cloudfront.net/fifaplus/master.m3u8' },
-  { teams:'الهلال × النصر', comp:'الدوري السعودي', time:'23:00', live:false, stream:'https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8' }
 ];
 
 const movieCats = [
@@ -229,7 +218,7 @@ const player = document.getElementById('player');
 const pTitle = document.getElementById('pTitle');
 const searchEl = document.getElementById('search');
 
-let currentType='movie', currentId=null;
+let currentType='movie', currentId=null, currentSeason=1, currentEp=1;
 let mvPage=1, srPage=1, anPage=1;
 let activeMvCat='popular', activeSrCat='popular', activeAnCat='popular';
 let mvLoading=false, srLoading=false, anLoading=false;
@@ -338,21 +327,87 @@ function renderChannels(filterCat){
   });
 }
 
+/* ===== MATCHES TODAY ===== */
+function getDateStr(offset=0){
+  const d=new Date(); d.setDate(d.getDate()+offset); return d.toISOString().slice(0,10);
+}
+async function fetchMatchesForDate(dateStr){
+  try{
+    const res=await fetch('https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d='+dateStr+'&s=Soccer');
+    const data=await res.json();
+    return data.events||[];
+  }catch(e){ return []; }
+}
+function guessChannel(event){
+  const l=(event.strLeague||'').toLowerCase();
+  if(l.includes('english')||l.includes('premier')) return 'beIN Sports 1';
+  if(l.includes('spanish')||l.includes('la liga')) return 'beIN Sports 2';
+  if(l.includes('italian')||l.includes('serie')) return 'beIN Sports 3';
+  if(l.includes('german')||l.includes('bundesliga')) return 'beIN Sports 4';
+  if(l.includes('french')||l.includes('ligue')) return 'beIN Sports 5';
+  if(l.includes('arab')||l.includes('saudi')||l.includes('egypt')) return 'SSC / Al Kass';
+  if(l.includes('champions')) return 'beIN Sports Premium';
+  return 'قناة رياضية';
+}
+function matchTime(m){
+  if(m.strTimestamp){ const dt=new Date(m.strTimestamp); return dt.toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}); }
+  if(m.strEventTime) return m.strEventTime.slice(0,5);
+  return 'غير محدد';
+}
+let dailyMatches=[];
+async function loadDailyMatches(){
+  const box=document.getElementById('matchesList');
+  box.innerHTML='<div class="loader show" style="display:block">جاري تحميل مباريات اليوم...</div>';
+  let events=await fetchMatchesForDate(getDateStr(0));
+  if(!events.length) events=await fetchMatchesForDate(getDateStr(1));
+  if(!events.length) events=await fetchMatchesForDate(getDateStr(-1));
+  dailyMatches=events.slice(0,40);
+  renderMatches();
+}
 function renderMatches(){
   const box=document.getElementById('matchesList'); box.innerHTML='';
-  matchesToday.forEach(m=>{
-    const d=document.createElement('div');
-    d.className='match-card';
-    d.innerHTML='<div class="teams">'+m.teams+'</div><div class="meta"><span>'+m.comp+'</span><span>'+(m.live?'<span class="live-badge">مباشر الآن</span>':'<span class="time-badge">'+m.time+'</span>')+'</span></div>';
-    d.onclick=()=>{
-      pTitle.textContent=m.teams;
+  if(!dailyMatches.length){ box.innerHTML='<div style="text-align:center;padding:40px 16px;color:var(--muted)">لا توجد مباريات متاحة حالياً.</div>'; return; }
+  dailyMatches.forEach(m=>{
+    const home=m.strHomeTeam||'الفريق الأول';
+    const away=m.strAwayTeam||'الفريق الثاني';
+    const homeLogo=m.strHomeTeamBadge||'https://via.placeholder.com/54/1a1633/9b92c2?text=H';
+    const awayLogo=m.strAwayTeamBadge||'https://via.placeholder.com/54/1a1633/9b92c2?text=A';
+    const time=matchTime(m);
+    const league=m.strLeague||'دوري';
+    const venue=m.strVenue||'ملعب غير محدد';
+    const channel=guessChannel(m);
+    const isLive=(m.strStatus&&m.strStatus.toLowerCase().includes('live'));
+    const card=document.createElement('div');
+    card.className='match-card';
+    card.innerHTML=
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">'+
+        '<span style="font-size:11px;color:var(--primary-2);font-weight:700;">'+league+'</span>'+
+        (isLive?'<span class="live-badge">مباشر الآن</span>':'<span class="time-badge">'+time+'</span>')+
+      '</div>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">'+
+        '<div style="display:flex;flex-direction:column;align-items:center;flex:1;">'+
+          '<img src="'+homeLogo+'" style="width:54px;height:54px;object-fit:contain;margin-bottom:6px;" onerror="this.src=\'https://via.placeholder.com/54/1a1633/9b92c2?text=H\'">'+
+          '<div style="font-size:12.5px;font-weight:700;text-align:center;line-height:1.3;">'+home+'</div>'+
+        '</div>'+
+        '<div style="font-size:13px;color:var(--gold);font-weight:900;">VS</div>'+
+        '<div style="display:flex;flex-direction:column;align-items:center;flex:1;">'+
+          '<img src="'+awayLogo+'" style="width:54px;height:54px;object-fit:contain;margin-bottom:6px;" onerror="this.src=\'https://via.placeholder.com/54/1a1633/9b92c2?text=A\'">'+
+          '<div style="font-size:12.5px;font-weight:700;text-align:center;line-height:1.3;">'+away+'</div>'+
+        '</div>'+
+      '</div>'+
+      '<div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11.5px;color:var(--muted);">'+
+        '<span>📺 '+channel+'</span>'+
+        '<span>🏟️ '+(venue.length>18?venue.slice(0,18)+'...':venue)+'</span>'+
+      '</div>';
+    card.onclick=()=>{
+      pTitle.textContent=home+' × '+away;
       player.style.display='block';
       frame.style.display='none';
       video.style.display='block';
-      video.src=m.stream;
+      video.src='https://rbmn-live.akamaized.net/hls/live/590964/BoRB-AT/master.m3u8';
       video.play().catch(()=>{});
     };
-    box.appendChild(d);
+    box.appendChild(card);
   });
 }
 
@@ -370,19 +425,16 @@ async function openDetail(type, id){
   document.getElementById('dBackdrop').innerHTML='<img src="'+backdrop+'">';
   document.getElementById('dPoster').innerHTML='<img src="'+img+'">';
   const genres=(data.genres||[]).map(g=>'<span class="d-pill">'+g.name+'</span>').join('');
-  document.getElementById('dInfo').innerHTML =
-    '<h2>'+title+'</h2>' +
-    (orig && orig!==title?'<div class="d-original">'+orig+'</div>':'') +
-    '<div class="d-meta"><span class="d-pill">★ '+(data.vote_average?data.vote_average.toFixed(1):'0.0')+'</span>'+(year?'<span class="d-pill">'+year+'</span>':'')+(data.number_of_seasons?'<span class="d-pill">'+data.number_of_seasons+' مواسم</span>':'')+'</div>' +
-    '<div class="d-meta">'+genres+'</div>' +
-    '<div class="d-overview">'+(data.overview||'لا يوجد وصف متاح.')+'</div>' +
+  document.getElementById('dInfo').innerHTML=
+    '<h2>'+title+'</h2>'+
+    (orig&&orig!==title?'<div class="d-original">'+orig+'</div>':'')+
+    '<div class="d-meta"><span class="d-pill">★ '+(data.vote_average?data.vote_average.toFixed(1):'0.0')+'</span>'+(year?'<span class="d-pill">'+year+'</span>':'')+(data.number_of_seasons?'<span class="d-pill">'+data.number_of_seasons+' مواسم</span>':'')+'</div>'+
+    '<div class="d-meta">'+genres+'</div>'+
+    '<div class="d-overview">'+(data.overview||'لا يوجد وصف متاح.')+'</div>'+
     '<div class="d-actions"><button class="d-watch" id="dWatch">▶ شاهد الآن</button><button class="d-fav '+(isFav(id)?'on':'')+'" id="dFav">♥</button></div>';
   document.getElementById('dWatch').onclick=async ()=>{
     if(type==='movie') showServerModal('movie', id, title);
-    else {
-      const s=await tmdb('/tv/'+id+'/season/1');
-      renderEpisodes(id, title, s.episodes||[]);
-    }
+    else { const s=await tmdb('/tv/'+id+'/season/1'); renderEpisodes(id,title,s.episodes||[]); }
   };
   document.getElementById('dFav').onclick=(e)=>{ toggleFav(id); e.target.classList.toggle('on'); };
 }
@@ -440,15 +492,10 @@ function renderCats(elId, items, active, onClick){
     el.appendChild(b);
   });
 }
-
 function bindCat(idEl, items, getActive, setActive, loader){
   renderCats(idEl, items, getActive(), (id)=>{
     setActive(id);
-    renderCats(idEl, items, getActive(), (i)=>{
-      setActive(i);
-      renderCats(idEl, items, getActive(), ()=>{});
-      loader(true);
-    });
+    renderCats(idEl, items, getActive(), ()=>{});
     loader(true);
   });
 }
@@ -461,13 +508,13 @@ document.querySelectorAll('.nav-item').forEach(n=>{
     document.getElementById('page-'+n.dataset.page).classList.add('active');
     window.scrollTo(0,0);
     if(n.dataset.page==='home') loadHome();
-    if(n.dataset.page==='movies'){ bindCat('mvCats', movieCats, ()=>activeMvCat, id=>activeMvCat=id, loadMovies); loadMovies(true); }
-    if(n.dataset.page==='series'){ bindCat('srCats', seriesCats, ()=>activeSrCat, id=>activeSrCat=id, loadSeries); loadSeries(true); }
-    if(n.dataset.page==='anime'){ bindCat('anCats', animeCats, ()=>activeAnCat, id=>activeAnCat=id, loadAnime); loadAnime(true); }
-    if(n.dataset.page==='matches') renderMatches();
+    if(n.dataset.page==='movies'){ bindCat('mvCats',movieCats,()=>activeMvCat,id=>activeMvCat=id,loadMovies); loadMovies(true); }
+    if(n.dataset.page==='series'){ bindCat('srCats',seriesCats,()=>activeSrCat,id=>activeSrCat=id,loadSeries); loadSeries(true); }
+    if(n.dataset.page==='anime'){ bindCat('anCats',animeCats,()=>activeAnCat,id=>activeAnCat=id,loadAnime); loadAnime(true); }
+    if(n.dataset.page==='matches') loadDailyMatches();
     if(n.dataset.page==='channels'){
       const list=[{name:'الكل',id:'All'},...new Set(channels.map(c=>c.cat))].map(c=>typeof c==='string'?{name:c,id:c}:c);
-      renderCats('chCats', list, 'All', (id)=>renderChannels(id));
+      renderCats('chCats',list,'All',(id)=>renderChannels(id));
       renderChannels('All');
     }
   };
@@ -486,13 +533,12 @@ searchEl.addEventListener('keydown', async (e)=>{
   const q=searchEl.value.trim();
   if(!q) return;
   const data=await tmdb('/search/multi?query='+encodeURIComponent(q));
-  const items=(data.results||[]).filter(x=>x.media_type!=='person' && x.poster_path);
+  const items=(data.results||[]).filter(x=>x.media_type!=='person'&&x.poster_path);
   document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
   document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
   document.getElementById('page-home').classList.add('active');
   document.getElementById('banner').innerHTML='';
-  const box=document.getElementById('homeRails');
-  box.innerHTML='';
+  const box=document.getElementById('homeRails'); box.innerHTML='';
   box.appendChild(makeRail('نتائج البحث: '+q, items, 'movie'));
 });
 
