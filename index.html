@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0d0b1a">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
 <style>
-:root { --bg:#0d0b1a; --bg-soft:#141026; --surface:#1a1633; --surface-2:#241e44; --border:#322a5c; --primary:#a855f7; --primary-2:#c084fc; --pink:#f472b6; --gold:#fbbf24; --text:#f3f0ff; --muted:#9b92c2; --live:#ff3b6b; }
+:root { --bg:#0d0b1a; --bg-soft:#141026; --surface:#1a1633; --surface-2:#241e44; --border:#322a5c; --primary:#a855f7; --primary-2:#c084fc; --pink:#f472b6; --gold:#fbbf24; --text:#f3f0ff; --muted:#9b92c2; --live:#ff3b6b; --green:#22c55e; }
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; font-family:'Cairo',sans-serif; }
 body { background:var(--bg); color:var(--text); min-height:100vh; padding-bottom:76px; overflow-x:hidden; }
 header { padding:14px 16px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; background:rgba(13,11,26,0.94); backdrop-filter:blur(16px); z-index:30; border-bottom:1px solid var(--border); gap:8px; }
@@ -29,7 +29,7 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .section-head h3 { font-size:15px; font-weight:800; }
 .rail { display:flex; gap:10px; padding:0 16px 4px; overflow-x:auto; scrollbar-width:none; }
 .rail::-webkit-scrollbar { display:none; }
-.rail .poster { flex:0 0 126px; }
+.rail .poster { flex:0 0 132px; }
 .grid { padding:4px 16px 20px; display:grid; grid-template-columns:repeat(auto-fill,minmax(128px,1fr)); gap:12px; }
 .poster { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; cursor:pointer; }
 .poster-wrap { position:relative; }
@@ -38,8 +38,9 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .poster .info { padding:7px 9px 9px; }
 .poster .title { font-size:12.5px; font-weight:700; line-height:1.25; margin-bottom:2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
 .poster .meta { font-size:10.5px; color:var(--muted); }
+.progress-bar { height:4px; background:var(--surface-2); width:100%; }
+.progress-bar > div { height:100%; background:linear-gradient(90deg,var(--primary),var(--pink)); }
 .cats { display:flex; gap:8px; padding:12px 16px; overflow-x:auto; scrollbar-width:none; }
-.cats::-webkit-scrollbar { display:none; }
 .cat { background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:7px 14px; border-radius:14px; font-size:12px; white-space:nowrap; cursor:pointer; }
 .cat.active { background:var(--primary); color:#fff; font-weight:700; border-color:var(--primary); }
 .ch-card { background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:14px; cursor:pointer; position:relative; }
@@ -47,8 +48,6 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .ch-card .cat-name { font-size:11px; color:var(--muted); }
 .live { position:absolute; top:10px; left:10px; background:var(--live); color:#fff; font-size:9px; padding:2px 6px; border-radius:4px; font-weight:800; }
 .match-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; cursor:pointer; margin:0 16px 12px; }
-.match-card .teams { font-size:14.5px; font-weight:800; margin-bottom:6px; }
-.match-card .meta { font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; align-items:center; }
 .live-badge { background:var(--live); color:#fff; font-size:9.5px; padding:2px 7px; border-radius:4px; font-weight:800; }
 .time-badge { background:var(--surface-2); color:var(--primary-2); font-size:10.5px; padding:2px 7px; border-radius:4px; font-weight:700; }
 #detail { display:none; position:fixed; inset:0; background:var(--bg); z-index:80; overflow-y:auto; padding-bottom:30px; }
@@ -70,8 +69,17 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 .d-fav { background:var(--surface-2); border:1px solid var(--border); color:var(--pink); padding:12px 16px; border-radius:12px; font-size:18px; cursor:pointer; }
 .d-fav.on { background:var(--pink); color:#fff; }
 .d-section-title { font-size:15px; font-weight:800; margin:0 0 10px; padding:0 18px; }
-#epList { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; padding:0 18px; }
-.ep-btn { background:var(--surface); border:1px solid var(--border); color:var(--text); padding:10px 4px; border-radius:10px; font-size:12.5px; font-weight:700; cursor:pointer; }
+.season-select { margin:0 18px 12px; background:var(--surface-2); color:var(--text); border:1px solid var(--border); padding:10px 14px; border-radius:12px; font-size:13px; font-weight:700; width:calc(100% - 36px); outline:none; }
+.ep-item { display:flex; align-items:center; gap:10px; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; margin:0 18px 8px; cursor:pointer; }
+.ep-item.current { border-color:var(--primary); box-shadow:0 0 0 2px rgba(168,85,247,0.25); }
+.ep-item.watched { border-color:rgba(34,197,94,0.5); }
+.ep-num { width:38px; height:38px; border-radius:10px; background:var(--surface-2); display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:800; color:var(--primary-2); flex-shrink:0; }
+.ep-item.watched .ep-num { background:rgba(34,197,94,0.18); color:var(--green); }
+.ep-mid { flex:1; min-width:0; }
+.ep-name { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ep-sub { font-size:10.5px; color:var(--muted); margin-top:2px; }
+.ep-badge { font-size:10px; font-weight:800; padding:2px 7px; border-radius:6px; background:var(--surface-2); color:var(--gold); }
+.ep-watched-tag { font-size:10px; font-weight:800; color:var(--green); }
 #player { display:none; position:fixed; inset:0; background:#000; z-index:100; }
 #player video, #player iframe { width:100%; height:100%; border:none; background:#000; }
 #top-bar { position:absolute; top:0; right:0; left:0; padding:12px 14px; display:flex; align-items:center; gap:10px; background:linear-gradient(180deg,rgba(0,0,0,0.88),transparent); z-index:110; }
@@ -134,8 +142,9 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
 </div>
 
 <div id="page-help" class="page">
-  <div class="help-card" style="margin-top:14px;"><h4>مرحباً بك في GTO</h4><p>أفلام، مسلسلات، أنمي، مباريات وقنوات مباشرة.</p></div>
-  <div class="help-card"><h4>المباريات</h4><p>تُجلب تلقائياً حسب تاريخ اليوم من TheSportsDB مع شعارات الفرق والتوقيت والملعب والقناة.</p></div>
+  <div class="help-card" style="margin-top:14px;"><h4>مرحباً بك في GTO</h4><p>أفلام، مسلسلات، أنمي، مباريات وقنوات — مع حفظ مكان التوقف تلقائياً.</p></div>
+  <div class="help-card"><h4>الحلقات</h4><p>افتح أي مسلسل أو أنمي ← اختر الحلقة ← سترى الاسم والتاريخ والتقييم وشارة "تمت المشاهدة".</p></div>
+  <div class="help-card"><h4>متابعة المشاهدة</h4><p>في الرئيسية ستجد قسم "متابعة المشاهدة" يعرض آخر حلقة توقفت عندها.</p></div>
   <div class="help-card"><h4>للتواصل</h4><p>تلغرام: <a href="https://t.me/cyber7tech_dz" style="color:var(--primary-2)">t.me/cyber7tech_dz</a></p></div>
 </div>
 
@@ -146,6 +155,7 @@ header { padding:14px 16px; display:flex; justify-content:space-between; align-i
   <div class="d-info" id="dInfo"></div>
   <div id="dEpisodesWrap" style="display:none;">
     <div class="d-section-title">الحلقات</div>
+    <select id="seasonSelect" class="season-select"></select>
     <div id="epList"></div>
   </div>
 </div>
@@ -219,17 +229,65 @@ const pTitle = document.getElementById('pTitle');
 const searchEl = document.getElementById('search');
 
 let currentType='movie', currentId=null, currentSeason=1, currentEp=1;
+let currentTvData=null;
 let mvPage=1, srPage=1, anPage=1;
 let activeMvCat='popular', activeSrCat='popular', activeAnCat='popular';
 let mvLoading=false, srLoading=false, anLoading=false;
 
+/* ===== STORAGE: favorites + watch progress ===== */
+function getFavs(){ return JSON.parse(localStorage.getItem('favs')||'[]'); }
+function isFav(id){ return getFavs().includes(id); }
+function toggleFav(id){ let f=getFavs(); f.includes(id)?f=f.filter(x=>x!==id):f.push(id); localStorage.setItem('favs',JSON.stringify(f)); }
+
+function getProgress(){
+  try { return JSON.parse(localStorage.getItem('watchProgress')||'{}'); } catch(e){ return {}; }
+}
+function saveProgress(){
+  localStorage.setItem('watchProgress', JSON.stringify(progressStore));
+}
+let progressStore = getProgress();
+
+function itemKey(type, id){ return type + ':' + id; }
+
+function markEpisodeWatched(tvId, season, ep, title, poster, showName){
+  const key = 'tv:' + tvId;
+  const item = progressStore[key] || { watched: {}, current: null };
+  item.watched[season + 'x' + ep] = true;
+  item.showName = showName;
+  item.poster = poster;
+  item.current = { season, ep, time: 0, finished: true };
+  item.updated = Date.now();
+  progressStore[key] = item;
+  saveProgress();
+}
+
+function saveCurrentEpisode(tvId, season, ep, time, showName, poster){
+  const key = 'tv:' + tvId;
+  const item = progressStore[key] || { watched: {}, current: null };
+  item.showName = showName;
+  item.poster = poster;
+  item.current = { season, ep, time, finished: false };
+  item.updated = Date.now();
+  progressStore[key] = item;
+  saveProgress();
+}
+
+function isEpisodeWatched(tvId, season, ep){
+  const key='tv:'+tvId;
+  const item=progressStore[key];
+  return !!(item && item.watched[season+'x'+ep]);
+}
+
+function getCurrentEpisode(tvId){
+  const key='tv:'+tvId;
+  return progressStore[key]?.current || null;
+}
+
+/* ===== TMDB ===== */
 async function tmdb(path) {
   const res = await fetch('https://api.themoviedb.org/3' + path + (path.includes('?')?'&':'?') + 'api_key=' + TMDB_KEY + '&language=ar');
   return res.json();
 }
-function getFavs(){ return JSON.parse(localStorage.getItem('favs')||'[]'); }
-function isFav(id){ return getFavs().includes(id); }
-function toggleFav(id){ let f=getFavs(); f.includes(id)?f=f.filter(x=>x!==id):f.push(id); localStorage.setItem('favs',JSON.stringify(f)); }
 
 function posterCard(m, type){
   const title=m.title||m.name;
@@ -239,6 +297,17 @@ function posterCard(m, type){
   d.className='poster';
   d.innerHTML='<div class="poster-wrap"><img src="'+img+'" loading="lazy"><span class="rating">★ '+(m.vote_average?m.vote_average.toFixed(1):'0.0')+'</span></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div></div>';
   d.onclick=()=>openDetail(type, m.id);
+  return d;
+}
+
+function progressCard(type, id, item){
+  const img=item.poster?'https://image.tmdb.org/t/p/w342'+item.poster:'https://via.placeholder.com/342x513/1a1633/9b92c2?text=No+Image';
+  const cur=item.current;
+  const pct = cur && !cur.finished && cur.time ? Math.min(100, Math.round((cur.time/1440)*100)) : 0;
+  const d=document.createElement('div');
+  d.className='poster';
+  d.innerHTML='<div class="poster-wrap"><img src="'+img+'" loading="lazy"></div><div class="progress-bar"><div style="width:'+pct+'%"></div></div><div class="info"><div class="title">'+(item.showName||'متابعة')+'</div><div class="meta">S'+cur.season+' • E'+cur.ep+(cur.finished?' ✓':'')+'</div></div>';
+  d.onclick=()=>openDetail(type, id);
   return d;
 }
 
@@ -253,6 +322,24 @@ function makeRail(title, items, type){
   return sec;
 }
 
+function makeContinueRail(){
+  const entries = Object.entries(progressStore).filter(([k,v])=>v.current && k.startsWith('tv:'));
+  if(!entries.length) return null;
+  entries.sort((a,b)=>(b[1].updated||0)-(a[1].updated||0));
+  const sec=document.createElement('div');
+  sec.className='section';
+  sec.innerHTML='<div class="section-head"><h3>▶ متابعة المشاهدة</h3></div>';
+  const rail=document.createElement('div');
+  rail.className='rail';
+  entries.slice(0,10).forEach(([k,v])=>{
+    const id = parseInt(k.split(':')[1]);
+    rail.appendChild(progressCard('tv', id, v));
+  });
+  sec.appendChild(rail);
+  return sec;
+}
+
+/* ===== HOME ===== */
 async function loadHome(){
   const box=document.getElementById('homeRails');
   box.innerHTML='<div class="loader show">جاري تحميل الرئيسية...</div>';
@@ -270,12 +357,15 @@ async function loadHome(){
     banner.onclick=()=>openDetail(bItem.media_type==='tv'?'tv':'movie', bItem.id);
   }
   box.innerHTML='';
+  const cont = makeContinueRail();
+  if(cont) box.appendChild(cont);
   box.appendChild(makeRail('🔥 ترند هذا الأسبوع', trend.results||[], 'movie'));
   box.appendChild(makeRail('⭐ أنمي شعبي', popAnime.results||[], 'tv'));
   box.appendChild(makeRail('📺 مسلسلات رائجة', popSeries.results||[], 'tv'));
   box.appendChild(makeRail('🎬 أفلام شعبية', popMovie.results||[], 'movie'));
 }
 
+/* ===== LISTS ===== */
 async function loadMovies(reset){
   if(mvLoading) return;
   if(reset){ mvPage=1; document.getElementById('mvGrid').innerHTML=''; }
@@ -316,6 +406,7 @@ async function loadAnime(reset){
   anPage++; l.classList.remove('show'); anLoading=false;
 }
 
+/* ===== CHANNELS ===== */
 function renderChannels(filterCat){
   const box=document.getElementById('chGrid'); box.innerHTML='';
   channels.filter(c=>filterCat==='All'||c.cat===filterCat).forEach(c=>{
@@ -326,16 +417,21 @@ function renderChannels(filterCat){
     box.appendChild(d);
   });
 }
+function openChannel(c){
+  pTitle.textContent=c.name;
+  player.style.display='block';
+  frame.style.display='none';
+  video.style.display='block';
+  video.src=c.url;
+  video.play().catch(()=>{});
+}
 
 /* ===== MATCHES TODAY ===== */
-function getDateStr(offset=0){
-  const d=new Date(); d.setDate(d.getDate()+offset); return d.toISOString().slice(0,10);
-}
+function getDateStr(offset=0){ const d=new Date(); d.setDate(d.getDate()+offset); return d.toISOString().slice(0,10); }
 async function fetchMatchesForDate(dateStr){
   try{
     const res=await fetch('https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d='+dateStr+'&s=Soccer');
-    const data=await res.json();
-    return data.events||[];
+    const data=await res.json(); return data.events||[];
   }catch(e){ return []; }
 }
 function guessChannel(event){
@@ -411,12 +507,19 @@ function renderMatches(){
   });
 }
 
+/* ===== DETAIL + EPISODES ===== */
+let currentEpisodesCache = {};
+
 async function openDetail(type, id){
   const d=document.getElementById('detail');
   d.classList.add('show'); d.scrollTop=0;
   document.getElementById('dInfo').innerHTML='<div style="padding:20px;color:var(--muted)">جاري التحميل...</div>';
   document.getElementById('dEpisodesWrap').style.display='none';
+  document.getElementById('epList').innerHTML='';
+  document.getElementById('seasonSelect').innerHTML='';
+
   const data=await tmdb('/'+type+'/'+id);
+  currentTvData = data;
   const title=data.title||data.name;
   const orig=data.original_title||data.original_name;
   const year=(data.release_date||data.first_air_date||'').slice(0,4);
@@ -425,37 +528,104 @@ async function openDetail(type, id){
   document.getElementById('dBackdrop').innerHTML='<img src="'+backdrop+'">';
   document.getElementById('dPoster').innerHTML='<img src="'+img+'">';
   const genres=(data.genres||[]).map(g=>'<span class="d-pill">'+g.name+'</span>').join('');
+  const cur = type==='tv' ? getCurrentEpisode(id) : null;
+  let watchLabel = '▶ شاهد الآن';
+  if(type==='tv' && cur){
+    watchLabel = cur.finished ? '▶ إعادة من البداية' : '▶ متابعة S'+cur.season+' E'+cur.ep;
+  }
   document.getElementById('dInfo').innerHTML=
     '<h2>'+title+'</h2>'+
     (orig&&orig!==title?'<div class="d-original">'+orig+'</div>':'')+
     '<div class="d-meta"><span class="d-pill">★ '+(data.vote_average?data.vote_average.toFixed(1):'0.0')+'</span>'+(year?'<span class="d-pill">'+year+'</span>':'')+(data.number_of_seasons?'<span class="d-pill">'+data.number_of_seasons+' مواسم</span>':'')+'</div>'+
     '<div class="d-meta">'+genres+'</div>'+
     '<div class="d-overview">'+(data.overview||'لا يوجد وصف متاح.')+'</div>'+
-    '<div class="d-actions"><button class="d-watch" id="dWatch">▶ شاهد الآن</button><button class="d-fav '+(isFav(id)?'on':'')+'" id="dFav">♥</button></div>';
+    '<div class="d-actions"><button class="d-watch" id="dWatch">'+watchLabel+'</button><button class="d-fav '+(isFav(id)?'on':'')+'" id="dFav">♥</button></div>';
   document.getElementById('dWatch').onclick=async ()=>{
     if(type==='movie') showServerModal('movie', id, title);
-    else { const s=await tmdb('/tv/'+id+'/season/1'); renderEpisodes(id,title,s.episodes||[]); }
+    else {
+      document.getElementById('dEpisodesWrap').style.display='block';
+      const sel = document.getElementById('seasonSelect');
+      sel.innerHTML='';
+      for(let s=1; s<=(data.number_of_seasons||1); s++){
+        const opt=document.createElement('option');
+        opt.value=s; opt.textContent='الموسم '+s;
+        if(cur && cur.season===s) opt.selected=true;
+        sel.appendChild(opt);
+      }
+      sel.onchange=()=>loadSeasonEpisodes(id, title, data.poster_path, parseInt(sel.value));
+      const targetSeason = cur ? cur.season : 1;
+      sel.value = targetSeason;
+      await loadSeasonEpisodes(id, title, data.poster_path, targetSeason);
+      document.getElementById('dEpisodesWrap').scrollIntoView({behavior:'smooth'});
+    }
   };
   document.getElementById('dFav').onclick=(e)=>{ toggleFav(id); e.target.classList.toggle('on'); };
+
+  if(type==='tv'){
+    document.getElementById('dEpisodesWrap').style.display='block';
+    const sel=document.getElementById('seasonSelect');
+    sel.innerHTML='';
+    for(let s=1;s<=(data.number_of_seasons||1);s++){
+      const opt=document.createElement('option');
+      opt.value=s; opt.textContent='الموسم '+s;
+      if(cur && cur.season===s) opt.selected=true;
+      sel.appendChild(opt);
+    }
+    sel.onchange=()=>loadSeasonEpisodes(id, title, data.poster_path, parseInt(sel.value));
+    const targetSeason = cur ? cur.season : 1;
+    sel.value = targetSeason;
+    await loadSeasonEpisodes(id, title, data.poster_path, targetSeason);
+  }
 }
 
-function renderEpisodes(tvId, title, eps){
-  document.getElementById('dEpisodesWrap').style.display='block';
-  const list=document.getElementById('epList'); list.innerHTML='';
-  if(!eps.length){ list.innerHTML='<div style="color:var(--muted)">لا توجد حلقات</div>'; return; }
+async function loadSeasonEpisodes(tvId, showName, posterPath, season){
+  const list=document.getElementById('epList');
+  list.innerHTML='<div class="loader show" style="display:block">جاري تحميل الحلقات...</div>';
+  const key = tvId + '_' + season;
+  let data = currentEpisodesCache[key];
+  if(!data){
+    data = await tmdb('/tv/'+tvId+'/season/'+season);
+    currentEpisodesCache[key] = data;
+  }
+  const eps = data.episodes || [];
+  list.innerHTML='';
+  if(!eps.length){ list.innerHTML='<div style="padding:0 18px;color:var(--muted)">لا توجد حلقات لهذا الموسم.</div>'; return; }
+
+  const cur = getCurrentEpisode(tvId);
+
   eps.forEach(ep=>{
-    const b=document.createElement('button');
-    b.className='ep-btn'; b.textContent=ep.episode_number;
-    b.onclick=()=>showServerModal('tv', tvId, title+' — S1E'+ep.episode_number, 1, ep.episode_number);
-    list.appendChild(b);
+    const watched = isEpisodeWatched(tvId, season, ep.episode_number);
+    const isCurrent = cur && cur.season===season && cur.ep===ep.episode_number;
+    const item = document.createElement('div');
+    item.className = 'ep-item' + (watched?' watched':'') + (isCurrent?' current':'');
+    const air = ep.air_date ? ep.air_date : '—';
+    const rating = ep.vote_average ? '★ '+ep.vote_average.toFixed(1) : '—';
+    const epName = ep.name || ('الحلقة '+ep.episode_number);
+    item.innerHTML=
+      '<div class="ep-num">'+ep.episode_number+'</div>'+
+      '<div class="ep-mid">'+
+        '<div class="ep-name">'+epName+'</div>'+
+        '<div class="ep-sub">'+air+' • '+rating+'</div>'+
+      '</div>'+
+      (watched ? '<div class="ep-watched-tag">تمت المشاهدة ✓</div>' : '<div class="ep-badge">تشغيل</div>');
+
+    item.onclick = () => {
+      showServerModal('tv', tvId, showName+' — S'+season+' E'+ep.episode_number, season, ep.episode_number, showName, posterPath);
+    };
+    list.appendChild(item);
   });
 }
 
-function showServerModal(type, id, title, season, ep){
+function showServerModal(type, id, title, season, ep, showName, posterPath){
   currentType=type; currentId=id; currentSeason=season||1; currentEp=ep||1;
+  currentShowName = showName || '';
+  currentPosterPath = posterPath || '';
   pTitle.textContent=title;
   document.getElementById('serverModal').classList.add('show');
 }
+
+let currentShowName='', currentPosterPath='';
+let resumeTime = 0;
 
 document.querySelectorAll('.server-btn').forEach(b=>{
   b.onclick=()=>{
@@ -464,21 +634,60 @@ document.querySelectorAll('.server-btn').forEach(b=>{
     player.style.display='block';
     video.style.display='none'; video.pause(); video.src='';
     frame.style.display='block';
-    if(currentType==='tv') frame.src=base+'/tv/'+currentId+'/'+currentSeason+'/'+currentEp;
-    else frame.src=base+'/movie/'+currentId;
+    if(currentType==='tv'){
+      frame.src=base+'/tv/'+currentId+'/'+currentSeason+'/'+currentEp;
+      // mark as started (not watched yet) with current time 0
+      const cur = getCurrentEpisode(currentId);
+      const startTime = (cur && cur.season===currentSeason && cur.ep===currentEp && !cur.finished) ? cur.time : 0;
+      resumeTime = startTime;
+      saveCurrentEpisode(currentId, currentSeason, currentEp, startTime, currentShowName, currentPosterPath);
+      // simulate progress saving while iframe is open
+      startProgressTimer();
+    } else {
+      frame.src=base+'/movie/'+currentId;
+      currentType='movie';
+      startProgressTimerMovie();
+    }
   };
 });
 
-function openChannel(c){
-  pTitle.textContent=c.name;
-  player.style.display='block';
-  frame.style.display='none';
-  video.style.display='block';
-  video.src=c.url;
-  video.play().catch(()=>{});
+let progressTimer=null;
+function startProgressTimer(){
+  clearInterval(progressTimer);
+  // Since iframe cross-origin cannot read currentTime, we estimate time passing
+  // and also mark watched after enough elapsed time (> 80% of episode usually ~ 22min -> mark after 20min)
+  let elapsed = resumeTime;
+  progressTimer=setInterval(()=>{
+    if(player.style.display!=='block' || currentType!=='tv') return;
+    elapsed += 5;
+    saveCurrentEpisode(currentId, currentSeason, currentEp, elapsed, currentShowName, currentPosterPath);
+    // If elapsed exceeds 1300s (21:40) mark as watched
+    if(elapsed >= 1300){
+      markEpisodeWatched(currentId, currentSeason, currentEp, currentShowName, currentPosterPath, currentShowName);
+    }
+  }, 5000);
+}
+function startProgressTimerMovie(){
+  clearInterval(progressTimer);
+  // movies no episode tracking needed, keep simple
 }
 
-document.getElementById('back').onclick=()=>{ video.pause(); video.src=''; frame.src=''; player.style.display='none'; };
+document.getElementById('back').onclick=()=>{
+  clearInterval(progressTimer);
+  video.pause(); video.src=''; frame.src='';
+  player.style.display='none';
+  // refresh detail if open
+  if(document.getElementById('detail').classList.contains('show') && currentType==='tv'){
+    const sel=document.getElementById('seasonSelect');
+    if(sel && sel.value){
+      // reload list to refresh watched/current badges
+      const title = currentTvData ? (currentTvData.title||currentTvData.name) : '';
+      const poster = currentTvData ? currentTvData.poster_path : '';
+      loadSeasonEpisodes(currentId, title, poster, parseInt(sel.value));
+    }
+  }
+};
+
 document.getElementById('dClose').onclick=()=>document.getElementById('detail').classList.remove('show');
 document.getElementById('serverModal').onclick=(e)=>{ if(e.target.id==='serverModal') e.target.classList.remove('show'); };
 
