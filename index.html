@@ -13,14 +13,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js">window._secQuery={};
-[['mvSearch','movies'],['srSearch','series'],['anSearch','anime']].forEach(([id,kind])=>{
- const el=$(id);if(!el)return;let t=null;
- el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{window._secQuery[kind]=el.value;loadCatalog(kind,true)},350)});
-});
-(function(){const el=$('mgSearch');if(!el)return;let t=null;
- el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>loadManga(true),400)});})();
-</script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
 :root{--bg:#07090f;--panel:#111522;--panel2:#171d2f;--stroke:#242c47;--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ec4899;--gold:#fbbf24;--text:#f1f5f9;--muted:#94a3b8;--danger:#ef4444;--ok:#22c55e}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Cairo',sans-serif}
@@ -1722,6 +1715,13 @@ async function loadEpCalendar(){
 renderStats();
 setInterval(()=>{if(currentPage==='matches'&&matchOff===0&&!document.hidden)loadMatches(0,true)},60000);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+window._secQuery={};
+[['mvSearch','movies'],['srSearch','series'],['anSearch','anime']].forEach(([id,kind])=>{
+ const el=$(id);if(!el)return;let t=null;
+ el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{window._secQuery[kind]=el.value;loadCatalog(kind,true)},350)});
+});
+(function(){const el=$('mgSearch');if(!el)return;let t=null;
+ el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>loadManga(true),400)});})();
 </script>
 <div id="matchModal"><div class="box"><button class="retry-btn" id="mmClose" style="float:left">✕ إغلاق</button><div id="mmBody"></div></div></div>
 <div id="toast"></div>
