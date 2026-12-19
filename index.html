@@ -310,6 +310,9 @@ const CORS_PROXY='https://api.allorigins.win/raw?url=';
 const MANGA_API='https://api.mangadex.org';
 
 const channels=[
+ {name:'Arryadia الرياضية',cat:'رياضة',link:'https://snrtlive.ma/',note:'مباريات البطولة المغربية مجانًا عبر SNRT Live الرسمي'},
+ {name:'SNRT Botola',cat:'رياضة',link:'https://snrtbotola.ma/',note:'منصة البطولة المغربية الرسمية'},
+ {name:'beIN SPORTS XTRA',cat:'رياضة',link:'https://www.beinsports.com/en-au/bein-xtra',note:'قناة beIN المجانية في بعض البلدان'},
  {name:'Al Jazeera Arabic',cat:'أخبار',url:'https://live-hls-web-aja.getaj.net/AJA/index.m3u8'},
  {name:'Al Jazeera English',cat:'أخبار',url:'https://live-hls-web-aje.getaj.net/AJE/index.m3u8'},
  {name:'France 24 Arabic',cat:'أخبار',url:'https://static.france24.com/live/F24_AR_HI_HLS/live_web.m3u8'},
@@ -589,8 +592,9 @@ function renderChannels(cat){
  const b=$('chGrid');b.innerHTML='';
  channels.filter(c=>cat==='All'||c.cat===cat).forEach(c=>{
   const d=document.createElement('button');d.className='ch-card';
-  d.innerHTML='<span class="live-dot">LIVE</span><div class="name">'+esc(c.name)+'</div><div class="cat-name">'+esc(c.cat)+' • بث مجاني رسمي</div>';
-  d.onclick=()=>playDirect(c.url,c.name);b.appendChild(d);
+  d.innerHTML='<span class="live-dot">LIVE</span><div class="name">'+esc(c.name)+'</div><div class="cat-name">'+esc(c.note||(c.cat+' • بث مجاني رسمي'))+(c.link?' ↗':'')+'</div>';
+  d.onclick=()=>{if(c.link)window.open(c.link,'_blank','noopener');else playDirect(c.url,c.name)};
+  b.appendChild(d);
  });
 }
 async function playDirect(url,title,sub){
@@ -658,6 +662,9 @@ async function loadMatches(off=0){
   const venue=comp.venue?.fullName||'';
   const broadcasts=[...new Set((comp.geoBroadcasts||[]).map(b=>b.media?.shortName).filter(Boolean))].join('، ');
   const meta=[venue,broadcasts].filter(Boolean).join(' • ');
+  const watchHint=leagueName==='الدوري المغربي'
+   ?'<div class="match-meta">📺 <a href="https://snrtlive.ma/" target="_blank" rel="noopener" style="color:var(--cyan);font-weight:800">شاهد مجانًا على Arryadia / SNRT Live ↗</a></div>'
+   :'<div class="match-meta">📺 الحقوق في المغرب: beIN Sports / TOD</div>';
   const card=document.createElement('div');card.className='match-card';
   card.innerHTML='<div class="match-row"><span class="match-league">'+esc(leagueName)+'</span>'+
    (status?'<span class="match-status">'+esc(status)+'</span>':'')+
@@ -665,7 +672,7 @@ async function loadMatches(off=0){
    '<div class="match-teams"><div class="match-team"><img src="'+esc(home.team?.logo||PLACEHOLDER)+'" alt="" loading="lazy"><span>'+esc(home.team?.displayName||home.team?.name||'')+'</span></div>'+
    '<div class="match-vs">'+esc(center)+'</div>'+
    '<div class="match-team"><img src="'+esc(away.team?.logo||PLACEHOLDER)+'" alt="" loading="lazy"><span>'+esc(away.team?.displayName||away.team?.name||'')+'</span></div></div>'+
-   (meta?'<div class="match-meta">'+esc(meta)+'</div>':'');
+   (meta?'<div class="match-meta">'+esc(meta)+'</div>':'')+watchHint;
   box.appendChild(card);
  });
 }
