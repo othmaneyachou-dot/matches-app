@@ -487,9 +487,9 @@ async function mangaFetch(url){
  // CORS proxies in turn; first success wins.
  const attempts=[
   url,
+  'https://proxy.corsfix.com/?'+url,
   CORS_PROXY+encodeURIComponent(url),
-  'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),
-  'https://corsproxy.io/?url='+encodeURIComponent(url)
+  'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url)
  ];
  let lastErr=null;
  for(const u of attempts){
