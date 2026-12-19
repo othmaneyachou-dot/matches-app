@@ -291,6 +291,21 @@ html,body{overflow-x:hidden;max-width:100%}
 .match-tab{flex:0 0 auto;white-space:nowrap}
 #standings,#scorers{overflow-x:auto}
 .match-card{overflow:hidden}
+
+.pitch{position:relative;width:100%;aspect-ratio:68/105;max-height:640px;margin:14px auto;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(180deg,#177245 0 8%,#14663d 8% 16%);border:2px solid rgba(255,255,255,.35)}
+.pitch::before{content:'';position:absolute;left:4%;right:4%;top:3%;bottom:3%;border:2px solid rgba(255,255,255,.45);border-radius:6px}
+.pitch::after{content:'';position:absolute;left:4%;right:4%;top:50%;border-top:2px solid rgba(255,255,255,.45)}
+.pitch .circle{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.45);border-radius:50%}
+.pitch .box-t,.pitch .box-b{position:absolute;left:26%;right:26%;height:11%;border:2px solid rgba(255,255,255,.45)}
+.pitch .box-t{top:3%;border-top:none}.pitch .box-b{bottom:3%;border-bottom:none}
+.pl{position:absolute;transform:translate(-50%,-50%);width:64px;text-align:center;z-index:2}
+.pl .face{position:relative;width:42px;height:42px;margin:0 auto;border-radius:50%;background:#0f172a;border:2px solid #fff;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.pl .face img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pl .face .ini{color:#fff;font-weight:900;font-size:14px;line-height:42px}
+.pl .nm{margin-top:2px;font-size:9.5px;font-weight:800;color:#fff;text-shadow:0 1px 4px #000;line-height:1.15;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 3px}
+.pl .rt{position:absolute;top:-4px;inset-inline-end:-8px;min-width:26px;padding:1px 4px;border-radius:7px;font-size:10px;font-weight:900;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pl .pos{font-size:8.5px;color:#d1fae5;font-weight:700;text-shadow:0 1px 3px #000}
+@media(max-width:480px){.pl{width:54px}.pl .face{width:36px;height:36px}.pl .nm{font-size:8.5px}}
 </style>
 </head>
 <body>
@@ -1136,6 +1151,49 @@ async function loadScorers(slug){
    +'</table></div>';
  }catch(e){box.innerHTML='<div class="empty">تعذر تحميل الهدافين حالياً.</div>'}
 }
+
+function playerRating(p){
+ const st={};(p.stats||[]).forEach(x=>st[x.name]=x.value||0);
+ let r=6.5;
+ r+=(st.totalGoals||0)*1.1+(st.goalAssists||0)*0.7+(st.totalShots||0)*0.08+(st.saves||0)*0.18;
+ r-=(st.yellowCards||0)*0.4+(st.redCards||0)*1.2+(st.ownGoals||0)*1.0+(st.foulsCommitted||0)*0.05;
+ if((p.position?.abbreviation||'')==='G')r-=(st.goalsConceded||0)*0.25;
+ return Math.max(4.5,Math.min(10,r));
+}
+function ratingColor(r){return r>=8?'#16a34a':r>=7?'#65a30d':r>=6.3?'#d97706':'#dc2626'}
+function pitchHTML(rosters){
+ const home=rosters.find(r=>r.homeAway==='home')||rosters[0];
+ const away=rosters.find(r=>r.homeAway==='away')||rosters[1];
+ const place=(team,topHalf)=>{
+  if(!team)return '';
+  const starters=(team.roster||[]).filter(p=>p.starter)
+   .sort((a,b)=>(parseInt(a.formationPlace)||99)-(parseInt(b.formationPlace)||99));
+  const lines=String(team.formation||'4-4-2').split('-').map(n=>parseInt(n)||0).filter(Boolean);
+  const rows=[1,...lines];
+  let idx=0,out='';
+  rows.forEach((count,ri)=>{
+   const frac=rows.length>1?ri/(rows.length-1):0; // 0=GK line, 1=attack
+   const y=topHalf?(6+frac*40):(94-frac*40);
+   for(let i=0;i<count&&idx<starters.length;i++,idx++){
+    const p=starters[idx];
+    const x=count===1?50:(12+ (76*(count===1?0.5:i/(count-1))));
+    const name=p.athlete?.shortName||p.athlete?.displayName||'';
+    const last=name.split(' ').slice(-1)[0]||name;
+    const ini=(p.athlete?.displayName||'?').split(' ').map(w=>w[0]).slice(0,2).join('');
+    const face=p.athlete?.id?'https://a.espncdn.com/i/headshots/soccer/players/full/'+p.athlete.id+'.png':'';
+    const rt=playerRating(p);
+    out+='<div class="pl" style="left:'+x+'%;top:'+y+'%">'
+     +'<div class="face">'+(face?'<img src="'+esc(face)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;ini&quot;>'+esc(ini)+'</div>\'">':'<div class="ini">'+esc(ini)+'</div>')
+     +'<span class="rt" style="background:'+ratingColor(rt)+'">'+rt.toFixed(1)+'</span></div>'
+     +'<div class="nm">'+esc(last)+'</div><div class="pos">'+esc(p.position?.abbreviation||'')+(p.jersey?' • '+esc(p.jersey):'')+'</div></div>';
+   }
+  });
+  return out;
+ };
+ return '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;padding:0 4px"><span>'+esc(away?.team?.displayName||'')+' ('+esc(away?.formation||'')+')</span><span>'+esc(home?.team?.displayName||'')+' ('+esc(home?.formation||'')+')</span></div>'
+  +'<div class="pitch"><div class="circle"></div><div class="box-t"></div><div class="box-b"></div>'
+  +place(away,true)+place(home,false)+'</div>';
+}
 async function openMatchDetails(ev,leagueName,home,away,center,meta){
  const modal=$('matchModal'),body=$('mmBody');modal.classList.add('show');
  const _c=$('mmClose');if(_c)_c.onclick=()=>modal.classList.remove('show');
@@ -1155,9 +1213,16 @@ async function openMatchDetails(ev,leagueName,home,away,center,meta){
   if(goals.length)html+='<h4 style="margin:12px 0 8px">⚽ الأهداف</h4>'+goals.map(g=>{
     const who=(g.athletesInvolved||g.participants||[]).map(a=>a.displayName||a.athlete?.displayName).filter(Boolean).join('، ')||g.text||'';
     return '<div style="padding:8px 0;border-top:1px solid var(--stroke);font-size:13.5px">⏱ '+esc(g.clock?.displayValue||'')+' — <b>'+esc(who||g.type?.text||'هدف')+'</b></div>'}).join('');
-  if(lineups.length)html+='<h4 style="margin:16px 0 8px">👥 التشكيلة</h4>'+lineups.map(r=>{
-    const names=(r.roster||[]).filter(x=>x.starter).map(x=>x.athlete?.displayName).filter(Boolean).join('، ');
-    return names?'<div style="font-size:13px;line-height:1.9;margin-bottom:10px"><b>'+esc(r.team?.displayName||'')+':</b> '+esc(names)+'</div>':''}).join('');
+  if(lineups.length){
+   html+='<h4 style="margin:16px 0 4px">👥 التشكيلات في الملعب</h4>'
+    +'<p style="color:var(--muted);font-size:11px;margin-bottom:6px">⭐ تقييم GTO محسوب من إحصائيات اللاعب في هذه المباراة (أهداف، تمريرات حاسمة، تسديدات، تصديات، بطاقات)</p>'
+    +pitchHTML(lineups);
+   const subs=lineups.map(r=>{
+     const names=(r.roster||[]).filter(x=>!x.starter).map(x=>esc(x.athlete?.shortName||x.athlete?.displayName||'')+(x.subbedIn?' ⬆️':'')).filter(Boolean).join('، ');
+     return names?'<div style="font-size:12.5px;line-height:1.9;margin-top:8px"><b>بدلاء '+esc(r.team?.displayName||'')+':</b> '+names+'</div>':'';
+   }).join('');
+   html+=subs;
+  }
   if(!goals.length&&!lineups.length)html+='<div class="empty">لا توجد تفاصيل إضافية لهذه المباراة بعد — التشكيلة تظهر عادة قبل الانطلاق بساعة.</div>';
   body.innerHTML=html;
  }catch(e){body.innerHTML='<div class="empty">تعذر تحميل تفاصيل المباراة.</div>'}
