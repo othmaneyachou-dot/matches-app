@@ -14,7 +14,7 @@ export default {
     if (!target) return new Response('Missing ?url=', { status: 400, headers: cors });
     let t;
     try { t = new URL(target); } catch { return new Response('Bad url', { status: 400, headers: cors }); }
-    if (t.hostname !== 'api.mangadex.org') return new Response('Only api.mangadex.org allowed', { status: 403, headers: cors });
+    if (!['api.mangadex.org','uploads.mangadex.org'].includes(t.hostname)) return new Response('Only MangaDex allowed', { status: 403, headers: cors });
     const res = await fetch(t.toString(), {
       headers: { 'User-Agent': 'GTO-Manga-Proxy/1.0 (personal app)' },
     });
