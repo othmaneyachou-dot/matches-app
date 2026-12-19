@@ -736,6 +736,7 @@ async function mangaFetch(url){
  // MangaDex blocks direct browser calls (CORS), so try several public
  // CORS proxies in turn; first success wins.
  const attempts=[
+  'https://gto-manga.othmaneyachou.workers.dev/?url='+encodeURIComponent(url),
   url,
   'https://proxy.corsfix.com/?'+url,
   CORS_PROXY+encodeURIComponent(url),
