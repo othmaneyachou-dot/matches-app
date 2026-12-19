@@ -280,7 +280,7 @@ body.light .bottom-nav{background:rgba(255,255,255,.88)}
 
 <header>
   <div class="brand"><div class="logo">GTO</div><h1>GTO</h1></div>
-  <div class="search-wrap"><input id="search" type="search" placeholder="ابحث عن فيلم، مسلسل، أنمي، مانغا..." aria-label="بحث"><button id="clearSearch" aria-label="مسح البحث">✕</button></div>
+  <div class="search-wrap"><input id="search" type="search" placeholder="ابحث عن فيلم، مسلسل، أنمي، مانغا..." aria-label="بحث"><button id="voiceSearch" aria-label="بحث صوتي" style="background:none;border:none;font-size:18px;cursor:pointer;padding:0 6px">🎙️</button><button id="clearSearch" aria-label="مسح البحث">✕</button></div>
 </header>
 
 <div id="page-home" class="page active"><div class="hero" id="hero"></div><div id="homeRails"></div></div>
@@ -302,7 +302,7 @@ body.light .bottom-nav{background:rgba(255,255,255,.88)}
     <button class="match-tab" data-off="1">غداً</button>
     <button class="match-tab" data-off="-1">الأمس</button>
   </div>
-  <div id="matchesList"></div>
+  <div style="padding:0 18px 6px"><input id="teamFilter" type="search" placeholder="🔍 صفِّ حسب فريق أو دوري... (مثال: Barcelona)" aria-label="تصفية المباريات" style="width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel);color:var(--text)"></div><div id="matchesList"></div>
   <div class="sec-head" style="padding:18px 14px 8px"><h3>🏆 ترتيب الدوري</h3></div>
   <div style="padding:0 14px 10px"><select id="standLeague" aria-label="اختر الدوري" style="width:100%;padding:11px;border-radius:12px;border:1px solid #26304d;background:#0d1322;color:#fff"></select></div>
   <div id="standings" style="padding:0 14px 24px"></div>
@@ -313,6 +313,7 @@ body.light .bottom-nav{background:rgba(255,255,255,.88)}
 
 <div id="page-help" class="page"><h2 class="page-title">مساعدة</h2>
   <div class="help-card" style="margin-top:14px"><h4>⚙️ الإعدادات</h4><p>بدّل مظهر التطبيق، أو ثبّتو على شاشتك الرئيسية من قائمة المتصفح ⋮ ← «تثبيت التطبيق».</p><button class="retry-btn" id="themeBtn" style="margin-top:10px">🌙 / ☀️ تبديل المظهر</button></div>
+  <div class="help-card"><h4>📊 إحصائياتك</h4><p id="statsBox">—</p></div>
   <div class="help-card"><h4>مرحباً بك في GTO</h4><p>اكتشف الأفلام والمسلسلات والأنمي والمانغا، تابع مواعيد ونتائج المباريات، وشاهد القنوات المجانية المفتوحة.</p></div>
   <div class="help-card"><h4>المانغا</h4><p>تبويب مانغا يعرض آلاف المانغا من MangaDex مع تصنيفات وتمرير لا نهائي وقارئ صور كامل.</p></div>
   <div class="help-card"><h4>الأفلام والمسلسلات</h4><p>اضغط «الإعلان / أين تشاهد» لتشاهد الإعلان الرسمي والمنصات القانونية المتوفرة في بلدك. وتقدر تشغّل رابط بث مباشر خاص بيك (M3U8) في المشغّل الداخلي، مع تحميل ملف ترجمة يدوياً.</p></div>
@@ -925,7 +926,9 @@ function renderChannelChips(){
 function renderChannels(cat){
  const b=$('chGrid');b.innerHTML='';
  const q=chQuery.trim().toLowerCase();
- const list=allChannels.filter(c=>(cat==='All'||(cat==='fav'?chFavs.includes(c.name):c.cat===cat))&&(!q||c.name.toLowerCase().includes(q)));
+ let chRecent=[];try{chRecent=JSON.parse(localStorage.getItem('gto-ch-recent')||'[]')}catch(e){}
+ const list=allChannels.filter(c=>(cat==='All'||(cat==='fav'?chFavs.includes(c.name):c.cat===cat))&&(!q||c.name.toLowerCase().includes(q)))
+  .sort((a,b)=>{const ia=chRecent.indexOf(a.name),ib=chRecent.indexOf(b.name);return (ia<0?999:ia)-(ib<0?999:ib)});
  $('chCount').textContent=chPlaylistLoaded
   ?('📡 '+list.length+' قناة مجانية'+(q?' — نتائج «'+chQuery.trim()+'»':'')+' • بعض القنوات قد تكون محجوبة في بلدك')
   :'جارٍ تحميل مئات القنوات المجانية...';
@@ -943,6 +946,7 @@ $('chMore').onclick=()=>{chShown+=120;renderChannels(activeChannelCat)};
 let chSearchTimer=null;
 $('chSearch').addEventListener('input',e=>{clearTimeout(chSearchTimer);chSearchTimer=setTimeout(()=>{chQuery=e.target.value;chShown=120;renderChannels(activeChannelCat)},250)});
 async function playDirect(url,title,sub){
+ if(title){try{let r=JSON.parse(localStorage.getItem('gto-ch-recent')||'[]');r=[title,...r.filter(x=>x!==title)].slice(0,12);localStorage.setItem('gto-ch-recent',JSON.stringify(r))}catch(e){}}
  if(window.GtoPlayer&&typeof window.GtoPlayer.playDirect==='function'){window.GtoPlayer.playDirect(url,title||'',sub||'');return}
  destroyHls();currentType='direct';currentTitle=title||'';pTitle.textContent=title||'';
  if(!player.classList.contains('show'))pushLayer();player.classList.add('show');frame.style.display='none';video.style.display='block';video.src='';
@@ -1366,6 +1370,21 @@ searchEl.addEventListener('input',()=>{
 })();
 try{if(localStorage.getItem('gto-theme')==='light')document.body.classList.add('light')}catch(e){}
 const _tb=$('themeBtn');if(_tb)_tb.onclick=()=>{const light=document.body.classList.toggle('light');try{localStorage.setItem('gto-theme',light?'light':'dark')}catch(e){}};
+const _vs=$('voiceSearch');
+if(_vs)_vs.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){alert('البحث الصوتي غير مدعوم في هذا المتصفح — جرّب Chrome.');return}
+ const r=new SR();r.lang='ar-MA';r.interimResults=false;
+ _vs.textContent='🔴';
+ r.onresult=e=>{const t=e.results[0][0].transcript;$('search').value=t;$('search').dispatchEvent(new Event('input',{bubbles:true}))};
+ r.onend=()=>{_vs.textContent='🎙️'};r.onerror=()=>{_vs.textContent='🎙️'};
+ try{r.start()}catch(e){_vs.textContent='🎙️'}};
+const _tf=$('teamFilter');
+if(_tf)_tf.addEventListener('input',()=>{const q=_tf.value.trim().toLowerCase();
+ document.querySelectorAll('#matchesList .match-card').forEach(c=>{c.style.display=(!q||c.textContent.toLowerCase().includes(q))?'':'none'})});
+function renderStats(){const b=$('statsBox');if(!b)return;
+ let mg=null;try{mg=JSON.parse(localStorage.getItem('gto-manga-prog')||'null')}catch(e){}
+ b.innerHTML='❤ أعمال مفضلة: <b>'+getFavs().length+'</b> &nbsp;•&nbsp; 📡 قنوات مفضلة: <b>'+chFavs.length+'</b><br>🎬 في قائمة المتابعة: <b>'+Object.keys(prog).length+'</b>'+(mg?'<br>📖 آخر مانغا: <b>'+esc(mg.title||'')+'</b> — فصل '+esc(mg.chapter||'؟'):'');}
+renderStats();
 setInterval(()=>{if(currentPage==='matches'&&matchOff===0&&!document.hidden)loadMatches(0,true)},60000);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
