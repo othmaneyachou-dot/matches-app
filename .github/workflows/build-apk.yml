@@ -32,7 +32,7 @@ jobs:
         run: |
           SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
           yes | $SDKM --licenses || true
-          $SDKM "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          $SDKM "platform-tools" "platforms;android-34" "build-tools;34.0.0"
       - name: ImageMagick
         run: sudo apt-get update && sudo apt-get install -y imagemagick
       - name: Cordova
@@ -194,8 +194,8 @@ jobs:
               <allow-intent href="https://*/*" />
               <allow-navigation href="*" />
               <preference name="android-minSdkVersion" value="22" />
-              <preference name="android-targetSdkVersion" value="33" />
-              <preference name="android-compileSdkVersion" value="33" />
+              <preference name="android-targetSdkVersion" value="34" />
+              <preference name="android-compileSdkVersion" value="34" />
               <preference name="AndroidInsecureFileModeEnabled" value="true" />
               <preference name="MixedContentMode" value="2" />
               <preference name="AutoHideSplashScreen" value="true" />
