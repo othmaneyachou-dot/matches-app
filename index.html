@@ -1120,6 +1120,8 @@ async function loadScorers(slug){
 }
 async function openMatchDetails(ev,leagueName,home,away,center,meta){
  const modal=$('matchModal'),body=$('mmBody');modal.classList.add('show');
+ const _c=$('mmClose');if(_c)_c.onclick=()=>modal.classList.remove('show');
+ modal.onclick=e=>{if(e.target===modal)modal.classList.remove('show')};
  const hn=home.team?.displayName||'',an=away.team?.displayName||'';
  body.innerHTML='<h3 style="font-size:20px;font-weight:900;margin-bottom:6px">'+esc(hn)+' <span style="color:var(--cyan)">'+esc(center)+'</span> '+esc(an)+'</h3>'
   +'<p style="color:var(--muted);font-size:13px">'+esc(leagueName)+(meta?' • '+esc(meta):'')+'</p><div class="loader">جاري تحميل التفاصيل...</div>';
@@ -1127,13 +1129,13 @@ async function openMatchDetails(ev,leagueName,home,away,center,meta){
  if(!slug)return;
  try{
   const d=await fetchJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/summary?event='+ev.id,15000);
-  const details=d.header?.competitions?.[0]?.details||d.details||[];
+  const details=d.header?.competitions?.[0]?.details||d.keyEvents||d.details||[];
   const goals=details.filter(x=>x.scoringPlay||/goal/i.test(x.type?.text||''));
   const lineups=d.rosters||[];
   let html='<h3 style="font-size:20px;font-weight:900;margin-bottom:6px">'+esc(hn)+' <span style="color:var(--cyan)">'+esc(center)+'</span> '+esc(an)+'</h3>'
    +'<p style="color:var(--muted);font-size:13px;margin-bottom:14px">'+esc(leagueName)+(meta?' • '+esc(meta):'')+'</p>';
   if(goals.length)html+='<h4 style="margin:12px 0 8px">⚽ الأهداف</h4>'+goals.map(g=>{
-    const who=(g.athletesInvolved||[]).map(a=>a.displayName).join('، ');
+    const who=(g.athletesInvolved||g.participants||[]).map(a=>a.displayName||a.athlete?.displayName).filter(Boolean).join('، ')||g.text||'';
     return '<div style="padding:8px 0;border-top:1px solid var(--stroke);font-size:13.5px">⏱ '+esc(g.clock?.displayValue||'')+' — <b>'+esc(who||g.type?.text||'هدف')+'</b></div>'}).join('');
   if(lineups.length)html+='<h4 style="margin:16px 0 8px">👥 التشكيلة</h4>'+lineups.map(r=>{
     const names=(r.roster||[]).filter(x=>x.starter).map(x=>x.athlete?.displayName).filter(Boolean).join('، ');
@@ -1322,6 +1324,7 @@ function closeTopLayer(){
  return false;
 }
 window.addEventListener('popstate',()=>{closeTopLayer()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=$('matchModal');if(m)m.classList.remove('show')}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeTopLayer()});
 $('back').onclick=closePlayer;
 $('dClose').onclick=()=>$('detail').classList.remove('show');
