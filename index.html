@@ -213,7 +213,7 @@ body{padding-bottom:118px}
   <div id="matchesList"></div>
 </div>
 
-<div id="page-channels" class="page"><h2 class="page-title">📡 قنوات مجانية</h2><div class="chips" id="chChips"></div><div class="grid" id="chGrid"></div></div>
+<div id="page-channels" class="page"><h2 class="page-title">📡 قنوات مجانية</h2><input id="chSearch" type="search" placeholder="🔍 ابحث عن قناة..." aria-label="بحث القنوات" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #26304d;background:#0d1322;color:#fff;margin-bottom:10px"><div class="chips" id="chChips"></div><p id="chCount" style="color:#94a3b8;font-size:13px;margin:4px 0 10px"></p><div class="grid" id="chGrid"></div><button id="chMore" class="btn" style="display:none;margin:14px auto">تحميل المزيد من القنوات</button></div>
 <div id="page-favs" class="page"><h2 class="page-title">❤ المفضلة</h2><div class="grid" id="favGrid"></div></div>
 
 <div id="page-help" class="page"><h2 class="page-title">مساعدة</h2>
@@ -588,15 +588,64 @@ $('mgMore').onclick=()=>loadManga(false);
 $('readerBack').onclick=()=>$('mangaReader').classList.remove('show');
 
 /* Channels & Matches */
+let allChannels=[...channels],chQuery='',chShown=120,chPlaylistLoaded=false,chPlaylistLoading=false;
+const CH_CAT_AR={Sports:'رياضة',News:'أخبار',General:'عامة',Movies:'أفلام',Kids:'أطفال',Music:'موسيقى',Documentary:'وثائقي',Religious:'ديني',Entertainment:'ترفيه',Series:'مسلسلات',Comedy:'كوميديا',Education:'تعليم',Animation:'أنمي ورسوم',Business:'اقتصاد',Cooking:'طبخ',Culture:'ثقافة',Family:'عائلية',Lifestyle:'لايف ستايل',Science:'علوم',Travel:'سفر',Undefined:'أخرى'};
+async function loadChannelPlaylist(){
+ if(chPlaylistLoaded||chPlaylistLoading)return;chPlaylistLoading=true;
+ try{
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),20000);
+  const res=await fetch('https://iptv-org.github.io/iptv/languages/ara.m3u',{signal:ctl.signal});
+  clearTimeout(t);
+  if(!res.ok)throw new Error('playlist '+res.status);
+  const text=await res.text();
+  const pay=/be\s?in|osn|tod|shahid|netflix|disney|hbo|canal\+|dazn|sky sports|premier sports|ssc|starsplay|mycujoo/i;
+  const seen=new Set(channels.map(c=>c.name.toLowerCase()));
+  const lines=text.split(/\r?\n/);let meta=null;
+  for(const line of lines){
+   if(line.startsWith('#EXTINF')){
+    const name=(line.split(',').pop()||'').trim();
+    const group=((line.match(/group-title="([^"]*)"/)||[])[1]||'Undefined').split(';')[0].trim();
+    const logo=(line.match(/tvg-logo="([^"]*)"/)||[])[1]||'';
+    meta={name,cat:CH_CAT_AR[group]||group,logo};
+   }else if(meta&&line.trim().startsWith('https://')){
+    const url=line.trim();
+    if(meta.name&&!pay.test(meta.name)&&!seen.has(meta.name.toLowerCase())){
+     seen.add(meta.name.toLowerCase());
+     allChannels.push({name:meta.name,cat:meta.cat,url,logo:meta.logo});
+    }
+    meta=null;
+   }
+  }
+  chPlaylistLoaded=true;
+ }catch(e){/* keep the built-in official channels */}
+ chPlaylistLoading=false;
+ if(currentPage==='channels')loadPage('channels');
+}
+function renderChannelChips(){
+ const counts={};allChannels.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
+ const cats=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,16);
+ const list=[{name:'الكل ('+allChannels.length+')',id:'All'},...cats.map(c=>({name:c+' ('+counts[c]+')',id:c}))];
+ renderChips('chChips',list,activeChannelCat,id=>{activeChannelCat=id;chShown=120;renderChannelChips();renderChannels(activeChannelCat)});
+}
 function renderChannels(cat){
  const b=$('chGrid');b.innerHTML='';
- channels.filter(c=>cat==='All'||c.cat===cat).forEach(c=>{
+ const q=chQuery.trim().toLowerCase();
+ const list=allChannels.filter(c=>(cat==='All'||c.cat===cat)&&(!q||c.name.toLowerCase().includes(q)));
+ $('chCount').textContent=chPlaylistLoaded
+  ?('📡 '+list.length+' قناة مجانية'+(q?' — نتائج «'+chQuery.trim()+'»':'')+' • بعض القنوات قد تكون محجوبة في بلدك')
+  :'جارٍ تحميل مئات القنوات المجانية...';
+ list.slice(0,chShown).forEach(c=>{
   const d=document.createElement('button');d.className='ch-card';
-  d.innerHTML='<span class="live-dot">LIVE</span><div class="name">'+esc(c.name)+'</div><div class="cat-name">'+esc(c.note||(c.cat+' • بث مجاني رسمي'))+(c.link?' ↗':'')+'</div>';
+  d.innerHTML='<span class="live-dot">LIVE</span>'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" loading="lazy" style="width:54px;height:54px;object-fit:contain;margin:6px auto;display:block" onerror="this.remove()">':'')+'<div class="name">'+esc(c.name)+'</div><div class="cat-name">'+esc(c.note||(c.cat+' • بث مجاني'))+(c.link?' ↗':'')+'</div>';
   d.onclick=()=>{if(c.link)window.open(c.link,'_blank','noopener');else playDirect(c.url,c.name)};
   b.appendChild(d);
  });
+ if(!list.length)b.innerHTML='<p style="color:#94a3b8">لا توجد قنوات مطابقة لبحثك.</p>';
+ $('chMore').style.display=list.length>chShown?'block':'none';
 }
+$('chMore').onclick=()=>{chShown+=120;renderChannels(activeChannelCat)};
+let chSearchTimer=null;
+$('chSearch').addEventListener('input',e=>{clearTimeout(chSearchTimer);chSearchTimer=setTimeout(()=>{chQuery=e.target.value;chShown=120;renderChannels(activeChannelCat)},250)});
 async function playDirect(url,title,sub){
  if(window.GtoPlayer&&typeof window.GtoPlayer.playDirect==='function'){window.GtoPlayer.playDirect(url,title||'',sub||'');return}
  destroyHls();currentType='direct';currentTitle=title||'';pTitle.textContent=title||'';
@@ -851,9 +900,9 @@ function loadPage(page){
  if(page==='manga'){renderMangaChips();loadManga(true)}
  if(page==='matches')loadMatches(0);
  if(page==='channels'){
-  const list=[{name:'الكل',id:'All'},...[...new Set(channels.map(c=>c.cat))].map(c=>({name:c,id:c}))];
-  renderChips('chChips',list,activeChannelCat,id=>{activeChannelCat=id;loadPage('channels')});
+  renderChannelChips();
   renderChannels(activeChannelCat);
+  loadChannelPlaylist();
  }
  if(page==='favs')loadFavs();
 }
