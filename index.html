@@ -306,6 +306,15 @@ html,body{overflow-x:hidden;max-width:100%}
 .pl .rt{position:absolute;top:-6px;inset-inline-end:2px;z-index:3;min-width:26px;padding:1px 4px;border-radius:7px;font-size:10px;font-weight:900;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .pl .pos{font-size:8.5px;color:#d1fae5;font-weight:700;text-shadow:0 1px 3px #000}
 @media(max-width:480px){.pl{width:52px}.pl .face{width:34px;height:34px}.pl .face .ini{line-height:34px;font-size:12px}.pl .nm{font-size:8.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl .pos{display:none}}
+
+.live-dot{position:absolute;top:8px;inset-inline-start:8px;inset-inline-end:auto;font-size:8.5px;padding:2px 7px;z-index:2}
+.ch-card{padding-top:26px}
+.page{padding-bottom:110px}
+.help-card{padding:18px 20px}
+.modal-box{max-height:88vh;overflow-y:auto}
+#toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(15,23,42,.95);color:#fff;border:1px solid rgba(139,92,246,.6);padding:11px 20px;border-radius:999px;font-weight:800;font-size:13px;z-index:200;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 14px 40px rgba(0,0,0,.5)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+input[type=search]::-webkit-search-cancel-button{display:none}
 </style>
 </head>
 <body>
@@ -475,8 +484,8 @@ const channels=[
 ];
 
 const movieCats=[{name:'🎞️ مجانية تُشغَّل مباشرة',id:'free'},{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'قادمة قريباً',id:'upcoming'},{name:'أكشن',id:28},{name:'دراما',id:18},{name:'رعب',id:27},{name:'كوميديا',id:35}];
-const seriesCats=[{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'يُعرض الآن',id:'on_the_air'}];
-const animeCats=[{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'يُعرض الآن',id:'on_the_air'}];
+const seriesCats=[{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'يُعرض الآن',id:'on_the_air'},{name:'دراما',id:18},{name:'كوميديا',id:35},{name:'جريمة',id:80},{name:'خيال علمي',id:10765},{name:'وثائقي',id:99}];
+const animeCats=[{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'يُعرض الآن',id:'on_the_air'},{name:'أكشن ومغامرة',id:10759},{name:'كوميديا',id:35},{name:'دراما',id:18},{name:'خيال علمي',id:10765}];
 
 const $=id=>document.getElementById(id);
 const video=$('video'),frame=$('frame'),player=$('player'),pTitle=$('pTitle'),searchEl=$('search');
@@ -676,11 +685,13 @@ async function loadCatalog(kind,reset){
   const base='/discover/tv?without_genres=10763,10767,10764,16';
   if(active==='top_rated')path=base+'&sort_by=vote_average.desc&vote_count.gte=200';
   else if(active==='on_the_air')path=base+'&sort_by=popularity.desc&air_date.gte='+todayStr(-30)+'&air_date.lte='+todayStr(7);
+  else if(typeof active==='number')path=base+'&with_genres='+active+'&sort_by=popularity.desc&first_air_date.lte='+todayStr();
   else path=base+'&sort_by=popularity.desc&first_air_date.lte='+todayStr();
  }else{
   const base='/discover/tv?with_genres=16&with_original_language=ja';
   if(active==='top_rated')path=base+'&sort_by=vote_average.desc&vote_count.gte=100';
   else if(active==='on_the_air')path=base+'&sort_by=popularity.desc&air_date.gte='+todayStr(-60)+'&air_date.lte='+todayStr(7);
+  else if(typeof active==='number')path=base+'&with_genres=16,'+active+'&sort_by=popularity.desc';
   else path=base+'&sort_by=popularity.desc';
  }
  const _f=window._filters&&window._filters[kind];
@@ -975,7 +986,7 @@ function renderChannelChips(){
  const counts={};allChannels.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
  const cats=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,16);
  const list=[{name:'الكل ('+allChannels.length+')',id:'All'},{name:'♥ مفضلتي ('+chFavs.length+')',id:'fav'},...cats.map(c=>({name:c+' ('+counts[c]+')',id:c}))];
- renderChips('chChips',list,activeChannelCat,id=>{activeChannelCat=id;chShown=120;renderChannelChips();renderChannels(activeChannelCat)});
+ renderChips('chChips',list,activeChannelCat,id=>{activeChannelCat=id;chShown=120;chQuery='';const cs=$('chSearch');if(cs)cs.value='';renderChannelChips();renderChannels(activeChannelCat)});
 }
 function renderChannels(cat){
  const b=$('chGrid');b.innerHTML='';
@@ -1049,7 +1060,7 @@ async function loadStandings(slug){
 }
 function initStandings(){
  const sel=$('standLeague');if(!sel||sel.options.length)return;
- MATCH_LEAGUES.filter(l=>l.slug!=='fifa.world').forEach(l=>{
+ MATCH_LEAGUES.filter(l=>l.slug!=='fifa.world'&&l.slug!=='mar.1').forEach(l=>{
   const o=document.createElement('option');o.value=l.slug;o.textContent=l.name;sel.appendChild(o);
  });
  sel.value='eng.1';
@@ -1110,10 +1121,11 @@ async function loadMatches(off=0,silent=false){
   card.onclick=e=>{if(e.target.closest('a'))return;openMatchDetails(ev,leagueName,home,away,center,meta)};
   box.appendChild(card);
  });
- notifyFavTeam(items);
+ notifyFavTeam(items);if(typeof applyTeamFilter==='function')applyTeamFilter();
 }
 
 
+function toast(msg){const t=$('toast');if(!t)return;t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)}
 function getWatchlist(){try{return JSON.parse(localStorage.getItem('gto-watchlist')||'[]')}catch(e){return[]}}
 function getMangaFavs(){try{return JSON.parse(localStorage.getItem('gto-manga-favs')||'[]')}catch(e){return[]}}
 async function loadScorers(slug){
@@ -1274,7 +1286,9 @@ async function openMatchDetails(ev,leagueName,home,away,center,meta){
   if(goals.length)html+='<h4 style="margin:12px 0 8px">⚽ الأهداف</h4>'+goals.map(g=>{
     const who=(g.athletesInvolved||g.participants||[]).map(a=>a.displayName||a.athlete?.displayName).filter(Boolean).join('، ')||g.text||'';
     return '<div style="padding:8px 0;border-top:1px solid var(--stroke);font-size:13.5px">⏱ '+esc(g.clock?.displayValue||'')+' — <b>'+esc(who||g.type?.text||'هدف')+'</b></div>'}).join('');
-  if(lineups.length){
+  const hasLineup=lineups.some(r=>(r.roster||[]).some(p=>p.starter));
+  if(lineups.length&&!hasLineup)html+='<div class="empty">👥 التشكيلات غير متوفرة بعد — تظهر عادة قبل انطلاق المباراة بساعة تقريبًا.</div>';
+  if(hasLineup){
    html+='<h4 style="margin:16px 0 4px">👥 التشكيلات في الملعب</h4>'
     +'<p style="color:var(--muted);font-size:11px;margin-bottom:6px">⭐ تقييم GTO محسوب من إحصائيات اللاعب في هذه المباراة (أهداف، تمريرات حاسمة، تسديدات، تصديات، بطاقات)</p>'
     +pitchHTML(lineups);
@@ -1326,10 +1340,10 @@ async function openDetail(type,id){
  $('dWatch').onclick=()=>{if(type==='movie')showServerModal('movie',id,currentTitle,1,1,currentTitle,data.poster_path);else{$('dEpsWrap').style.display='block';buildSeasons(id,currentTitle,data.poster_path,data.number_of_seasons||1,cur)}};
  $('dFav').onclick=()=>{toggleFav(id,type);$('dFav').classList.toggle('on',isFav(id,type))};
  const _wl=$('dWatchlist');if(_wl){const upd=()=>{_wl.style.opacity=getWatchlist().some(x=>x.id===id&&x.type===type)?'1':'.45'};upd();
- _wl.onclick=()=>{let w=getWatchlist();w=w.some(x=>x.id===id&&x.type===type)?w.filter(x=>!(x.id===id&&x.type===type)):[...w,{id,type,title:currentTitle}];try{localStorage.setItem('gto-watchlist',JSON.stringify(w))}catch(e){}upd()};}
+ _wl.onclick=()=>{let w=getWatchlist();w=w.some(x=>x.id===id&&x.type===type)?w.filter(x=>!(x.id===id&&x.type===type)):[...w,{id,type,title:currentTitle}];try{localStorage.setItem('gto-watchlist',JSON.stringify(w))}catch(e){}upd();toast(w.some(x=>x.id===id)?'🔖 تزادت لقائمة «بغيت نشوفها»':'تحيّدت من القائمة')};}
  if(type==='tv'){$('dEpsWrap').style.display='block';buildSeasons(id,currentTitle,data.poster_path,data.number_of_seasons||1,cur)}else $('dEpsWrap').style.display='none';
  $('dShare').onclick=async()=>{const url=location.origin+location.pathname+'#/'+(type==='movie'?'movies':'series');
-  try{if(navigator.share)await navigator.share({title:currentTitle,text:currentTitle+' — على GTO',url});else{await navigator.clipboard.writeText(url);alert('تم نسخ الرابط')}}catch(e){}};
+  try{if(navigator.share)await navigator.share({title:currentTitle,text:currentTitle+' — على GTO',url});else{await navigator.clipboard.writeText(url);toast('🔗 تنسخ الرابط')}}catch(e){}};
  loadDetailExtras(type,id);
 }
 async function loadDetailExtras(type,id){
@@ -1369,16 +1383,24 @@ async function loadEps(tvId,name,poster,season){
  const eps=data.episodes||[];list.innerHTML='';
  if(!eps.length){list.innerHTML='<div class="empty">لا توجد حلقات</div>';return}
  const cur=getCur(tvId);
- eps.forEach(ep=>{
+ const renderEps=(from)=>{
+  eps.slice(from,from+100).forEach(ep=>{
   const w=isWatched(tvId,season,ep.episode_number);const t=epProg(tvId,season,ep.episode_number);
   const inprog=!w&&t>25&&t<1150;
   const d=document.createElement('div');d.className='ep-item'+(w?' watched':'')+((cur&&cur.season===season&&cur.ep===ep.episode_number)?' current':'');
   let label='شاهد',cls='ep-btn';if(w){label='تمت المشاهدة ✓';cls='ep-btn watched'}else if(inprog){label='أكمل المشاهدة';cls='ep-btn inprog'}
   d.innerHTML='<div class="ep-num">'+ep.episode_number+'</div><div class="ep-mid"><div class="ep-name">'+esc(ep.name||('الحلقة '+ep.episode_number))+'</div><div class="ep-sub">'+esc(ep.air_date||'—')+(ep.vote_average?' • ★ '+ep.vote_average.toFixed(1):'')+'</div></div><button class="'+cls+'">'+label+'</button>';
   d.querySelector('.ep-btn').onclick=e=>{e.stopPropagation();if(w){delete prog['tv:'+tvId]?.watched?.[season+'x'+ep.episode_number];saveProg()}else markWatched(tvId,season,ep.episode_number,name,poster);loadEps(tvId,name,poster,season)};
-  d.onclick=()=>showServerModal('tv',tvId,name+' — S'+season+' E'+ep.episode_number,season,ep.episode_number,name,poster);
+  const future=ep.air_date&&ep.air_date>todayStr();
+  if(future){const b=d.querySelector('.ep-btn');b.textContent='قريبًا 🗓️';b.disabled=true;b.style.opacity='.55'}
+  d.onclick=()=>{if(!future)showServerModal('tv',tvId,name+' — S'+season+' E'+ep.episode_number,season,ep.episode_number,name,poster)};
   list.appendChild(d);
- });
+  });
+  if(from+100<eps.length){const more=document.createElement('button');more.className='retry-btn';more.style.margin='14px auto';more.style.display='block';
+   more.textContent='تحميل المزيد من الحلقات ('+(eps.length-from-100)+' باقية)';
+   more.onclick=()=>{more.remove();renderEps(from+100)};list.appendChild(more)}
+ };
+ renderEps(0);
 }
 async function showServerModal(type,id,title,season,ep,name,poster){
  currentType=type;currentId=id;currentSeason=season||1;currentEp=ep||1;currentTitle=title;
@@ -1389,7 +1411,7 @@ async function showServerModal(type,id,title,season,ep,name,poster){
  if(type==='tv')saveCur(id,currentSeason,currentEp,0,name||title,poster||'');
  try{
   const [vids,prov]=await Promise.all([
-   tmdb('/'+type+'/'+id+'/videos').catch(()=>({results:[]})),
+   tmdb('/'+type+'/'+id+'/videos?include_video_language=en,ar,null').catch(()=>({results:[]})),
    tmdb('/'+type+'/'+id+'/watch/providers').catch(()=>({results:{}}))
   ]);
   const trailer=(vids.results||[]).find(v=>v.site==='YouTube'&&v.type==='Trailer')||(vids.results||[]).find(v=>v.site==='YouTube');
@@ -1399,6 +1421,7 @@ async function showServerModal(type,id,title,season,ep,name,poster){
   const all=r?[...(r.flatrate||[]),...(r.rent||[]),...(r.buy||[])]:[];
   const seen=new Set();const uniq=all.filter(x=>!seen.has(x.provider_id)&&seen.add(x.provider_id));
   let html='';
+  if(!trailer)html+='<div class="modal-note">لا يوجد إعلان رسمي متاح لهذا العنوان حالياً.</div>';
   if(trailer)html+='<button class="server-btn" id="trailerBtn" style="background:linear-gradient(135deg,var(--cyan),var(--violet));border:none;color:#fff">▶ شاهد الإعلان الرسمي</button>';
   if(uniq.length){
    html+='<div class="modal-note">متوفر قانونياً'+(region==='MA'?' في المغرب':' ('+esc(region)+')')+' على:</div><div class="provider-row">'+
@@ -1493,9 +1516,9 @@ let activeChannelCat='All';
 
 function loadPage(page){
  if(page==='home')loadHome();
- if(page==='movies'){renderChips('mvChips',movieCats,activeMv,id=>{activeMv=id;loadPage('movies')});loadMovies(true)}
- if(page==='series'){renderChips('srChips',seriesCats,activeSr,id=>{activeSr=id;loadPage('series')});loadSeries(true)}
- if(page==='anime'){renderChips('anChips',animeCats,activeAn,id=>{activeAn=id;loadPage('anime')});loadAnime(true)}
+ if(page==='movies'){renderChips('mvChips',movieCats,activeMv,id=>{activeMv=id;resetFilters('movies');loadPage('movies')});loadMovies(true)}
+ if(page==='series'){renderChips('srChips',seriesCats,activeSr,id=>{activeSr=id;resetFilters('series');loadPage('series')});loadSeries(true)}
+ if(page==='anime'){renderChips('anChips',animeCats,activeAn,id=>{activeAn=id;resetFilters('anime');loadPage('anime')});loadAnime(true)}
  if(page==='manga'){renderMangaChips();renderMangaContinue();loadManga(true)}
  if(page==='matches'){loadMatches(0);initStandings()}
  if(page==='channels'){
@@ -1530,7 +1553,7 @@ document.querySelectorAll('.match-tab').forEach(t=>t.onclick=()=>{
 /* ===== Favorites (parallel load, correct type, live refresh) ===== */
 async function loadFavs(){loadEpCalendar();
  const g=$('favGrid');const favs=getFavs();
- if(!favs.length){g.innerHTML='<div class="empty">لا توجد عناصر في المفضلة بعد.<br>اضغط ♥ على أي فيلم أو مسلسل لإضافته هنا.</div>';return}
+ if(!favs.length){g.innerHTML=getWatchlist().length||chFavs.length?'':'<div class="empty">لا توجد عناصر في المفضلة بعد.<br>اضغط ♥ على أي فيلم أو مسلسل لإضافته هنا.</div>';return}
  g.innerHTML='<div class="loader">جاري تحميل المفضلة...</div>';
  const cards=await Promise.all(favs.map(async f=>{
   const types=f.type?[f.type]:['movie','tv'];
@@ -1566,7 +1589,7 @@ const clearBtn=$('clearSearch');
 function setClearVisible(){clearBtn.style.display=searchEl.value?'block':'none'}
 clearBtn.onclick=()=>{
  searchEl.value='';setClearVisible();searchSeq++;
- if(wasSearching){wasSearching=false;showPage(currentPage==='manga'?'manga':'home')}
+ if(wasSearching){wasSearching=false;showPage(currentPage||'home')}
  searchEl.focus();
 };
 searchEl.addEventListener('input',()=>{
@@ -1575,10 +1598,9 @@ searchEl.addEventListener('input',()=>{
  sTimer=setTimeout(async()=>{
   const q=searchEl.value.trim();
   if(q.length<2){
-   if(wasSearching){wasSearching=false;showPage(currentPage==='manga'?'manga':'home')}
+   if(wasSearching){wasSearching=false;showPage(currentPage||'home')}
    return;
   }
-  if(currentPage==='manga'){wasSearching=true;loadManga(true);return}
   const seq=++searchSeq;wasSearching=true;
   document.querySelectorAll('.page').forEach(pg=>pg.classList.toggle('active',pg.id==='page-home'));
   document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
@@ -1617,21 +1639,24 @@ try{if(localStorage.getItem('gto-theme')==='light')document.body.classList.add('
 const _tb=$('themeBtn');if(_tb)_tb.onclick=()=>{const light=document.body.classList.toggle('light');try{localStorage.setItem('gto-theme',light?'light':'dark')}catch(e){}};
 const _vs=$('voiceSearch');
 if(_vs)_vs.onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){alert('البحث الصوتي غير مدعوم في هذا المتصفح — جرّب Chrome.');return}
+ if(!SR){toast('🎙️ البحث الصوتي غير مدعوم هنا — جرّب Chrome');return}
  const r=new SR();r.lang='ar-MA';r.interimResults=false;
- _vs.textContent='🔴';
+ _vs.textContent='🔴';toast('🎙️ كنتسمع ليك... تكلّم دابا');
  r.onresult=e=>{const t=e.results[0][0].transcript;$('search').value=t;$('search').dispatchEvent(new Event('input',{bubbles:true}))};
  r.onend=()=>{_vs.textContent='🎙️'};r.onerror=()=>{_vs.textContent='🎙️'};
  try{r.start()}catch(e){_vs.textContent='🎙️'}};
 const _tf=$('teamFilter');
-if(_tf)_tf.addEventListener('input',()=>{const q=_tf.value.trim().toLowerCase();
- document.querySelectorAll('#matchesList .match-card').forEach(c=>{c.style.display=(!q||c.textContent.toLowerCase().includes(q))?'':'none'})});
+function applyTeamFilter(){const q=(_tf?_tf.value:'').trim().toLowerCase();let n=0;
+ document.querySelectorAll('#matchesList .match-card').forEach(c=>{const show=!q||c.textContent.toLowerCase().includes(q);c.style.display=show?'':'none';if(show)n++});
+ const h=document.querySelector('#matchesList .sec-head span');if(h&&q)h.textContent=n+' مباراة مطابقة • بتوقيت المغرب';}
+if(_tf)_tf.addEventListener('input',applyTeamFilter);
 function renderStats(){const b=$('statsBox');if(!b)return;
  let mg=null;try{mg=JSON.parse(localStorage.getItem('gto-manga-prog')||'null')}catch(e){}
- b.innerHTML='❤ أعمال مفضلة: <b>'+getFavs().length+'</b> &nbsp;•&nbsp; 📡 قنوات مفضلة: <b>'+chFavs.length+'</b><br>🎬 في قائمة المتابعة: <b>'+Object.keys(prog).length+'</b>'+(mg?'<br>📖 آخر مانغا: <b>'+esc(mg.title||'')+'</b> — فصل '+esc(mg.chapter||'؟'):'');}
+ b.innerHTML='❤ أعمال مفضلة: <b>'+getFavs().length+'</b> &nbsp;•&nbsp; 📡 قنوات مفضلة: <b>'+chFavs.length+'</b><br>🔖 بغيت نشوفها: <b>'+getWatchlist().length+'</b> &nbsp;•&nbsp; 🎬 قيد المتابعة: <b>'+Object.keys(prog).length+'</b>'+(mg?'<br>📖 آخر مانغا: <b>'+esc(mg.title||'')+'</b> — فصل '+esc(mg.chapter||'؟'):'');}
 
 // Filters UI
 window._filters={movies:{},series:{},anime:{}};
+window.resetFilters=kind=>{window._filters[kind]={};document.querySelectorAll('#page-'+kind+' .filter-row select').forEach(sel=>sel.value='')};
 [['movies','mvGrid'],['series','srGrid'],['anime','anGrid']].forEach(([kind,gid])=>{
  const grid=$(gid);if(!grid)return;
  const row=document.createElement('div');row.className='filter-row';
@@ -1672,6 +1697,8 @@ async function loadEpCalendar(){
  let html='';
  if(wl.length)html+='<div class="sec-head" style="padding:10px 0"><h3>🔖 بغيت نشوفها ('+wl.length+')</h3></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
   +wl.map(w=>'<button class="chip" onclick="openDetail(\''+w.type+'\','+w.id+')">'+esc(w.title||w.id)+'</button>').join('')+'</div>';
+ if(chFavs.length)html+='<div class="sec-head" style="padding:10px 0"><h3>📡 قنواتي المفضلة ('+chFavs.length+')</h3></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
+  +chFavs.map(n=>'<button class="chip" onclick="showPage(\'channels\')">'+esc(n)+'</button>').join('')+'</div>';
  if(tvFavs.length){
   const rows=[];
   for(const f of tvFavs){try{const d=await tmdb('/tv/'+f.id);const nx=d.next_episode_to_air;
@@ -1685,5 +1712,6 @@ setInterval(()=>{if(currentPage==='matches'&&matchOff===0&&!document.hidden)load
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 <div id="matchModal"><div class="box"><button class="retry-btn" id="mmClose" style="float:left">✕ إغلاق</button><div id="mmBody"></div></div></div>
+<div id="toast"></div>
 </body>
 </html>
