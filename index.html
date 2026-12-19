@@ -13,7 +13,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js">window._secQuery={};
+[['mvSearch','movies'],['srSearch','series'],['anSearch','anime']].forEach(([id,kind])=>{
+ const el=$(id);if(!el)return;let t=null;
+ el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>{window._secQuery[kind]=el.value;loadCatalog(kind,true)},350)});
+});
+(function(){const el=$('mgSearch');if(!el)return;let t=null;
+ el.addEventListener('input',()=>{clearTimeout(t);t=setTimeout(()=>loadManga(true),400)});})();
+</script>
 <style>
 :root{--bg:#07090f;--panel:#111522;--panel2:#171d2f;--stroke:#242c47;--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ec4899;--gold:#fbbf24;--text:#f1f5f9;--muted:#94a3b8;--danger:#ef4444;--ok:#22c55e}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Cairo',sans-serif}
@@ -325,11 +332,11 @@ input[type=search]::-webkit-search-cancel-button{display:none}
 </header>
 
 <div id="page-home" class="page active"><div class="hero" id="hero"></div><div id="homeRails"></div></div>
-<div id="page-movies" class="page"><h2 class="page-title">🎬 أفلام</h2><div class="chips" id="mvChips"></div><div class="grid" id="mvGrid"></div></div>
-<div id="page-series" class="page"><h2 class="page-title">📺 مسلسلات</h2><div class="chips" id="srChips"></div><div class="grid" id="srGrid"></div></div>
-<div id="page-anime" class="page"><h2 class="page-title">⭐ أنمي</h2><div class="chips" id="anChips"></div><div class="grid" id="anGrid"></div></div>
+<div id="page-movies" class="page"><h2 class="page-title">🎬 أفلام</h2><div style="padding:0 18px 8px"><input id="mvSearch" type="search" placeholder="🔍 ابحث في الأفلام..." aria-label="🔍 ابحث في الأفلام..." style="width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel);color:var(--text)"></div><div class="chips" id="mvChips"></div><div class="grid" id="mvGrid"></div></div>
+<div id="page-series" class="page"><h2 class="page-title">📺 مسلسلات</h2><div style="padding:0 18px 8px"><input id="srSearch" type="search" placeholder="🔍 ابحث في المسلسلات..." aria-label="🔍 ابحث في المسلسلات..." style="width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel);color:var(--text)"></div><div class="chips" id="srChips"></div><div class="grid" id="srGrid"></div></div>
+<div id="page-anime" class="page"><h2 class="page-title">⭐ أنمي</h2><div style="padding:0 18px 8px"><input id="anSearch" type="search" placeholder="🔍 ابحث في الأنمي..." aria-label="🔍 ابحث في الأنمي..." style="width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel);color:var(--text)"></div><div class="chips" id="anChips"></div><div class="grid" id="anGrid"></div></div>
 
-<div id="page-manga" class="page"><h2 class="page-title">📖 مانغا</h2>
+<div id="page-manga" class="page"><h2 class="page-title">📖 مانغا</h2><div style="padding:0 18px 8px"><input id="mgSearch" type="search" placeholder="🔍 ابحث في المانغا..." aria-label="🔍 ابحث في المانغا..." style="width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel);color:var(--text)"></div>
   <div class="chips" id="mgChips"></div>
   <div id="mgContinue"></div><div class="sec-head" style="padding:0 14px 8px"><h3>المكتبة</h3><span id="mgCount" style="font-size:11px;color:var(--muted)"></span></div>
   <div class="grid" id="mgGrid"></div>
@@ -676,7 +683,9 @@ async function loadCatalog(kind,reset){
  const active=kind==='movies'?activeMv:kind==='series'?activeSr:activeAn;
  if(kind==='movies'&&active==='free')return loadFreeMovies(reset,grid,st);
  let path;
- if(kind==='movies'){
+ const _sq=(window._secQuery&&window._secQuery[kind]||'').trim();
+ if(_sq){path='/search/'+type+'?query='+encodeURIComponent(_sq)}
+ else if(kind==='movies'){
   if(active==='popular')path='/discover/movie?sort_by=popularity.desc&primary_release_date.lte='+todayStr();
   else if(active==='top_rated')path='/discover/movie?sort_by=vote_average.desc&vote_count.gte=500&primary_release_date.lte='+todayStr();
   else if(active==='upcoming')path='/discover/movie?sort_by=popularity.desc&primary_release_date.gte='+todayStr();
@@ -703,6 +712,7 @@ async function loadCatalog(kind,reset){
   if(reset)grid.innerHTML='';
   let added=0;
   (d.results||[]).forEach(m=>{
+   if(kind==='anime'&&_sq&&!(m.genre_ids||[]).includes(16))return;
    if(!m.poster_path||st.seen.has(m.id))return;
    st.seen.add(m.id);grid.appendChild(posterCard(m,type));added++;
   });
@@ -792,7 +802,7 @@ async function loadManga(reset){
  mangaLoading=true;$('mgLoader').style.display='block';
  try{
   await loadMangaTags();
-  const q=searchEl.value.trim();
+  const q=($('mgSearch')?$('mgSearch').value:'').trim()||searchEl.value.trim();
   let url=MANGA_API+'/manga?limit=60&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&hasAvailableChapters=true';
   if(q)url+='&title='+encodeURIComponent(q);
   else{
