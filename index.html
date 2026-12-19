@@ -711,7 +711,8 @@ async function loadCatalog(kind,reset){
   const d=await tmdb(path+'&page='+st.page);
   if(reset)grid.innerHTML='';
   let added=0;
-  (d.results||[]).forEach(m=>{
+  const _res=(d.results||[]).slice();if(_sq)_res.sort((a,b)=>(b.popularity||0)-(a.popularity||0));
+  _res.forEach(m=>{
    if(kind==='anime'&&_sq&&!(m.genre_ids||[]).includes(16))return;
    if(!m.poster_path||st.seen.has(m.id))return;
    st.seen.add(m.id);grid.appendChild(posterCard(m,type));added++;
@@ -803,8 +804,8 @@ async function loadManga(reset){
  try{
   await loadMangaTags();
   const q=($('mgSearch')?$('mgSearch').value:'').trim()||searchEl.value.trim();
-  let url=MANGA_API+'/manga?limit=60&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&hasAvailableChapters=true';
-  if(q)url+='&title='+encodeURIComponent(q);
+  let url=MANGA_API+'/manga?limit=60&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&hasAvailableChapters=true';
+  if(q)url+='&title='+encodeURIComponent(q)+'&order[relevance]=desc';
   else{
    if(activeMangaCat==='popular')url+='&order[followedCount]=desc';
    else if(activeMangaCat==='latest')url+='&order[latestUploadedChapter]=desc';
@@ -1619,7 +1620,7 @@ searchEl.addEventListener('input',()=>{
   const box=$('homeRails');
   box.innerHTML='<div class="loader">جاري البحث عن «'+esc(q)+'»...</div>';
   try{
-   const d=await tmdb('/search/multi?query='+encodeURIComponent(q)+'&include_adult=false');
+   const d=await tmdb('/search/multi?query='+encodeURIComponent(q)+'&include_adult=false');if(d.results)d.results.sort((a,b)=>(b.popularity||0)-(a.popularity||0));
    if(seq!==searchSeq)return;
    const items=(d.results||[]).filter(x=>x.media_type!=='person'&&x.poster_path);
    box.innerHTML='';
