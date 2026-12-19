@@ -1020,7 +1020,11 @@ async function loadCountryChannels(code){
   for(const line of txt.split('\n')){
    if(line.startsWith('#EXTINF')){const name=(line.split(',').pop()||'').trim();const logo=(line.match(/tvg-logo="([^"]*)"/)||[])[1]||'';meta={name,logo}}
    else if(meta&&line.trim().startsWith('https://')){const url=line.trim();
-    if(meta.name&&!pay.test(meta.name)&&!seen.has(meta.name.toLowerCase())){seen.add(meta.name.toLowerCase());allChannels.push({name:meta.name,cat:'country:'+code,url,logo:meta.logo})}
+    if(meta.name&&!pay.test(meta.name)){
+     const ex=allChannels.find(c=>c.name.toLowerCase()===meta.name.toLowerCase());
+     if(ex)ex.country=code;
+     else if(!seen.has(meta.name.toLowerCase())){seen.add(meta.name.toLowerCase());allChannels.push({name:meta.name,cat:'قنوات '+code.toUpperCase(),country:code,url,logo:meta.logo})}
+    }
     meta=null}
   }
  }catch(e){}
@@ -1039,7 +1043,7 @@ function renderChannels(cat){
  const b=$('chGrid');b.innerHTML='';
  const q=chQuery.trim().toLowerCase();
  let chRecent=[];try{chRecent=JSON.parse(localStorage.getItem('gto-ch-recent')||'[]')}catch(e){}
- const list=allChannels.filter(c=>(cat==='All'||(cat==='fav'?chFavs.includes(c.name):c.cat===cat))&&(!q||c.name.toLowerCase().includes(q)))
+ const list=allChannels.filter(c=>(cat==='All'||(cat==='fav'?chFavs.includes(c.name):(cat.startsWith('country:')?c.country===cat.slice(8):c.cat===cat)))&&(!q||c.name.toLowerCase().includes(q)))
   .sort((a,b)=>{const ia=chRecent.indexOf(a.name),ib=chRecent.indexOf(b.name);return (ia<0?999:ia)-(ib<0?999:ib)});
  $('chCount').textContent=chPlaylistLoaded
   ?('📡 '+list.length+' قناة مجانية'+(q?' — نتائج «'+chQuery.trim()+'»':'')+' • بعض القنوات قد تكون محجوبة في بلدك')
