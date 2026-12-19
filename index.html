@@ -126,8 +126,6 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px
 .help-card p{font-size:13px;color:var(--muted);line-height:1.7}
 .loader{text-align:center;padding:18px;color:var(--muted);font-size:13px}
 .empty{text-align:center;padding:40px 16px;color:var(--muted);font-size:13px}
-
-/* Manga */
 #mangaDetail,#mangaReader{display:none;position:fixed;inset:0;background:var(--bg);z-index:85;overflow-y:auto}
 #mangaDetail.show,#mangaReader.show{display:block}
 #mangaReader{z-index:95;background:#000}
@@ -153,14 +151,18 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px
   <div class="search-wrap"><input id="search" placeholder="ابحث عن فيلم، مسلسل، أنمي، مانغا..."></div>
 </header>
 
-<div id="page-home" class="page active">
-  <div class="hero" id="hero"></div>
-  <div id="homeRails"></div>
-</div>
+<div id="page-home" class="page active"><div class="hero" id="hero"></div><div id="homeRails"></div></div>
 <div id="page-movies" class="page"><div class="chips" id="mvChips"></div><div class="grid" id="mvGrid"></div></div>
 <div id="page-series" class="page"><div class="chips" id="srChips"></div><div class="grid" id="srGrid"></div></div>
 <div id="page-anime" class="page"><div class="chips" id="anChips"></div><div class="grid" id="anGrid"></div></div>
-<div id="page-manga" class="page"><div class="sec-head" style="padding-top:14px"><h3>📖 مانغا</h3></div><div class="grid" id="mgGrid"></div></div>
+
+<div id="page-manga" class="page">
+  <div class="chips" id="mgChips"></div>
+  <div class="sec-head" style="padding:0 14px 8px"><h3>📖 مانغا</h3><span id="mgCount" style="font-size:11px;color:var(--muted)"></span></div>
+  <div class="grid" id="mgGrid"></div>
+  <div class="loader" id="mgLoader" style="display:none">جاري تحميل المزيد...</div>
+</div>
+
 <div id="page-matches" class="page">
   <div class="match-tabs">
     <button class="match-tab active" data-off="0">اليوم</button>
@@ -169,11 +171,13 @@ header{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px
   </div>
   <div id="matchesList"></div>
 </div>
+
 <div id="page-channels" class="page"><div class="chips" id="chChips"></div><div class="grid" id="chGrid"></div></div>
 <div id="page-favs" class="page"><div class="sec-head" style="padding-top:14px"><h3>❤ المفضلة</h3></div><div class="grid" id="favGrid"></div></div>
+
 <div id="page-help" class="page">
   <div class="help-card" style="margin-top:14px"><h4>مرحباً بك في GTO</h4><p>أفلام، مسلسلات، أنمي، مانغا، مباريات، قنوات — تصميم جديد ومشغل داخلي للقنوات والمباريات.</p></div>
-  <div class="help-card"><h4>المانغا</h4><p>تبويب "مانغا" يعرض المانغا من MangaDex مع قارئ صور كامل. اضغط أي مانغا ← اختر الفصل ← اقرأ.</p></div>
+  <div class="help-card"><h4>المانغا</h4><p>تبويب مانغا يعرض آلاف المانغا من MangaDex مع تصنيفات وتمرير لا نهائي وقارئ صور كامل.</p></div>
   <div class="help-card"><h4>الأفلام والمسلسلات</h4><p>اضغط شاهد الآن ← اختر السيرفر ← يعمل المشغل. زر 💬 عربي للترجمة أو تحميل ملف ترجمة يدوي.</p></div>
 </div>
 
@@ -290,7 +294,6 @@ let mvPage=1,srPage=1,anPage=1,activeMv='popular',activeSr='popular',activeAn='p
 let selectedProvider=localStorage.getItem('provider')||'videasy';
 let hls=null,episodesCache={};
 let subCues=[],subOffset=0,subTimer=null,subVisible=true,subStart=0;
-let mangaOffset=0,mangaLoading=false;
 
 function destroyHls(){if(hls){try{hls.destroy()}catch(e){}hls=null}}
 async function tmdb(path){const r=await fetch('https://api.themoviedb.org/3'+path+(path.includes('?')?'&':'?')+'api_key='+TMDB_KEY+'&language=ar');return r.json()}
@@ -355,80 +358,82 @@ async function loadMovies(reset){if(reset){mvPage=1;$('mvGrid').innerHTML=''}let
 async function loadSeries(reset){if(reset){srPage=1;$('srGrid').innerHTML=''}let d=typeof activeSr==='string'?await tmdb('/tv/'+activeSr+'?page='+srPage):await tmdb('/discover/tv?with_genres='+activeSr+'&sort_by=popularity.desc&page='+srPage);(d.results||[]).forEach(m=>{if(m.poster_path)$('srGrid').appendChild(posterCard(m,'tv'))});srPage++}
 async function loadAnime(reset){if(reset){anPage=1;$('anGrid').innerHTML=''}let d=activeAn==='popular'?await tmdb('/discover/tv?with_genres=16&sort_by=popularity.desc&page='+anPage):await tmdb('/tv/on_the_air?page='+anPage);(d.results||[]).forEach(m=>{if(m.poster_path)$('anGrid').appendChild(posterCard(m,'tv'))});anPage++}
 
-/* ===== MANGA ===== */
-function mangaCover(id,rels){
- const c=(rels||[]).find(r=>r.type==='cover_art');
- return c?('https://uploads.mangadex.org/covers/'+id+'/'+c.attributes.fileName+'.256.jpg'):'https://via.placeholder.com/256x380/111522/94a3b8?text=Manga';
+/* ===== MANGA ENHANCED ===== */
+let mangaOffset=0,mangaTotal=0,mangaLoading=false,mangaTagsMap={},mangaTagsLoaded=false,activeMangaCat='popular';
+const MANGA_CATS=[
+ {name:'🔥 شعبية',id:'popular'},{name:'🆕 الأحدث',id:'latest'},{name:'🇸🇦 عربي',id:'arabic'},
+ {name:'أكشن',id:'action'},{name:'رومانسي',id:'romance'},{name:'كوميدي',id:'comedy'},
+ {name:'فانتازيا',id:'fantasy'},{name:'دراما',id:'drama'},{name:'رعب',id:'horror'},
+ {name:'خيال علمي',id:'scifi'},{name:'مغامرة',id:'adventure'}
+];
+async function loadMangaTags(){
+ if(mangaTagsLoaded)return;
+ try{const r=await fetch(MANGA_API+'/manga/tag');const d=await r.json();(d.data||[]).forEach(t=>{const en=(t.attributes?.name?.en||'').toLowerCase();mangaTagsMap[en]=t.id});mangaTagsLoaded=true}catch(e){}
 }
-function mangaTitle(attr){
- const t=attr.title||{};return t.ar||t.en||t.ja||t['ja-ro']||Object.values(t)[0]||'Manga';
-}
+function mangaTagId(key){const map={action:'action',romance:'romance',comedy:'comedy',fantasy:'fantasy',drama:'drama',horror:'horror',scifi:'sci-fi',adventure:'adventure'};return mangaTagsMap[map[key]||key]||null}
+function mangaCover(id,rels){const c=(rels||[]).find(r=>r.type==='cover_art');return c?('https://uploads.mangadex.org/covers/'+id+'/'+c.attributes.fileName+'.256.jpg'):'https://via.placeholder.com/256x380/111522/94a3b8?text=Manga'}
+function mangaTitle(attr){const t=attr.title||{};return t.ar||t.en||t.ja||t['ja-ro']||Object.values(t)[0]||'Manga'}
 function mangaCard(d){
- const title=mangaTitle(d.attributes);
- const cover=mangaCover(d.id,d.relationships);
- const year=d.attributes.year||'—';
- const st=d.attributes.status||'';
+ const title=mangaTitle(d.attributes);const cover=mangaCover(d.id,d.relationships);
+ const year=d.attributes.year||'—';const st=d.attributes.status||'';
  const el=document.createElement('div');el.className='poster';
  el.innerHTML='<div class="poster-wrap"><img src="'+cover+'" loading="lazy"><span class="rating">'+st+'</span></div><div class="info"><div class="title">'+title+'</div><div class="meta">'+year+'</div></div>';
- el.onclick=()=>openMangaDetail(d.id,title,cover);
- return el;
+ el.onclick=()=>openMangaDetail(d.id,title,cover);return el;
+}
+function renderMangaChips(){
+ const el=$('mgChips');if(!el)return;el.innerHTML='';
+ MANGA_CATS.forEach(it=>{
+  const b=document.createElement('button');b.className='chip'+(it.id===activeMangaCat?' active':'');b.textContent=it.name;
+  b.onclick=()=>{activeMangaCat=it.id;searchEl.value='';renderMangaChips();loadManga(true)};
+  el.appendChild(b);
+ });
 }
 async function loadManga(reset){
- if(reset){mangaOffset=0;$('mgGrid').innerHTML=''}
- if(mangaLoading)return;mangaLoading=true;
+ if(reset){mangaOffset=0;mangaTotal=0;$('mgGrid').innerHTML=''}
+ if(mangaLoading)return;mangaLoading=true;$('mgLoader').style.display='block';
+ await loadMangaTags();
  const q=searchEl.value.trim();
- let url=MANGA_API+'/manga?limit=20&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&order[followedCount]=desc';
- if(q)url=MANGA_API+'/manga?limit=20&offset='+mangaOffset+'&includes[]=cover_art&title='+encodeURIComponent(q);
+ let url=MANGA_API+'/manga?limit=36&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&hasAvailableChapters=true';
+ if(q)url+='&title='+encodeURIComponent(q);
+ else{
+  if(activeMangaCat==='popular')url+='&order[followedCount]=desc';
+  else if(activeMangaCat==='latest')url+='&order[latestUploadedChapter]=desc';
+  else if(activeMangaCat==='arabic')url+='&translatedLanguage[]=ar&order[followedCount]=desc';
+  else{const tid=mangaTagId(activeMangaCat);if(tid)url+='&includedTags[]='+tid+'&order[followedCount]=desc';else url+='&order[followedCount]=desc'}
+ }
  try{
-  const r=await fetch(url);const d=await r.json();
-  (d.data||[]).forEach(m=>$('mgGrid').appendChild(mangaCard(m)));
-  mangaOffset+=20;
+  const r=await fetch(url);const d=await r.json();const data=d.data||[];mangaTotal=d.total||data.length;
+  data.forEach(m=>$('mgGrid').appendChild(mangaCard(m)));
+  mangaOffset+=data.length;$('mgCount').textContent=mangaOffset+' / '+mangaTotal+' مانغا';
  }catch(e){}
- mangaLoading=false;
+ $('mgLoader').style.display='none';mangaLoading=false;
 }
 async function openMangaDetail(id,title,cover){
- $('mgCover').src=cover;$('mgTitle').textContent=title;$('mgDesc').textContent='';
- $('mangaDetail').classList.add('show');
+ $('mgCover').src=cover;$('mgTitle').textContent=title;$('mgDesc').textContent='';$('mangaDetail').classList.add('show');
  const box=$('mgChapters');box.innerHTML='<div class="loader">جاري تحميل الفصول...</div>';
  try{
-  const r=await fetch(MANGA_API+'/manga/'+id+'?includes[]=cover_art');
-  const d=await r.json();
-  const desc=d.data?.attributes?.description?.ar||d.data?.attributes?.description?.en||'';
-  $('mgDesc').textContent=desc;
+  const r=await fetch(MANGA_API+'/manga/'+id+'?includes[]=cover_art');const d=await r.json();
+  $('mgDesc').textContent=d.data?.attributes?.description?.ar||d.data?.attributes?.description?.en||'';
   const feed=await fetch(MANGA_API+'/manga/'+id+'/feed?limit=100&translatedLanguage[]=ar&translatedLanguage[]=en&order[chapter]=asc');
-  const fd=await feed.json();
-  let chs=fd.data||[];
-  if(!chs.some(c=>c.attributes.translatedLanguage==='ar')){
-   // keep English if no Arabic
-  }
-  chs=chs.filter(c=>c.attributes.pages>0);
+  const fd=await feed.json();let chs=(fd.data||[]).filter(c=>c.attributes.pages>0);
   chs.sort((a,b)=>(parseFloat(a.attributes.chapter||0))-(parseFloat(b.attributes.chapter||0)));
-  box.innerHTML='';
-  if(!chs.length){box.innerHTML='<div class="empty">لا توجد فصول متاحة</div>';return}
+  box.innerHTML='';if(!chs.length){box.innerHTML='<div class="empty">لا توجد فصول متاحة</div>';return}
   chs.forEach(c=>{
    const num=c.attributes.chapter||'?';const lang=c.attributes.translatedLanguage==='ar'?'عربي':'EN';
    const el=document.createElement('div');el.className='chapter-item';
    el.innerHTML='<span>الفصل '+num+'</span><small>'+lang+' • '+(c.attributes.title||'')+'</small>';
-   el.onclick=()=>openMangaReader(c.id,title+' — فصل '+num);
-   box.appendChild(el);
+   el.onclick=()=>openMangaReader(c.id,title+' — فصل '+num);box.appendChild(el);
   });
  }catch(e){box.innerHTML='<div class="empty">تعذر تحميل الفصول</div>'}
 }
 async function openMangaReader(chapterId,title){
- $('readerTitle').textContent=title;
- $('mangaReader').classList.add('show');
+ $('readerTitle').textContent=title;$('mangaReader').classList.add('show');
  const pages=$('readerPages');pages.innerHTML='<div class="loader">جاري تحميل الصفحات...</div>';
  try{
-  const r=await fetch(MANGA_API+'/at-home/server/'+chapterId);
-  const d=await r.json();
-  const base=d.baseUrl, hash=d.chapter.hash, files=d.chapter.data||[];
+  const r=await fetch(MANGA_API+'/at-home/server/'+chapterId);const d=await r.json();
+  const base=d.baseUrl,hash=d.chapter.hash,files=d.chapter.data||[];
   pages.innerHTML='';
-  files.forEach((f,i)=>{
-   const img=document.createElement('img');
-   img.src=base+'/data/'+hash+'/'+f;
-   img.loading='lazy';
-   pages.appendChild(img);
-  });
+  files.forEach(f=>{const img=document.createElement('img');img.src=base+'/data/'+hash+'/'+f;img.loading='lazy';pages.appendChild(img)});
  }catch(e){pages.innerHTML='<div class="empty">تعذر تحميل الصفحات</div>'}
 }
 $('mgClose').onclick=()=>$('mangaDetail').classList.remove('show');
@@ -444,10 +449,7 @@ function renderChannels(cat){
  });
 }
 async function playDirect(url,title,sub){
- if(window.GtoPlayer&&typeof window.GtoPlayer.playDirect==='function'){
-  window.GtoPlayer.playDirect(url,title||'',sub||'');
-  return;
- }
+ if(window.GtoPlayer&&typeof window.GtoPlayer.playDirect==='function'){window.GtoPlayer.playDirect(url,title||'',sub||'');return}
  destroyHls();currentType='direct';currentTitle=title||'';pTitle.textContent=title||'';
  player.classList.add('show');frame.style.display='none';video.style.display='block';video.src='';
  if(url.includes('.m3u8')&&Hls.isSupported()){
@@ -603,7 +605,7 @@ document.querySelectorAll('.nav-item').forEach(n=>{
   if(n.dataset.page==='movies'){renderChips('mvChips',movieCats,activeMv,id=>{activeMv=id;renderChips('mvChips',movieCats,activeMv,()=>{});loadMovies(true)});loadMovies(true)}
   if(n.dataset.page==='series'){renderChips('srChips',seriesCats,activeSr,id=>{activeSr=id;renderChips('srChips',seriesCats,activeSr,()=>{});loadSeries(true)});loadSeries(true)}
   if(n.dataset.page==='anime'){renderChips('anChips',animeCats,activeAn,id=>{activeAn=id;renderChips('anChips',animeCats,activeAn,()=>{});loadAnime(true)});loadAnime(true)}
-  if(n.dataset.page==='manga')loadManga(true);
+  if(n.dataset.page==='manga'){renderMangaChips();loadManga(true)}
   if(n.dataset.page==='matches')loadMatches(0);
   if(n.dataset.page==='channels'){const list=[{name:'الكل',id:'All'},...new Set(channels.map(c=>c.cat))].map(c=>typeof c==='string'?{name:c,id:c}:c);renderChips('chChips',list,'All',id=>renderChannels(id));renderChannels('All')}
   if(n.dataset.page==='favs')loadFavs();
