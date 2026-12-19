@@ -17,6 +17,7 @@
 <style>
 :root{--bg:#07090f;--panel:#111522;--panel2:#171d2f;--stroke:#242c47;--cyan:#22d3ee;--violet:#8b5cf6;--pink:#ec4899;--gold:#fbbf24;--text:#f1f5f9;--muted:#94a3b8;--danger:#ef4444;--ok:#22c55e}
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;font-family:'Cairo',sans-serif}
+body.light{--bg:#f4f6fb;--panel:#ffffff;--panel2:#eef1f8;--stroke:#d7deee;--text:#0f172a;--muted:#5b6b8c}
 body{background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:88px;overflow-x:hidden}
 body::before{content:'';position:fixed;top:-150px;right:-120px;width:340px;height:340px;background:radial-gradient(circle,rgba(34,211,238,.18),transparent 70%);pointer-events:none;z-index:0}
 body::after{content:'';position:fixed;bottom:-140px;left:-120px;width:320px;height:320px;background:radial-gradient(circle,rgba(236,72,153,.14),transparent 70%);pointer-events:none;z-index:0}
@@ -226,7 +227,8 @@ body{padding-bottom:118px}
 <div id="page-favs" class="page"><h2 class="page-title">❤ المفضلة</h2><div class="grid" id="favGrid"></div></div>
 
 <div id="page-help" class="page"><h2 class="page-title">مساعدة</h2>
-  <div class="help-card" style="margin-top:14px"><h4>مرحباً بك في GTO</h4><p>اكتشف الأفلام والمسلسلات والأنمي والمانغا، تابع مواعيد ونتائج المباريات، وشاهد القنوات المجانية المفتوحة.</p></div>
+  <div class="help-card" style="margin-top:14px"><h4>⚙️ الإعدادات</h4><p>بدّل مظهر التطبيق، أو ثبّتو على شاشتك الرئيسية من قائمة المتصفح ⋮ ← «تثبيت التطبيق».</p><button class="retry-btn" id="themeBtn" style="margin-top:10px">🌙 / ☀️ تبديل المظهر</button></div>
+  <div class="help-card"><h4>مرحباً بك في GTO</h4><p>اكتشف الأفلام والمسلسلات والأنمي والمانغا، تابع مواعيد ونتائج المباريات، وشاهد القنوات المجانية المفتوحة.</p></div>
   <div class="help-card"><h4>المانغا</h4><p>تبويب مانغا يعرض آلاف المانغا من MangaDex مع تصنيفات وتمرير لا نهائي وقارئ صور كامل.</p></div>
   <div class="help-card"><h4>الأفلام والمسلسلات</h4><p>اضغط «الإعلان / أين تشاهد» لتشاهد الإعلان الرسمي والمنصات القانونية المتوفرة في بلدك. وتقدر تشغّل رابط بث مباشر خاص بيك (M3U8) في المشغّل الداخلي، مع تحميل ملف ترجمة يدوياً.</p></div>
 <div class="help-card"><h4>المباريات والقنوات</h4><p>المباريات تعرض مباريات اليوم الحقيقية مع شعارات الفرق والنتائج المباشرة بتوقيت المغرب (الدوري المغربي والدوريات الأوروبية الكبرى وغيرها). القنوات بثوث رسمية مجانية ومفتوحة (أخبار ووثائقي ورياضة).</p></div>
@@ -765,6 +767,8 @@ $('readerBack').onclick=()=>$('mangaReader').classList.remove('show');
 
 /* Channels & Matches */
 let allChannels=[...channels],chQuery='',chShown=120,chPlaylistLoaded=false,chPlaylistLoading=false;
+let chFavs=[];try{chFavs=JSON.parse(localStorage.getItem('gto-ch-favs')||'[]')}catch(e){}
+function toggleChFav(name){chFavs=chFavs.includes(name)?chFavs.filter(x=>x!==name):[...chFavs,name];try{localStorage.setItem('gto-ch-favs',JSON.stringify(chFavs))}catch(e){}}
 const CH_CAT_AR={Sports:'رياضة',News:'أخبار',General:'عامة',Movies:'أفلام',Kids:'أطفال',Music:'موسيقى',Documentary:'وثائقي',Religious:'ديني',Entertainment:'ترفيه',Series:'مسلسلات',Comedy:'كوميديا',Education:'تعليم',Animation:'أنمي ورسوم',Business:'اقتصاد',Cooking:'طبخ',Culture:'ثقافة',Family:'عائلية',Lifestyle:'لايف ستايل',Science:'علوم',Travel:'سفر',Undefined:'أخرى'};
 async function loadChannelPlaylist(){
  if(chPlaylistLoaded||chPlaylistLoading)return;chPlaylistLoading=true;
@@ -800,23 +804,24 @@ async function loadChannelPlaylist(){
 function renderChannelChips(){
  const counts={};allChannels.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
  const cats=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,16);
- const list=[{name:'الكل ('+allChannels.length+')',id:'All'},...cats.map(c=>({name:c+' ('+counts[c]+')',id:c}))];
+ const list=[{name:'الكل ('+allChannels.length+')',id:'All'},{name:'♥ مفضلتي ('+chFavs.length+')',id:'fav'},...cats.map(c=>({name:c+' ('+counts[c]+')',id:c}))];
  renderChips('chChips',list,activeChannelCat,id=>{activeChannelCat=id;chShown=120;renderChannelChips();renderChannels(activeChannelCat)});
 }
 function renderChannels(cat){
  const b=$('chGrid');b.innerHTML='';
  const q=chQuery.trim().toLowerCase();
- const list=allChannels.filter(c=>(cat==='All'||c.cat===cat)&&(!q||c.name.toLowerCase().includes(q)));
+ const list=allChannels.filter(c=>(cat==='All'||(cat==='fav'?chFavs.includes(c.name):c.cat===cat))&&(!q||c.name.toLowerCase().includes(q)));
  $('chCount').textContent=chPlaylistLoaded
   ?('📡 '+list.length+' قناة مجانية'+(q?' — نتائج «'+chQuery.trim()+'»':'')+' • بعض القنوات قد تكون محجوبة في بلدك')
   :'جارٍ تحميل مئات القنوات المجانية...';
  list.slice(0,chShown).forEach(c=>{
   const d=document.createElement('button');d.className='ch-card';
-  d.innerHTML='<span class="live-dot">LIVE</span>'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" loading="lazy" style="width:54px;height:54px;object-fit:contain;margin:6px auto;display:block" onerror="this.remove()">':'')+'<div class="name">'+esc(c.name)+'</div><div class="cat-name">'+esc(c.note||(c.cat+' • بث مجاني'))+(c.link?' ↗':'')+'</div>';
+  d.innerHTML='<span class="live-dot">LIVE</span><span class="ch-fav" role="button" aria-label="مفضلة" style="float:left;font-size:16px;color:'+(chFavs.includes(c.name)?'#ec4899':'#64748b')+'">♥</span>'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" loading="lazy" style="width:54px;height:54px;object-fit:contain;margin:6px auto;display:block" onerror="this.remove()">':'')+'<div class="name">'+esc(c.name)+'</div><div class="cat-name">'+esc(c.note||(c.cat+' • بث مجاني'))+(c.link?' ↗':'')+'</div>';
   d.onclick=()=>{if(c.link)window.open(c.link,'_blank','noopener');else playDirect(c.url,c.name)};
+  const fv=d.querySelector('.ch-fav');if(fv)fv.onclick=e=>{e.stopPropagation();toggleChFav(c.name);renderChannelChips();renderChannels(activeChannelCat)};
   b.appendChild(d);
  });
- if(!list.length)b.innerHTML='<p style="color:#94a3b8">لا توجد قنوات مطابقة لبحثك.</p>';
+ if(!list.length)b.innerHTML='<p style="color:#94a3b8">'+(cat==='fav'?'لا توجد قنوات مفضلة بعد — اضغط ♥ على أي قناة.':'لا توجد قنوات مطابقة لبحثك.')+'</p>';
  $('chMore').style.display=list.length>chShown?'block':'none';
 }
 $('chMore').onclick=()=>{chShown+=120;renderChannels(activeChannelCat)};
@@ -878,12 +883,13 @@ function initStandings(){
  sel.onchange=()=>loadStandings(sel.value);
  loadStandings(sel.value);
 }
-async function loadMatches(off=0){
- if(matchesLoading)return;matchesLoading=true;
+let matchOff=0;
+async function loadMatches(off=0,silent=false){
+ if(matchesLoading)return;matchesLoading=true;matchOff=off;
  const box=$('matchesList');
  const dateStr=getDateStr(off);
  const ymd=dateStr.replace(/-/g,'');
- box.innerHTML='<div class="loader">جاري تحميل مباريات '+esc(dateStr)+'...</div>';
+ if(!silent)box.innerHTML='<div class="loader">جاري تحميل مباريات '+esc(dateStr)+'...</div>';
  const results=await Promise.allSettled(MATCH_LEAGUES.map(async lg=>{
   const d=await fetchJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg.slug+'/scoreboard?dates='+ymd+'&limit=100',10000);
   return (d.events||[]).map(ev=>({ev,leagueName:lg.name}));
@@ -1243,6 +1249,9 @@ searchEl.addEventListener('input',()=>{
  const page=(location.hash||'').replace('#/','').replace('#','');
  showPage(PAGES.includes(page)?page:'home',false);
 })();
+try{if(localStorage.getItem('gto-theme')==='light')document.body.classList.add('light')}catch(e){}
+const _tb=$('themeBtn');if(_tb)_tb.onclick=()=>{const light=document.body.classList.toggle('light');try{localStorage.setItem('gto-theme',light?'light':'dark')}catch(e){}};
+setInterval(()=>{if(currentPage==='matches'&&matchOff===0&&!document.hidden)loadMatches(0,true)},60000);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
