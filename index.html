@@ -1219,23 +1219,41 @@ function pitchHTML(rosters){
   +place(away,true)+place(home,false)+'</div>';
 }
 
+async function findPlayerFace(name){
+ const tries=[
+  async()=>{const d=await fetchJSON('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p='+encodeURIComponent(name),8000);
+   const pl=(d.player||[]).find(x=>/soccer/i.test(x.strSport||''))||(d.player||[])[0];
+   return pl?(pl.strCutout||pl.strThumb||''):''},
+  async()=>{const last=name.split(' ').slice(-1)[0];
+   const d=await fetchJSON('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p='+encodeURIComponent(last),8000);
+   const pl=(d.player||[]).find(x=>(x.strPlayer||'').toLowerCase().includes(last.toLowerCase()));
+   return pl?(pl.strCutout||pl.strThumb||''):''},
+  async()=>{const d=await fetchJSON('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(name.replace(/ /g,'_')),8000);
+   return d.thumbnail?.source||d.originalimage?.source||''},
+  async()=>{const d=await fetchJSON('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(name+' footballer')+'&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=200&format=json&origin=*',8000);
+   const pages=Object.values(d.query?.pages||{});
+   return pages[0]?.imageinfo?.[0]?.thumburl||pages[0]?.imageinfo?.[0]?.url||''}
+ ];
+ for(const t of tries){try{const u=await t();if(u)return u}catch(e){}}
+ return '';
+}
 async function fillPlayerFaces(root){
  const els=[...root.querySelectorAll('.pl[data-player]')];
- let cache={};try{cache=JSON.parse(localStorage.getItem('gto-faces2')||'{}')}catch(e){}
- for(const el of els){
-  const name=el.dataset.player;if(!name)continue;
-  let url=cache[name];
-  if(url===undefined){
-   try{
-    const d=await fetchJSON('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p='+encodeURIComponent(name),8000);
-    const pl=(d.player||[])[0];
-    url=pl?(pl.strCutout||pl.strThumb||''):'';
-   }catch(e){url=''}
-   if(url){cache[name]=url;try{localStorage.setItem('gto-faces2',JSON.stringify(cache))}catch(e){}}
-   await new Promise(r=>setTimeout(r,320));
+ let cache={};try{cache=JSON.parse(localStorage.getItem('gto-faces3')||'{}')}catch(e){}
+ const queue=[...els];
+ const worker=async()=>{
+  while(queue.length){
+   const el=queue.shift();const name=el.dataset.player;if(!name)continue;
+   let url=cache[name];
+   if(!url){
+    url=await findPlayerFace(name);
+    if(url){cache[name]=url;try{localStorage.setItem('gto-faces3',JSON.stringify(cache))}catch(e){}}
+   }
+   if(url){const f=el.querySelector('.face');if(f)f.innerHTML='<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.remove()">'}
+   await new Promise(r=>setTimeout(r,180));
   }
-  if(url){const f=el.querySelector('.face');if(f)f.innerHTML='<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.remove()">'}
- }
+ };
+ await Promise.all([worker(),worker(),worker(),worker()]);
 }
 async function openMatchDetails(ev,leagueName,home,away,center,meta){
  const modal=$('matchModal'),body=$('mmBody');modal.classList.add('show');
