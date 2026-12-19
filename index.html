@@ -394,7 +394,7 @@ function makeContinueRail(){
 
 let homeLoading=false;
 async function loadHome(){
- if(homeLoading)return;homeLoading=true;
+ if(homeLoading)return;homeLoading=true;$('hero').style.display='';
  const box=$('homeRails');box.innerHTML='<div class="loader">جاري تحميل الرئيسية...</div>';
  try{
   const [tr,pa,pm,ps]=await Promise.all([
@@ -480,8 +480,19 @@ const MANGA_CATS=[
  {name:'حياة مدرسية',id:'school life'}
 ];
 async function mangaFetch(url){
- try{return await fetchJSON(url,12000)}
- catch(e){return fetchJSON(CORS_PROXY+encodeURIComponent(url),15000)}
+ // MangaDex blocks direct browser calls (CORS), so try several public
+ // CORS proxies in turn; first success wins.
+ const attempts=[
+  url,
+  CORS_PROXY+encodeURIComponent(url),
+  'https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(url),
+  'https://corsproxy.io/?url='+encodeURIComponent(url)
+ ];
+ let lastErr=null;
+ for(const u of attempts){
+  try{return await fetchJSON(u,10000)}catch(e){lastErr=e}
+ }
+ throw lastErr||new Error('MangaDex unreachable');
 }
 async function loadMangaTags(){
  if(mangaTagsLoaded)return;
@@ -916,7 +927,7 @@ searchEl.addEventListener('input',()=>{
   const seq=++searchSeq;wasSearching=true;
   document.querySelectorAll('.page').forEach(pg=>pg.classList.toggle('active',pg.id==='page-home'));
   document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
-  $('hero').innerHTML='';
+  $('hero').innerHTML='';$('hero').style.display='none';
   const box=$('homeRails');
   box.innerHTML='<div class="loader">جاري البحث عن «'+esc(q)+'»...</div>';
   try{
