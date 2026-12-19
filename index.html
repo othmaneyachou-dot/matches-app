@@ -1132,7 +1132,7 @@ async function loadScorers(slug){
    +leaders.slice(0,15).map((l,i)=>'<tr style="border-top:1px solid #1c2440"><td style="padding:7px 6px">'+(i+1)+'</td>'
     +'<td style="font-weight:800">'+esc(l.athlete?.displayName||l.displayName||'')+'</td>'
     +'<td>'+esc(l.athlete?.team?.displayName||l.team?.displayName||l.athlete?.team?.name||'')+'</td>'
-    +'<td style="text-align:center;font-weight:900;color:var(--cyan)">'+esc(l.displayValue??l.value??'')+'</td></tr>').join('')
+    +'<td style="text-align:center;font-weight:900;color:var(--cyan)">'+esc(String(l.displayValue??l.value??'').replace(/.*Goals:\s*/i,''))+'</td></tr>').join('')
    +'</table></div>';
  }catch(e){box.innerHTML='<div class="empty">تعذر تحميل الهدافين حالياً.</div>'}
 }
