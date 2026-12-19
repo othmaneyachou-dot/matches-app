@@ -292,18 +292,18 @@ html,body{overflow-x:hidden;max-width:100%}
 #standings,#scorers{overflow-x:auto}
 .match-card{overflow:hidden}
 
-.pitch{position:relative;width:100%;aspect-ratio:68/105;max-height:640px;margin:14px auto;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(180deg,#177245 0 8%,#14663d 8% 16%);border:2px solid rgba(255,255,255,.35)}
+.pitch{position:relative;width:100%;aspect-ratio:68/122;max-height:760px;margin:14px auto;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(180deg,#177245 0 8%,#14663d 8% 16%);border:2px solid rgba(255,255,255,.35)}
 .pitch::before{content:'';position:absolute;left:4%;right:4%;top:3%;bottom:3%;border:2px solid rgba(255,255,255,.45);border-radius:6px}
 .pitch::after{content:'';position:absolute;left:4%;right:4%;top:50%;border-top:2px solid rgba(255,255,255,.45)}
 .pitch .circle{position:absolute;left:50%;top:50%;width:26%;aspect-ratio:1;transform:translate(-50%,-50%);border:2px solid rgba(255,255,255,.45);border-radius:50%}
 .pitch .box-t,.pitch .box-b{position:absolute;left:26%;right:26%;height:11%;border:2px solid rgba(255,255,255,.45)}
 .pitch .box-t{top:3%;border-top:none}.pitch .box-b{bottom:3%;border-bottom:none}
 .pl{position:absolute;transform:translate(-50%,-50%);width:64px;text-align:center;z-index:2}
-.pl .face{position:relative;width:42px;height:42px;margin:0 auto;border-radius:50%;background:#0f172a;border:2px solid #fff;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.5)}
-.pl .face img{width:100%;height:100%;object-fit:cover;object-position:top}
+.pl .face{position:relative;width:40px;height:40px;margin:0 auto;border-radius:50%;background:#0f172a;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.pl .face img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%}
 .pl .face .ini{color:#fff;font-weight:900;font-size:14px;line-height:42px}
 .pl .nm{margin-top:2px;font-size:9.5px;font-weight:800;color:#fff;text-shadow:0 1px 4px #000;line-height:1.15;background:rgba(0,0,0,.45);border-radius:6px;padding:1px 3px}
-.pl .rt{position:absolute;top:-4px;inset-inline-end:-8px;min-width:26px;padding:1px 4px;border-radius:7px;font-size:10px;font-weight:900;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+.pl .rt{position:absolute;top:-6px;inset-inline-end:2px;z-index:3;min-width:26px;padding:1px 4px;border-radius:7px;font-size:10px;font-weight:900;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.5)}
 .pl .pos{font-size:8.5px;color:#d1fae5;font-weight:700;text-shadow:0 1px 3px #000}
 @media(max-width:480px){.pl{width:54px}.pl .face{width:36px;height:36px}.pl .nm{font-size:8.5px}}
 </style>
@@ -1166,27 +1166,42 @@ function pitchHTML(rosters){
  const away=rosters.find(r=>r.homeAway==='away')||rosters[1];
  const place=(team,topHalf)=>{
   if(!team)return '';
-  const starters=(team.roster||[]).filter(p=>p.starter)
-   .sort((a,b)=>(parseInt(a.formationPlace)||99)-(parseInt(b.formationPlace)||99));
-  const lines=String(team.formation||'4-4-2').split('-').map(n=>parseInt(n)||0).filter(Boolean);
-  const rows=[1,...lines];
-  let idx=0,out='';
-  rows.forEach((count,ri)=>{
-   const frac=rows.length>1?ri/(rows.length-1):0; // 0=GK line, 1=attack
-   const y=topHalf?(6+frac*40):(94-frac*40);
-   for(let i=0;i<count&&idx<starters.length;i++,idx++){
-    const p=starters[idx];
-    const x=count===1?50:(12+ (76*(count===1?0.5:i/(count-1))));
+  const starters=(team.roster||[]).filter(p=>p.starter);
+  const lineOf=p=>{
+   const a=(p.position?.abbreviation||'').toUpperCase();
+   if(a==='G'||a==='GK')return 0;
+   if(/^(LB|RB|CD|CB|WB|LWB|RWB|DF|D)/.test(a))return 1;
+   if(/^(DM|CDM)/.test(a))return 2;
+   if(/^(AM|CAM|LW|RW|LM|RM)/.test(a))return 4;
+   if(/^(F|ST|CF|SS)/.test(a))return 5;
+   return 3; // CM and other midfielders
+  };
+  const sideOf=p=>{
+   const a=(p.position?.abbreviation||'').toUpperCase();
+   if(a.startsWith('L')||a.endsWith('-L'))return 0;
+   if(a.startsWith('R')||a.endsWith('-R'))return 2;
+   return 1;
+  };
+  const rowsMap={};
+  starters.forEach(p=>{const l=lineOf(p);(rowsMap[l]=rowsMap[l]||[]).push(p)});
+  const lineKeys=Object.keys(rowsMap).map(Number).sort((a,b)=>a-b);
+  let out='';
+  lineKeys.forEach((lk,ri)=>{
+   const row=rowsMap[lk].sort((a,b)=>sideOf(a)-sideOf(b)||String(a.athlete?.displayName).localeCompare(String(b.athlete?.displayName)));
+   const frac=lineKeys.length>1?ri/(lineKeys.length-1):0;
+   const y=topHalf?(5+frac*41):(95-frac*41);
+   row.forEach((p,i)=>{
+    const x=row.length===1?50:(11+(78*i/(row.length-1)));
     const name=p.athlete?.shortName||p.athlete?.displayName||'';
     const last=name.split(' ').slice(-1)[0]||name;
     const ini=(p.athlete?.displayName||'?').split(' ').map(w=>w[0]).slice(0,2).join('');
     const face=p.athlete?.id?'https://a.espncdn.com/i/headshots/soccer/players/full/'+p.athlete.id+'.png':'';
     const rt=playerRating(p);
     out+='<div class="pl" style="left:'+x+'%;top:'+y+'%">'
-     +'<div class="face">'+(face?'<img src="'+esc(face)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;ini&quot;>'+esc(ini)+'</div>\'">':'<div class="ini">'+esc(ini)+'</div>')
-     +'<span class="rt" style="background:'+ratingColor(rt)+'">'+rt.toFixed(1)+'</span></div>'
+     +'<span class="rt" style="background:'+ratingColor(rt)+'">'+rt.toFixed(1)+'</span>'
+     +'<div class="face">'+(face?'<img src="'+esc(face)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;ini&quot;>'+esc(ini)+'</div>\'">':'<div class="ini">'+esc(ini)+'</div>')+'</div>'
      +'<div class="nm">'+esc(last)+'</div><div class="pos">'+esc(p.position?.abbreviation||'')+(p.jersey?' • '+esc(p.jersey):'')+'</div></div>';
-   }
+   });
   });
   return out;
  };
