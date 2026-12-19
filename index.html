@@ -926,7 +926,7 @@ async function openMangaDetail(id,title,cover){
   const fd=await mangaFetch(MANGA_API+'/manga/'+id+'/feed?limit=500&translatedLanguage[]=ar&order[chapter]=asc');
   let chs=(fd.data||[]).filter(c=>c.attributes.pages>0);
   chs.sort((a,b)=>(parseFloat(a.attributes.chapter||0))-(parseFloat(b.attributes.chapter||0)));
-  box.innerHTML='';if(!chs.length){box.innerHTML='<div class="empty">لا توجد فصول متاحة</div>';return}
+  window._mgChs=chs.map(c=>({id:c.id,num:c.attributes.chapter||'?'}));window._mgCtx={id,title,cover};box.innerHTML='';if(!chs.length){box.innerHTML='<div class="empty">لا توجد فصول متاحة</div>';return}
   chs.forEach(c=>{
    const num=c.attributes.chapter||'?';const lang=c.attributes.translatedLanguage==='ar'?'عربي':'EN';
    const el=document.createElement('div');el.className='chapter-item';
@@ -945,6 +945,12 @@ async function openMangaReader(chapterId,title,mangaId,mangaTitle,cover,num){
   pages.innerHTML='';
   if(!files.length){pages.innerHTML='<div class="empty">لا توجد صفحات في هذا الفصل.</div>';return}
   files.forEach((f,i)=>{const img=document.createElement('img');img.src=base+'/data/'+hash+'/'+f;img.loading='lazy';img.alt='صفحة '+(i+1);pages.appendChild(img)});
+  try{const n=parseInt(localStorage.getItem('gto-ch-read')||'0')+1;localStorage.setItem('gto-ch-read',n)}catch(e){}
+  const nav=document.createElement('div');nav.style.cssText='display:flex;gap:10px;justify-content:center;padding:18px;flex-wrap:wrap';
+  const list=window._mgChs||[];const idx=list.findIndex(c=>c.id===chapterId);const ctx=window._mgCtx||{};
+  const mk=(label,target)=>{const b=document.createElement('button');b.className='retry-btn';b.textContent=label;b.disabled=!target;b.style.opacity=target?'1':'.4';if(target)b.onclick=()=>{openMangaReader(target.id,(ctx.title||mangaTitle||'')+' — فصل '+target.num,ctx.id||mangaId,ctx.title||mangaTitle,ctx.cover||cover,target.num);pages.scrollTop=0};nav.appendChild(b)};
+  mk('⬅ الفصل السابق',idx>0?list[idx-1]:null);mk('الفصل التالي ➡',idx>=0&&idx<list.length-1?list[idx+1]:null);
+  pages.appendChild(nav);
  }catch(e){pages.innerHTML=stateHTML('تعذر تحميل الصفحات.','retryPages');const r=$('retryPages');if(r)r.onclick=()=>openMangaReader(chapterId,title)}
 }
 $('mgClose').onclick=()=>$('mangaDetail').classList.remove('show');
@@ -1339,6 +1345,10 @@ async function openDetail(type,id){
  const genres=(data.genres||[]).slice(0,3).map(g=>'<span class="d-pill">'+esc(g.name)+'</span>').join('');
  $('dPills').innerHTML='<span class="d-pill gold">★ '+(data.vote_average?data.vote_average.toFixed(1):'—')+'</span>'+(y?'<span class="d-pill">'+esc(y)+'</span>':'')+(runtime?'<span class="d-pill">'+esc(runtime)+'</span>':'')+(data.number_of_seasons?'<span class="d-pill">'+data.number_of_seasons+' مواسم</span>':'')+genres;
  $('dOverview').textContent=data.overview||'لا يوجد وصف.';
+ (function(){let r=$('dMyRate');if(!r){r=document.createElement('div');r.id='dMyRate';r.style.cssText='padding:4px 18px;font-size:22px;cursor:pointer';$('dOverview').parentNode.insertBefore(r,$('dOverview').nextSibling)}
+  const key='gto-rate-'+type+'-'+id;let val=parseInt(localStorage.getItem(key)||'0');
+  const draw=()=>{r.innerHTML='<span style="font-size:13px;color:var(--muted)">تقييمك: </span>'+[1,2,3,4,5].map(n=>'<span data-n="'+n+'" style="color:'+(n<=val?'#fbbf24':'#475569')+'">★</span>').join('')};
+  draw();r.onclick=e=>{const n=e.target.dataset&&e.target.dataset.n;if(!n)return;val=parseInt(n);try{localStorage.setItem(key,val)}catch(err){}draw();toast('⭐ قيّمتيه '+val+'/5')};})();
  const cur=type==='tv'?getCur(id):null;
  $('dWatch').textContent=cur&&!cur.finished?('▶ متابعة S'+cur.season+' E'+cur.ep+' — الإعلان / أين تشاهد'):'▶ الإعلان / أين تشاهد';
  $('dFav').classList.toggle('on',isFav(id,type));
@@ -1347,7 +1357,7 @@ async function openDetail(type,id){
  const _wl=$('dWatchlist');if(_wl){const upd=()=>{_wl.style.opacity=getWatchlist().some(x=>x.id===id&&x.type===type)?'1':'.45'};upd();
  _wl.onclick=()=>{let w=getWatchlist();w=w.some(x=>x.id===id&&x.type===type)?w.filter(x=>!(x.id===id&&x.type===type)):[...w,{id,type,title:currentTitle}];try{localStorage.setItem('gto-watchlist',JSON.stringify(w))}catch(e){}upd();toast(w.some(x=>x.id===id)?'🔖 تزادت لقائمة «بغيت نشوفها»':'تحيّدت من القائمة')};}
  if(type==='tv'){$('dEpsWrap').style.display='block';buildSeasons(id,currentTitle,data.poster_path,data.number_of_seasons||1,cur)}else $('dEpsWrap').style.display='none';
- $('dShare').onclick=async()=>{const url=location.origin+location.pathname+'#/'+(type==='movie'?'movies':'series');
+ $('dShare').onclick=async()=>{const url=location.origin+location.pathname+'#/title/'+type+'/'+id;
   try{if(navigator.share)await navigator.share({title:currentTitle,text:currentTitle+' — على GTO',url});else{await navigator.clipboard.writeText(url);toast('🔗 تنسخ الرابط')}}catch(e){}};
  loadDetailExtras(type,id);
 }
@@ -1545,10 +1555,13 @@ function showPage(page,updateHash=true){
  loadPage(page);
 }
 document.querySelectorAll('.nav-item').forEach(n=>{n.onclick=()=>showPage(n.dataset.page)});
+function openDeepLink(){const m=(location.hash||'').match(/^#\/title\/(movie|tv)\/(\d+)$/);if(m){openDetail(parseInt(m[2],10),m[1]);return true}return false}
 window.addEventListener('hashchange',()=>{
+ if(openDeepLink())return;
  const page=(location.hash||'').replace('#/','').replace('#','');
  if(PAGES.includes(page)&&page!==currentPage)showPage(page,false);
 });
+setTimeout(openDeepLink,600);
 document.querySelectorAll('.match-tab').forEach(t=>t.onclick=()=>{
  document.querySelectorAll('.match-tab').forEach(x=>x.classList.remove('active'));
  t.classList.add('active');
@@ -1657,7 +1670,7 @@ function applyTeamFilter(){const q=(_tf?_tf.value:'').trim().toLowerCase();let n
 if(_tf)_tf.addEventListener('input',applyTeamFilter);
 function renderStats(){const b=$('statsBox');if(!b)return;
  let mg=null;try{mg=JSON.parse(localStorage.getItem('gto-manga-prog')||'null')}catch(e){}
- b.innerHTML='❤ أعمال مفضلة: <b>'+getFavs().length+'</b> &nbsp;•&nbsp; 📡 قنوات مفضلة: <b>'+chFavs.length+'</b><br>🔖 بغيت نشوفها: <b>'+getWatchlist().length+'</b> &nbsp;•&nbsp; 🎬 قيد المتابعة: <b>'+Object.keys(prog).length+'</b>'+(mg?'<br>📖 آخر مانغا: <b>'+esc(mg.title||'')+'</b> — فصل '+esc(mg.chapter||'؟'):'');}
+ b.innerHTML='❤ أعمال مفضلة: <b>'+getFavs().length+'</b> &nbsp;•&nbsp; 📡 قنوات مفضلة: <b>'+chFavs.length+'</b><br>🔖 بغيت نشوفها: <b>'+getWatchlist().length+'</b> &nbsp;•&nbsp; 🎬 قيد المتابعة: <b>'+Object.keys(prog).length+'</b>'+'<br>📚 فصول مانغا قريتي: <b>'+(localStorage.getItem('gto-ch-read')||'0')+'</b>'+(mg?'<br>📖 آخر مانغا: <b>'+esc(mg.title||'')+'</b> — فصل '+esc(mg.chapter||'؟'):'');}
 
 // Filters UI
 window._filters={movies:{},series:{},anime:{}};
