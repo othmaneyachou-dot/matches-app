@@ -472,6 +472,7 @@ function loadAnime(reset){return loadCatalog('anime',reset)}
 
 /* ===== MANGA ENHANCED ===== */
 let mangaOffset=0,mangaTotal=0,mangaLoading=false,mangaTagsMap={},mangaTagsLoaded=false,activeMangaCat='popular';
+let mangaSource='mangadex',jikanPage=1;
 const MANGA_CATS=[
  {name:'🔥 شعبية',id:'popular'},{name:'🆕 الأحدث',id:'latest'},{name:'🇸🇦 عربي',id:'arabic'},
  {name:'شونين',id:'demo:shounen'},{name:'سينين',id:'demo:seinen'},{name:'شوجو',id:'demo:shoujo'},
@@ -523,7 +524,7 @@ function renderMangaChips(){
 }
 async function loadManga(reset){
  if(mangaLoading&&!reset)return;
- if(reset){mangaOffset=0;mangaTotal=0;$('mgGrid').innerHTML='<div class="loader">جاري تحميل المانغا...</div>';$('mgCount').textContent=''}
+ if(reset){mangaOffset=0;mangaTotal=0;mangaSource='mangadex';$('mgGrid').innerHTML='<div class="loader">جاري تحميل المانغا...</div>';$('mgCount').textContent=''}
  mangaLoading=true;$('mgLoader').style.display='block';
  try{
   await loadMangaTags();
@@ -548,8 +549,69 @@ async function loadManga(reset){
   $('mgCount').textContent=mangaTotal?(mangaOffset+' / '+mangaTotal+' مانغا'):'';
   $('mgMore').style.display=(mangaTotal&&mangaOffset<mangaTotal)?'inline-block':'none';
  }catch(e){
-  if(mangaOffset===0){
-   $('mgGrid').innerHTML=stateHTML('تعذر تحميل المانغا من MangaDex. تحقق من الاتصال وحاول مرة أخرى.','retryManga');
+  $('mgLoader').style.display='none';mangaLoading=false;
+  if(mangaOffset===0){await loadMangaAlt(true);return}
+ }finally{$('mgLoader').style.display='none';mangaLoading=false}
+}
+
+/* Fallback manga library: Kitsu (metadata + covers, CORS-friendly).
+   Reading chapters in-app still needs MangaDex (direct or via the user's
+   Cloudflare proxy); each title links out to read on MangaDex. */
+const ANILIST_GENRES={action:'Action',adventure:'Adventure',comedy:'Comedy',drama:'Drama',fantasy:'Fantasy',horror:'Horror',romance:'Romance',scifi:'Sci-Fi',sports:'Sports',mystery:'Mystery',psychological:'Psychological',supernatural:'Supernatural',thriller:'Thriller'};
+const ANILIST_TAGS={'martial arts':'Martial Arts','school life':'School','historical':'Historical'};
+function altCard(m){
+ const title=m.title?.english||m.title?.romaji||'Manga';
+ const cover=m.coverImage?.large||PLACEHOLDER;
+ const year=m.startDate?.year||'—';
+ const el=document.createElement('div');el.className='poster';
+ el.tabIndex=0;el.setAttribute('role','button');el.setAttribute('aria-label',title);
+ el.innerHTML='<div class="poster-wrap"><img src="'+esc(cover)+'" loading="lazy" alt="'+esc(title)+'"><span class="rating">★ '+esc(m.averageScore?Math.round(m.averageScore)/10:'—')+'</span></div><div class="info"><div class="title">'+esc(title)+'</div><div class="meta">'+esc(year)+' • Manga</div></div>';
+ el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openAltDetail(m)}};
+ el.onclick=()=>openAltDetail(m);return el;
+}
+function openAltDetail(m){
+ const title=m.title?.english||m.title?.romaji||'Manga';
+ $('mgCover').src=m.coverImage?.extraLarge||m.coverImage?.large||PLACEHOLDER;
+ $('mgTitle').textContent=title;
+ $('mgDesc').innerHTML=m.description||'';
+ if(!$('mangaDetail').classList.contains('show')){$('mangaDetail').classList.add('show');pushLayer()}
+ const genres=(m.genres||[]).join('، ');
+ $('mgChapters').innerHTML=
+  '<div class="empty" style="text-align:right">⭐ التقييم: '+esc(m.averageScore?Math.round(m.averageScore)/10:'—')+' • الفصول: '+esc(m.chapters||'مستمرة')+' • الحالة: '+esc(m.status||'')+(genres?'<br>التصنيفات: '+esc(genres):'')+'</div>'
+  +'<div style="display:flex;gap:10px;flex-wrap:wrap;padding:0 14px 24px">'
+  +'<a class="retry-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://mangadex.org/search?q='+encodeURIComponent(m.title?.romaji||title)+'">📖 اقرأ على MangaDex ↗</a>'
+  +(m.siteUrl?'<a class="retry-btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(m.siteUrl)+'">معلومات على Kitsu ↗</a>':'')
+  +'</div>';
+}
+async function loadMangaAlt(reset){
+ if(reset){jikanPage=1;$('mgGrid').innerHTML='<div class="loader">جاري تحميل المانغا من مصدر بديل...</div>'}
+ mangaLoading=true;$('mgLoader').style.display='block';
+ try{
+  const q=searchEl.value.trim();
+  const cats={action:'action',adventure:'adventure',comedy:'comedy',drama:'drama',fantasy:'fantasy',horror:'horror',romance:'romance',scifi:'science-fiction',sports:'sports',mystery:'mystery','martial arts':'martial-arts',psychological:'psychological',supernatural:'supernatural','school life':'school-life',thriller:'thriller',historical:'historical'};
+  let url='https://kitsu.io/api/edge/manga?page[limit]=24&page[offset]='+((jikanPage-1)*24)+'&sort=-userCount';
+  if(q)url+='&filter[text]='+encodeURIComponent(q);
+  else if(cats[activeMangaCat])url+='&filter[categories]='+cats[activeMangaCat];
+  const d=await fetchJSON(url,15000);
+  const data=(d.data||[]).map(it=>{const a=it.attributes||{};return{
+   title:{english:a.titles?.en||a.canonicalTitle,romaji:a.titles?.en_jp||a.canonicalTitle},
+   coverImage:{large:a.posterImage?.medium||a.posterImage?.small,extraLarge:a.posterImage?.large||a.posterImage?.medium},
+   averageScore:a.averageRating?parseFloat(a.averageRating):null,
+   chapters:a.chapterCount,status:a.status,description:a.synopsis||'',genres:[],
+   startDate:{year:a.startDate?a.startDate.slice(0,4):null},
+   siteUrl:a.slug?('https://kitsu.io/manga/'+a.slug):null
+  }});
+  if(reset)$('mgGrid').innerHTML='';
+  if(!data.length&&jikanPage===1)$('mgGrid').innerHTML='<div class="empty">لا توجد مانغا مطابقة.</div>';
+  data.forEach(m=>$('mgGrid').appendChild(altCard(m)));
+  mangaSource='alt';
+  const total=d.meta?.count||0;
+  $('mgCount').textContent='مصدر بديل: Kitsu'+(total?' • '+total+' مانغا':'');
+  $('mgMore').style.display=(jikanPage*24<total)?'inline-block':'none';
+  jikanPage++;
+ }catch(e){
+  if(reset||jikanPage===1){
+   $('mgGrid').innerHTML=stateHTML('تعذر تحميل المانغا من MangaDex ومن المصدر البديل. تحقق من الاتصال وحاول مرة أخرى.','retryManga');
    const r=$('retryManga');if(r)r.onclick=()=>loadManga(true);
   }
  }finally{$('mgLoader').style.display='none';mangaLoading=false}
@@ -584,7 +646,7 @@ async function openMangaReader(chapterId,title){
  }catch(e){pages.innerHTML=stateHTML('تعذر تحميل الصفحات.','retryPages');const r=$('retryPages');if(r)r.onclick=()=>openMangaReader(chapterId,title)}
 }
 $('mgClose').onclick=()=>$('mangaDetail').classList.remove('show');
-$('mgMore').onclick=()=>loadManga(false);
+$('mgMore').onclick=()=>{if(mangaSource==='alt')loadMangaAlt(false);else loadManga(false)};
 $('readerBack').onclick=()=>$('mangaReader').classList.remove('show');
 
 /* Channels & Matches */
