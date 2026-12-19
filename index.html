@@ -6,6 +6,12 @@
 <meta name="description" content="GTO — أفلام، مسلسلات، أنمي، مانغا، مباريات وقنوات مجانية">
 <title>GTO — أفلام، مسلسلات، أنمي، مانغا</title>
 <meta name="theme-color" content="#07090f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
 <style>
@@ -211,6 +217,9 @@ body{padding-bottom:118px}
     <button class="match-tab" data-off="-1">الأمس</button>
   </div>
   <div id="matchesList"></div>
+  <div class="sec-head" style="padding:18px 14px 8px"><h3>🏆 ترتيب الدوري</h3></div>
+  <div style="padding:0 14px 10px"><select id="standLeague" aria-label="اختر الدوري" style="width:100%;padding:11px;border-radius:12px;border:1px solid #26304d;background:#0d1322;color:#fff"></select></div>
+  <div id="standings" style="padding:0 14px 24px"></div>
 </div>
 
 <div id="page-channels" class="page"><h2 class="page-title">📡 قنوات مجانية</h2><input id="chSearch" type="search" placeholder="🔍 ابحث عن قناة..." aria-label="بحث القنوات" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #26304d;background:#0d1322;color:#fff;margin-bottom:10px"><div class="chips" id="chChips"></div><p id="chCount" style="color:#94a3b8;font-size:13px;margin:4px 0 10px"></p><div class="grid" id="chGrid"></div><button id="chMore" class="btn" style="display:none;margin:14px auto">تحميل المزيد من القنوات</button></div>
@@ -234,8 +243,10 @@ body{padding-bottom:118px}
     <div class="d-overview" id="dOverview"></div>
     <div class="d-actions">
       <button class="d-watch" id="dWatch">▶ الإعلان / أين تشاهد</button>
-      <button class="d-fav" id="dFav">♥</button>
+      <button class="d-fav" id="dFav">♥</button><button class="d-fav" id="dShare" aria-label="مشاركة">↗</button>
     </div>
+    <div id="dCastWrap" style="display:none"><div class="sec-title">طاقم التمثيل</div><div id="dCast" style="display:flex;gap:10px;overflow-x:auto;padding:0 14px 6px"></div></div>
+    <div id="dSimilarWrap" style="display:none"><div class="sec-title">أعمال مشابهة</div><div class="grid" id="dSimilar"></div></div>
     <div id="dEpsWrap" style="display:none">
       <div class="sec-title">المواسم والحلقات</div>
       <div class="season-pills" id="seasonPills"></div>
@@ -837,6 +848,36 @@ const MATCH_LEAGUES=[
  {slug:'fifa.world',name:'كأس العالم'}
 ];
 let matchesLoading=false;
+
+/* League standings via ESPN */
+async function loadStandings(slug){
+ const box=$('standings');box.innerHTML='<div class="loader">جاري تحميل الترتيب...</div>';
+ try{
+  const d=await fetchJSON('https://site.api.espn.com/apis/v2/sports/soccer/'+slug+'/standings',15000);
+  const entries=d.children?.[0]?.standings?.entries||d.standings?.entries||[];
+  if(!entries.length){box.innerHTML='<div class="empty">الترتيب غير متوفر لهذا الدوري حالياً.</div>';return}
+  const stat=(e,n)=>{const x=(e.stats||[]).find(s=>s.name===n);return x?x.displayValue:'—'};
+  box.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px">'
+   +'<tr style="color:var(--muted)"><th style="padding:6px;text-align:right">#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>فاز</th><th>تعادل</th><th>خسر</th><th>نقاط</th></tr>'
+   +entries.map((e,i)=>{
+     const logo=e.team?.logos?.[0]?.href||'';
+     return '<tr style="border-top:1px solid #1c2440"><td style="padding:7px 6px">'+(i+1)+'</td>'
+      +'<td style="font-weight:700"><span style="display:inline-flex;align-items:center;gap:6px">'+(logo?'<img src="'+esc(logo)+'" alt="" style="width:18px;height:18px;object-fit:contain">':'')+esc(e.team?.displayName||'')+'</span></td>'
+      +'<td style="text-align:center">'+stat(e,'gamesPlayed')+'</td><td style="text-align:center">'+stat(e,'wins')+'</td>'
+      +'<td style="text-align:center">'+stat(e,'ties')+'</td><td style="text-align:center">'+stat(e,'losses')+'</td>'
+      +'<td style="text-align:center;font-weight:900;color:var(--cyan)">'+stat(e,'points')+'</td></tr>';
+    }).join('')+'</table></div>';
+ }catch(e){box.innerHTML='<div class="empty">تعذر تحميل الترتيب. حاول مرة أخرى.</div>'}
+}
+function initStandings(){
+ const sel=$('standLeague');if(!sel||sel.options.length)return;
+ MATCH_LEAGUES.filter(l=>l.slug!=='fifa.world').forEach(l=>{
+  const o=document.createElement('option');o.value=l.slug;o.textContent=l.name;sel.appendChild(o);
+ });
+ sel.value='mar.1';
+ sel.onchange=()=>loadStandings(sel.value);
+ loadStandings(sel.value);
+}
 async function loadMatches(off=0){
  if(matchesLoading)return;matchesLoading=true;
  const box=$('matchesList');
@@ -918,6 +959,29 @@ async function openDetail(type,id){
  $('dWatch').onclick=()=>{if(type==='movie')showServerModal('movie',id,currentTitle,1,1,currentTitle,data.poster_path);else{$('dEpsWrap').style.display='block';buildSeasons(id,currentTitle,data.poster_path,data.number_of_seasons||1,cur)}};
  $('dFav').onclick=()=>{toggleFav(id,type);$('dFav').classList.toggle('on',isFav(id,type))};
  if(type==='tv'){$('dEpsWrap').style.display='block';buildSeasons(id,currentTitle,data.poster_path,data.number_of_seasons||1,cur)}else $('dEpsWrap').style.display='none';
+ $('dShare').onclick=async()=>{const url=location.origin+location.pathname+'#/'+(type==='movie'?'movies':'series');
+  try{if(navigator.share)await navigator.share({title:currentTitle,text:currentTitle+' — على GTO',url});else{await navigator.clipboard.writeText(url);alert('تم نسخ الرابط')}}catch(e){}};
+ loadDetailExtras(type,id);
+}
+async function loadDetailExtras(type,id){
+ $('dCastWrap').style.display='none';$('dSimilarWrap').style.display='none';
+ try{
+  const cr=await tmdb('/'+type+'/'+id+'/credits');
+  const cast=(cr.cast||[]).filter(c=>c.profile_path).slice(0,12);
+  if(cast.length){
+   $('dCast').innerHTML=cast.map(c=>'<div style="flex:0 0 76px;text-align:center"><img src="https://image.tmdb.org/t/p/w185'+c.profile_path+'" alt="" loading="lazy" style="width:76px;height:96px;object-fit:cover;border-radius:12px"><div style="font-size:11px;font-weight:700;margin-top:4px">'+esc(c.name)+'</div><div style="font-size:10px;color:var(--muted)">'+esc(c.character||'')+'</div></div>').join('');
+   $('dCastWrap').style.display='block';
+  }
+ }catch(e){}
+ try{
+  const sim=await tmdb('/'+type+'/'+id+'/similar');
+  const items=(sim.results||[]).filter(m=>m.poster_path).slice(0,12);
+  if(items.length){
+   const g=$('dSimilar');g.innerHTML='';
+   items.forEach(m=>g.appendChild(posterCard(m,type)));
+   $('dSimilarWrap').style.display='block';
+  }
+ }catch(e){}
 }
 function buildSeasons(tvId,name,poster,total,cur){
  const box=$('seasonPills');box.innerHTML='';
@@ -1063,7 +1127,7 @@ function loadPage(page){
  if(page==='series'){renderChips('srChips',seriesCats,activeSr,id=>{activeSr=id;loadPage('series')});loadSeries(true)}
  if(page==='anime'){renderChips('anChips',animeCats,activeAn,id=>{activeAn=id;loadPage('anime')});loadAnime(true)}
  if(page==='manga'){renderMangaChips();loadManga(true)}
- if(page==='matches')loadMatches(0);
+ if(page==='matches'){loadMatches(0);initStandings()}
  if(page==='channels'){
   renderChannelChips();
   renderChannels(activeChannelCat);
@@ -1179,6 +1243,7 @@ searchEl.addEventListener('input',()=>{
  const page=(location.hash||'').replace('#/','').replace('#','');
  showPage(PAGES.includes(page)?page:'home',false);
 })();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 </body>
 </html>
