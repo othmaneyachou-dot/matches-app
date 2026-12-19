@@ -201,6 +201,7 @@ body{padding-bottom:118px}
   <div class="sec-head" style="padding:0 14px 8px"><h3>المكتبة</h3><span id="mgCount" style="font-size:11px;color:var(--muted)"></span></div>
   <div class="grid" id="mgGrid"></div>
   <div class="loader" id="mgLoader" style="display:none">جاري تحميل المزيد...</div>
+  <div style="text-align:center;padding:0 14px 24px"><button class="retry-btn" id="mgMore" style="display:none">تحميل المزيد من المانغا</button></div>
 </div>
 
 <div id="page-matches" class="page"><h2 class="page-title">⚽ مباريات</h2>
@@ -219,7 +220,7 @@ body{padding-bottom:118px}
   <div class="help-card" style="margin-top:14px"><h4>مرحباً بك في GTO</h4><p>اكتشف الأفلام والمسلسلات والأنمي والمانغا، تابع مواعيد ونتائج المباريات، وشاهد القنوات المجانية المفتوحة.</p></div>
   <div class="help-card"><h4>المانغا</h4><p>تبويب مانغا يعرض آلاف المانغا من MangaDex مع تصنيفات وتمرير لا نهائي وقارئ صور كامل.</p></div>
   <div class="help-card"><h4>الأفلام والمسلسلات</h4><p>اضغط «الإعلان / أين تشاهد» لتشاهد الإعلان الرسمي والمنصات القانونية المتوفرة في بلدك. وتقدر تشغّل رابط بث مباشر خاص بيك (M3U8) في المشغّل الداخلي، مع تحميل ملف ترجمة يدوياً.</p></div>
-<div class="help-card"><h4>المباريات والقنوات</h4><p>المباريات تعرض المواعيد والنتائج الحقيقية. القنوات بثوث رسمية مجانية ومفتوحة (أخبار ووثائقي ورياضة).</p></div>
+<div class="help-card"><h4>المباريات والقنوات</h4><p>المباريات تعرض مباريات اليوم الحقيقية مع شعارات الفرق والنتائج المباشرة بتوقيت المغرب (الدوري المغربي والدوريات الأوروبية الكبرى وغيرها). القنوات بثوث رسمية مجانية ومفتوحة (أخبار ووثائقي ورياضة).</p></div>
 </div>
 
 <div id="detail">
@@ -470,9 +471,13 @@ function loadAnime(reset){return loadCatalog('anime',reset)}
 let mangaOffset=0,mangaTotal=0,mangaLoading=false,mangaTagsMap={},mangaTagsLoaded=false,activeMangaCat='popular';
 const MANGA_CATS=[
  {name:'🔥 شعبية',id:'popular'},{name:'🆕 الأحدث',id:'latest'},{name:'🇸🇦 عربي',id:'arabic'},
+ {name:'شونين',id:'demo:shounen'},{name:'سينين',id:'demo:seinen'},{name:'شوجو',id:'demo:shoujo'},
  {name:'أكشن',id:'action'},{name:'رومانسي',id:'romance'},{name:'كوميدي',id:'comedy'},
  {name:'فانتازيا',id:'fantasy'},{name:'دراما',id:'drama'},{name:'رعب',id:'horror'},
- {name:'خيال علمي',id:'scifi'},{name:'مغامرة',id:'adventure'}
+ {name:'خيال علمي',id:'scifi'},{name:'مغامرة',id:'adventure'},{name:'فنون قتالية',id:'martial arts'},
+ {name:'رياضة',id:'sports'},{name:'غموض',id:'mystery'},{name:'إثارة',id:'thriller'},
+ {name:'تاريخي',id:'historical'},{name:'نفسي',id:'psychological'},{name:'خارق للطبيعة',id:'supernatural'},
+ {name:'حياة مدرسية',id:'school life'}
 ];
 async function mangaFetch(url){
  try{return await fetchJSON(url,12000)}
@@ -509,12 +514,13 @@ async function loadManga(reset){
  try{
   await loadMangaTags();
   const q=searchEl.value.trim();
-  let url=MANGA_API+'/manga?limit=36&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&hasAvailableChapters=true';
+  let url=MANGA_API+'/manga?limit=60&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&hasAvailableChapters=true';
   if(q)url+='&title='+encodeURIComponent(q);
   else{
    if(activeMangaCat==='popular')url+='&order[followedCount]=desc';
    else if(activeMangaCat==='latest')url+='&order[latestUploadedChapter]=desc';
    else if(activeMangaCat==='arabic')url+='&translatedLanguage[]=ar&order[followedCount]=desc';
+   else if(activeMangaCat.startsWith('demo:'))url+='&publicationDemographic[]='+activeMangaCat.slice(5)+'&order[followedCount]=desc';
    else{const tid=mangaTagId(activeMangaCat);url+=(tid?'&includedTags[]='+tid:'')+'&order[followedCount]=desc'}
   }
   const d=await mangaFetch(url);
@@ -526,6 +532,7 @@ async function loadManga(reset){
   data.forEach(m=>$('mgGrid').appendChild(mangaCard(m)));
   mangaOffset+=data.length;
   $('mgCount').textContent=mangaTotal?(mangaOffset+' / '+mangaTotal+' مانغا'):'';
+  $('mgMore').style.display=(mangaTotal&&mangaOffset<mangaTotal)?'inline-block':'none';
  }catch(e){
   if(mangaOffset===0){
    $('mgGrid').innerHTML=stateHTML('تعذر تحميل المانغا من MangaDex. تحقق من الاتصال وحاول مرة أخرى.','retryManga');
@@ -563,6 +570,7 @@ async function openMangaReader(chapterId,title){
  }catch(e){pages.innerHTML=stateHTML('تعذر تحميل الصفحات.','retryPages');const r=$('retryPages');if(r)r.onclick=()=>openMangaReader(chapterId,title)}
 }
 $('mgClose').onclick=()=>$('mangaDetail').classList.remove('show');
+$('mgMore').onclick=()=>loadManga(false);
 $('readerBack').onclick=()=>$('mangaReader').classList.remove('show');
 
 /* Channels & Matches */
@@ -583,43 +591,69 @@ async function playDirect(url,title,sub){
  }else{video.src=url;video.play().catch(()=>{})}
 }
 function getDateStr(off=0){return todayStr(off)}
+const MATCH_LEAGUES=[
+ {slug:'mar.1',name:'الدوري المغربي'},
+ {slug:'uefa.champions',name:'دوري أبطال أوروبا'},
+ {slug:'eng.1',name:'الدوري الإنجليزي'},
+ {slug:'esp.1',name:'الدوري الإسباني'},
+ {slug:'ger.1',name:'الدوري الألماني'},
+ {slug:'ita.1',name:'الدوري الإيطالي'},
+ {slug:'fra.1',name:'الدوري الفرنسي'},
+ {slug:'uefa.europa',name:'الدوري الأوروبي'},
+ {slug:'ara.1',name:'الدوري السعودي'},
+ {slug:'egy.1',name:'الدوري المصري'},
+ {slug:'por.1',name:'الدوري البرتغالي'},
+ {slug:'ned.1',name:'الدوري الهولندي'},
+ {slug:'tur.1',name:'الدوري التركي'},
+ {slug:'fifa.world',name:'كأس العالم'}
+];
 let matchesLoading=false;
 async function loadMatches(off=0){
  if(matchesLoading)return;matchesLoading=true;
- const box=$('matchesList');box.innerHTML='<div class="loader">جاري تحميل المباريات...</div>';
- const url='https://www.thesportsdb.com/api/v1/json/3/eventsday.php?d='+getDateStr(off)+'&s=Soccer';
- let ev=null;
- try{const d=await fetchJSON(url,9000);ev=d.events||[]}
- catch(e1){
-  try{const d=await fetchJSON(CORS_PROXY+encodeURIComponent(url),12000);ev=d.events||[]}
-  catch(e2){ev=null}
- }
+ const box=$('matchesList');
+ const dateStr=getDateStr(off);
+ const ymd=dateStr.replace(/-/g,'');
+ box.innerHTML='<div class="loader">جاري تحميل مباريات '+esc(dateStr)+'...</div>';
+ const results=await Promise.allSettled(MATCH_LEAGUES.map(async lg=>{
+  const d=await fetchJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+lg.slug+'/scoreboard?dates='+ymd+'&limit=100',10000);
+  return (d.events||[]).map(ev=>({ev,leagueName:lg.name}));
+ }));
  matchesLoading=false;
- if(ev===null){
+ const ok=results.filter(r=>r.status==='fulfilled');
+ if(!ok.length){
   box.innerHTML=stateHTML('تعذر تحميل المباريات. تحقق من الاتصال وحاول مرة أخرى.','retryMatches');
   const r=$('retryMatches');if(r)r.onclick=()=>loadMatches(off);
   return;
  }
- if(!ev.length){
-  box.innerHTML='<div class="empty">لا توجد مباريات مجدولة في هذا اليوم حسب المصدر.</div>';
+ const seen=new Set();let items=[];
+ ok.forEach(r=>r.value.forEach(x=>{if(!seen.has(x.ev.id)){seen.add(x.ev.id);items.push(x)}}));
+ items.sort((a,b)=>String(a.ev.date).localeCompare(String(b.ev.date)));
+ if(!items.length){
+  box.innerHTML='<div class="empty">لا توجد مباريات في الدوريات الكبرى بتاريخ '+esc(dateStr)+'.<br>جرّب تبويب «غداً».</div>';
   return;
  }
- ev.sort((a,b)=>String(a.strTime||'').localeCompare(String(b.strTime||'')));
- box.innerHTML='';
- ev.slice(0,60).forEach(m=>{
-  const home=m.strHomeTeam||'',away=m.strAwayTeam||'';
-  const hasScore=m.intHomeScore!==null&&m.intHomeScore!==undefined&&m.intAwayScore!==null&&m.intAwayScore!==undefined;
-  const center=hasScore?(m.intHomeScore+' - '+m.intAwayScore):'VS';
-  const time=(m.strTimeLocal||m.strTime||'').slice(0,5);
-  const status=m.strStatus&&m.strStatus!=='NS'?m.strStatus:'';
-  const meta=[m.dateEvent,m.strVenue,m.strChannel].filter(Boolean).join(' • ');
+ box.innerHTML='<div class="sec-head"><h3>مباريات '+esc(dateStr)+'</h3><span style="font-size:11.5px;color:var(--muted)">'+items.length+' مباراة • بتوقيت المغرب</span></div>';
+ items.forEach(({ev,leagueName})=>{
+  const comp=(ev.competitions||[])[0]||{};
+  const competitors=comp.competitors||[];
+  const home=competitors.find(c=>c.homeAway==='home')||competitors[0]||{};
+  const away=competitors.find(c=>c.homeAway==='away')||competitors[1]||{};
+  const state=ev.status?.type?.state||'pre';
+  const detail=ev.status?.type?.detail||'';
+  const clock=ev.status?.displayClock||'';
+  const kickoff=ev.date?new Date(ev.date).toLocaleTimeString('ar-MA',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Casablanca'}):'';
+  const center=state==='pre'?'VS':((home.score??'0')+' - '+(away.score??'0'));
+  const status=state==='in'?('🔴 مباشر '+(clock||detail)):state==='post'?'انتهت':'';
+  const venue=comp.venue?.fullName||'';
+  const broadcasts=[...new Set((comp.geoBroadcasts||[]).map(b=>b.media?.shortName).filter(Boolean))].join('، ');
+  const meta=[venue,broadcasts].filter(Boolean).join(' • ');
   const card=document.createElement('div');card.className='match-card';
-  card.innerHTML='<div class="match-row"><span class="match-league">'+esc(m.strLeague||'دوري')+'</span>'+
+  card.innerHTML='<div class="match-row"><span class="match-league">'+esc(leagueName)+'</span>'+
    (status?'<span class="match-status">'+esc(status)+'</span>':'')+
-   (time?'<span class="match-time">'+esc(time)+(m.strTimeLocal?'':' GMT')+'</span>':'')+'</div>'+
-   '<div class="match-teams"><div class="match-team"><img src="'+esc(m.strHomeTeamBadge||PLACEHOLDER)+'" alt="" loading="lazy"><span>'+esc(home)+'</span></div>'+
+   (kickoff?'<span class="match-time">'+esc(kickoff)+'</span>':'')+'</div>'+
+   '<div class="match-teams"><div class="match-team"><img src="'+esc(home.team?.logo||PLACEHOLDER)+'" alt="" loading="lazy"><span>'+esc(home.team?.displayName||home.team?.name||'')+'</span></div>'+
    '<div class="match-vs">'+esc(center)+'</div>'+
-   '<div class="match-team"><img src="'+esc(m.strAwayTeamBadge||PLACEHOLDER)+'" alt="" loading="lazy"><span>'+esc(away)+'</span></div></div>'+
+   '<div class="match-team"><img src="'+esc(away.team?.logo||PLACEHOLDER)+'" alt="" loading="lazy"><span>'+esc(away.team?.displayName||away.team?.name||'')+'</span></div></div>'+
    (meta?'<div class="match-meta">'+esc(meta)+'</div>':'');
   box.appendChild(card);
  });
