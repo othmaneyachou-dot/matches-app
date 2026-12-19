@@ -724,7 +724,7 @@ function loadSeries(reset){return loadCatalog('series',reset)}
 function loadAnime(reset){return loadCatalog('anime',reset)}
 
 /* ===== MANGA ENHANCED ===== */
-let mangaOffset=0,mangaTotal=0,mangaLoading=false,mangaTagsMap={},mangaTagsLoaded=false,activeMangaCat='popular';
+let mangaOffset=0,mangaTotal=0,mangaLoading=false,mangaTagsMap={},mangaTagsLoaded=false,activeMangaCat='arabic';
 let mangaSource='mangadex',jikanPage=1;
 const MANGA_CATS=[
  {name:'🔥 شعبية',id:'popular'},{name:'🆕 الأحدث',id:'latest'},{name:'🇸🇦 عربي',id:'arabic'},
@@ -797,7 +797,7 @@ async function loadManga(reset){
  try{
   await loadMangaTags();
   const q=($('mgSearch')?$('mgSearch').value:'').trim()||searchEl.value.trim();
-  let url=MANGA_API+'/manga?limit=60&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&hasAvailableChapters=true';
+  let url=MANGA_API+'/manga?limit=60&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&hasAvailableChapters=true&availableTranslatedLanguage[]=ar';
   if(q)url+='&title='+encodeURIComponent(q)+'&order[relevance]=desc';
   else{
    if(activeMangaCat==='popular')url+='&order[followedCount]=desc';
@@ -923,7 +923,7 @@ async function openMangaDetail(id,title,cover){
  try{
   const d=await mangaFetch(MANGA_API+'/manga/'+id+'?includes[]=cover_art');
   $('mgDesc').textContent=d.data?.attributes?.description?.ar||d.data?.attributes?.description?.en||'';
-  const fd=await mangaFetch(MANGA_API+'/manga/'+id+'/feed?limit=500&translatedLanguage[]=ar&translatedLanguage[]=en&order[chapter]=asc');
+  const fd=await mangaFetch(MANGA_API+'/manga/'+id+'/feed?limit=500&translatedLanguage[]=ar&order[chapter]=asc');
   let chs=(fd.data||[]).filter(c=>c.attributes.pages>0);
   chs.sort((a,b)=>(parseFloat(a.attributes.chapter||0))-(parseFloat(b.attributes.chapter||0)));
   box.innerHTML='';if(!chs.length){box.innerHTML='<div class="empty">لا توجد فصول متاحة</div>';return}
