@@ -443,12 +443,14 @@ async function loadFreeMovies(reset,grid,st){
  if(reset){st.page=1;st.seen=new Set();grid.innerHTML='<div class="loader">جاري تحميل الأفلام المجانية...</div>'}
  st.loading=true;
  try{
-  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent('(collection:prelinger OR collection:classic_tv) AND mediatype:movies')+'&fl[]=identifier&fl[]=title&fl[]=year&rows=24&page='+st.page+'&sort[]=downloads+desc&output=json';
+  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent('collection:feature_films AND licenseurl:"http://creativecommons.org/publicdomain/mark/1.0/" AND mediatype:movies')+'&fl[]=identifier&fl[]=title&fl[]=year&rows=24&page='+st.page+'&sort[]=downloads+desc&output=json';
   const d=await fetchJSON(url,20000);
   const docs=d.response?.docs||[];
   if(reset)grid.innerHTML='';
   docs.forEach(m=>{
-   if(!m.identifier||st.seen.has(m.identifier))return;st.seen.add(m.identifier);
+   if(!m.identifier||st.seen.has(m.identifier))return;
+   if(/nudist|naked|erotic|\bsex\b|porn/i.test(m.title||''))return;
+   st.seen.add(m.identifier);
    const el=document.createElement('div');el.className='poster';el.tabIndex=0;el.setAttribute('role','button');
    el.innerHTML='<div class="poster-wrap"><img src="https://archive.org/services/img/'+encodeURIComponent(m.identifier)+'" loading="lazy" alt=""><span class="rating">▶ مجاني</span></div><div class="info"><div class="title">'+esc(m.title||m.identifier)+'</div><div class="meta">'+esc(m.year||'')+' • يُشغَّل مباشرة</div></div>';
    const open=()=>playArchiveMovie(m.identifier,m.title||m.identifier);
@@ -468,11 +470,22 @@ async function playArchiveMovie(id,title){
  try{
   const d=await fetchJSON('https://archive.org/metadata/'+encodeURIComponent(id),20000);
   const files=d.files||[];
-  const vids=files.filter(f=>/\.mp4$/i.test(f.name)&&!/trailer|sample|preview/i.test(f.name))
-    .sort((a,b)=>(parseInt(a.size||0))-(parseInt(b.size||0)));
-  const vid=vids.find(f=>parseInt(f.size||0)>20*1024*1024)||vids[vids.length-1];
-  if(!vid){alert('لا يوجد ملف فيديو قابل للتشغيل لهذا الفيلم.');return}
-  playDirect('https://archive.org/download/'+encodeURIComponent(id)+'/'+vid.name.split('/').map(encodeURIComponent).join('/'),title,'');
+  const vids=files.filter(f=>/\.mp4$/i.test(f.name)&&!/trailer|sample|preview/i.test(f.name));
+  // Prefer H.264 derivatives (browser-playable); other mp4 codecs often fail.
+  const score=f=>{let n=0;const fmt=(f.format||'').toLowerCase();
+   if(fmt.includes('h.264')||fmt.includes('h264'))n+=4;
+   if(/512kb|h264/i.test(f.name))n+=2;
+   const sz=parseInt(f.size||0);if(sz>5*1024*1024&&sz<800*1024*1024)n+=1;
+   return n};
+  vids.sort((a,b)=>score(b)-score(a)||(parseInt(a.size||0))-(parseInt(b.size||0)));
+  if(!vids.length){alert('لا يوجد ملف فيديو قابل للتشغيل لهذا الفيلم.');return}
+  let vi=0;
+  const tryPlay=()=>{
+   const vid=vids[vi];
+   playDirect('https://archive.org/download/'+encodeURIComponent(id)+'/'+vid.name.split('/').map(encodeURIComponent).join('/'),title,'');
+   video.onerror=()=>{vi++;if(vi<vids.length)tryPlay()};
+  };
+  tryPlay();
   const sub=files.find(f=>/\.(srt|vtt)$/i.test(f.name)&&/(arab|_ar\b|\.ar\.|[-_]ara[-_.])/i.test(f.name));
   if(sub){
    try{
