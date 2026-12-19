@@ -323,7 +323,7 @@ const channels=[
  {name:'NASA TV',cat:'وثائقي',url:'https://ntv1.akamaized.net/hls/live/2014075/NASA-NTV1-HLS/master.m3u8'}
 ];
 
-const movieCats=[{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'قادمة قريباً',id:'upcoming'},{name:'أكشن',id:28},{name:'دراما',id:18},{name:'رعب',id:27},{name:'كوميديا',id:35}];
+const movieCats=[{name:'🎞️ مجانية تُشغَّل مباشرة',id:'free'},{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'قادمة قريباً',id:'upcoming'},{name:'أكشن',id:28},{name:'دراما',id:18},{name:'رعب',id:27},{name:'كوميديا',id:35}];
 const seriesCats=[{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'يُعرض الآن',id:'on_the_air'}];
 const animeCats=[{name:'الأكثر شعبية',id:'popular'},{name:'الأعلى تقييماً',id:'top_rated'},{name:'يُعرض الآن',id:'on_the_air'}];
 
@@ -425,6 +425,56 @@ async function loadHome(){
  }finally{homeLoading=false}
 }
 const catState={movies:{page:1,loading:false,seen:new Set()},series:{page:1,loading:false,seen:new Set()},anime:{page:1,loading:false,seen:new Set()}};
+
+/* Free legal movies that play directly in-app: public-domain feature films
+   from the Internet Archive. Subtitles: uses an Arabic .srt/.vtt file from
+   the item itself when one exists. */
+async function loadFreeMovies(reset,grid,st){
+ if(st.loading&&!reset)return;
+ if(reset){st.page=1;st.seen=new Set();grid.innerHTML='<div class="loader">جاري تحميل الأفلام المجانية...</div>'}
+ st.loading=true;
+ try{
+  const url='https://archive.org/advancedsearch.php?q='+encodeURIComponent('(collection:prelinger OR collection:classic_tv) AND mediatype:movies')+'&fl[]=identifier&fl[]=title&fl[]=year&rows=24&page='+st.page+'&sort[]=downloads+desc&output=json';
+  const d=await fetchJSON(url,20000);
+  const docs=d.response?.docs||[];
+  if(reset)grid.innerHTML='';
+  docs.forEach(m=>{
+   if(!m.identifier||st.seen.has(m.identifier))return;st.seen.add(m.identifier);
+   const el=document.createElement('div');el.className='poster';el.tabIndex=0;el.setAttribute('role','button');
+   el.innerHTML='<div class="poster-wrap"><img src="https://archive.org/services/img/'+encodeURIComponent(m.identifier)+'" loading="lazy" alt=""><span class="rating">▶ مجاني</span></div><div class="info"><div class="title">'+esc(m.title||m.identifier)+'</div><div class="meta">'+esc(m.year||'')+' • يُشغَّل مباشرة</div></div>';
+   const open=()=>playArchiveMovie(m.identifier,m.title||m.identifier);
+   el.onclick=open;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};
+   grid.appendChild(el);
+  });
+  if(!grid.children.length)grid.innerHTML='<div class="empty">لا توجد أفلام مجانية حالياً.</div>';
+  if(docs.length)st.page++;
+ }catch(e){
+  if(reset||!grid.children.length){
+   grid.innerHTML=stateHTML('تعذر تحميل الأفلام المجانية. تحقق من الاتصال وحاول مرة أخرى.','retry-free');
+   const r=$('retry-free');if(r)r.onclick=()=>loadCatalog('movies',true);
+  }
+ }finally{st.loading=false}
+}
+async function playArchiveMovie(id,title){
+ try{
+  const d=await fetchJSON('https://archive.org/metadata/'+encodeURIComponent(id),20000);
+  const files=d.files||[];
+  const vids=files.filter(f=>/\.mp4$/i.test(f.name)&&!/trailer|sample|preview/i.test(f.name))
+    .sort((a,b)=>(parseInt(a.size||0))-(parseInt(b.size||0)));
+  const vid=vids.find(f=>parseInt(f.size||0)>20*1024*1024)||vids[vids.length-1];
+  if(!vid){alert('لا يوجد ملف فيديو قابل للتشغيل لهذا الفيلم.');return}
+  playDirect('https://archive.org/download/'+encodeURIComponent(id)+'/'+vid.name.split('/').map(encodeURIComponent).join('/'),title,'');
+  const sub=files.find(f=>/\.(srt|vtt)$/i.test(f.name)&&/(arab|_ar\b|\.ar\.|[-_]ara[-_.])/i.test(f.name));
+  if(sub){
+   try{
+    const res=await fetch('https://archive.org/download/'+encodeURIComponent(id)+'/'+sub.name.split('/').map(encodeURIComponent).join('/'));
+    let t=await res.text();if(!t.trim().startsWith('WEBVTT'))t=srtToVtt(t);
+    const cues=parseCues(t);
+    if(cues.length){subCues=cues;subOffset=0;subVisible=true;startSubSync();$('subControls').style.display='flex'}
+   }catch(e){}
+  }
+ }catch(e){alert('تعذر تشغيل الفيلم. حاول مرة أخرى.')}
+}
 async function loadCatalog(kind,reset){
  const st=catState[kind];
  const grid=$(kind==='movies'?'mvGrid':kind==='series'?'srGrid':'anGrid');
@@ -432,6 +482,7 @@ async function loadCatalog(kind,reset){
  if(reset){st.page=1;st.seen=new Set();grid.innerHTML='<div class="loader">جاري التحميل...</div>'}
  if(st.loading)return;st.loading=true;
  const active=kind==='movies'?activeMv:kind==='series'?activeSr:activeAn;
+ if(kind==='movies'&&active==='free')return loadFreeMovies(reset,grid,st);
  let path;
  if(kind==='movies'){
   if(active==='popular')path='/discover/movie?sort_by=popularity.desc&primary_release_date.lte='+todayStr();
@@ -580,7 +631,7 @@ function openAltDetail(m){
   '<div class="empty" style="text-align:right">⭐ التقييم: '+esc(m.averageScore?Math.round(m.averageScore)/10:'—')+' • الفصول: '+esc(m.chapters||'مستمرة')+' • الحالة: '+esc(m.status||'')+(genres?'<br>التصنيفات: '+esc(genres):'')+'</div>'
   +'<div style="display:flex;gap:10px;flex-wrap:wrap;padding:0 14px 24px">'
   +'<a class="retry-btn" style="text-decoration:none" target="_blank" rel="noopener" href="https://mangadex.org/search?q='+encodeURIComponent(m.title?.romaji||title)+'">📖 اقرأ على MangaDex ↗</a>'
-  +(m.siteUrl?'<a class="retry-btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(m.siteUrl)+'">معلومات على Kitsu ↗</a>':'')
+  +(m.siteUrl?'<a class="retry-btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+esc(m.siteUrl)+'">معلومات إضافية ↗</a>':'')
   +'</div>';
 }
 async function loadMangaAlt(reset){
@@ -610,8 +661,38 @@ async function loadMangaAlt(reset){
   $('mgMore').style.display=(jikanPage*24<total)?'inline-block':'none';
   jikanPage++;
  }catch(e){
+  $('mgLoader').style.display='none';mangaLoading=false;
+  if(reset||jikanPage===1){await loadMangaAniList(true);return}
+ }finally{$('mgLoader').style.display='none';mangaLoading=false}
+}
+async function loadMangaAniList(reset){
+ if(reset){jikanPage=1;$('mgGrid').innerHTML='<div class="loader">جاري تحميل المانغا من مصدر بديل آخر...</div>'}
+ mangaLoading=true;$('mgLoader').style.display='block';
+ try{
+  const q=searchEl.value.trim();
+  const vars={page:jikanPage};
+  let filter='type:MANGA,sort:POPULARITY_DESC';
+  if(q){filter='type:MANGA,sort:SEARCH_MATCH,search:$search';vars.search=q}
+  else if(ANILIST_GENRES[activeMangaCat]){filter+=',genre_in:[$genre]';vars.genre=ANILIST_GENRES[activeMangaCat]}
+  else if(ANILIST_TAGS[activeMangaCat]){filter+=',tag_in:[$tag]';vars.tag=ANILIST_TAGS[activeMangaCat]}
+  const query='query($page:Int,$search:String,$genre:String,$tag:String){Page(page:$page,perPage:24){pageInfo{total hasNextPage} media('+filter+'){id title{english romaji} coverImage{large extraLarge} averageScore chapters status description(asHtml:false) genres startDate{year} siteUrl}}}';
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),15000);
+  const res=await fetch('https://graphql.anilist.co',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({query,variables:vars}),signal:ctl.signal});
+  clearTimeout(t);
+  if(!res.ok)throw new Error('AniList '+res.status);
+  const d=await res.json();
+  const data=d.data?.Page?.media||[];
+  if(reset)$('mgGrid').innerHTML='';
+  if(!data.length&&jikanPage===1)$('mgGrid').innerHTML='<div class="empty">لا توجد مانغا مطابقة.</div>';
+  data.forEach(m=>$('mgGrid').appendChild(altCard(m)));
+  mangaSource='alt2';
+  const total=d.data?.Page?.pageInfo?.total||0;
+  $('mgCount').textContent='مصدر بديل: AniList'+(total?' • '+total+' مانغا':'');
+  $('mgMore').style.display=d.data?.Page?.pageInfo?.hasNextPage?'inline-block':'none';
+  jikanPage++;
+ }catch(e){
   if(reset||jikanPage===1){
-   $('mgGrid').innerHTML=stateHTML('تعذر تحميل المانغا من MangaDex ومن المصدر البديل. تحقق من الاتصال وحاول مرة أخرى.','retryManga');
+   $('mgGrid').innerHTML=stateHTML('تعذر تحميل المانغا من كل المصادر. تحقق من الاتصال وحاول مرة أخرى.','retryManga');
    const r=$('retryManga');if(r)r.onclick=()=>loadManga(true);
   }
  }finally{$('mgLoader').style.display='none';mangaLoading=false}
@@ -646,7 +727,7 @@ async function openMangaReader(chapterId,title){
  }catch(e){pages.innerHTML=stateHTML('تعذر تحميل الصفحات.','retryPages');const r=$('retryPages');if(r)r.onclick=()=>openMangaReader(chapterId,title)}
 }
 $('mgClose').onclick=()=>$('mangaDetail').classList.remove('show');
-$('mgMore').onclick=()=>{if(mangaSource==='alt')loadMangaAlt(false);else loadManga(false)};
+$('mgMore').onclick=()=>{if(mangaSource==='alt')loadMangaAlt(false);else if(mangaSource==='alt2')loadMangaAniList(false);else loadManga(false)};
 $('readerBack').onclick=()=>$('mangaReader').classList.remove('show');
 
 /* Channels & Matches */
