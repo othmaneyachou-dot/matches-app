@@ -1104,17 +1104,35 @@ function getMangaFavs(){try{return JSON.parse(localStorage.getItem('gto-manga-fa
 async function loadScorers(slug){
  const box=$('scorers');if(!box)return;box.innerHTML='<div class="loader">جاري تحميل الهدافين...</div>';
  try{
-  const d=await fetchJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/leaders',15000);
-  const cats=d.categories||d.leaders||[];
-  const goals=cats.find(c=>/goal/i.test(c.name||c.displayName||''))||cats[0];
-  const leaders=goals?.leaders||[];
-  if(!leaders.length){box.innerHTML='<div class="empty">الهدافون غير متوفرين لهذا الدوري حالياً.</div>';return}
+  const d=await fetchJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/statistics',15000);
+  // Deep-search for a goals leaders list in ESPN's statistics payload
+  let leaders=null;
+  const seen=new Set();
+  const walk=(node,path)=>{
+   if(leaders||!node||typeof node!=='object'||seen.has(node))return;seen.add(node);
+   if(Array.isArray(node)){
+    const looks=node.length&&node[0]&&(node[0].athlete||node[0].displayName)&&(node[0].displayValue!==undefined||node[0].value!==undefined);
+    if(looks&&/goal/i.test(path))leaders=node;
+    node.forEach((x,i)=>walk(x,path));
+    return;
+   }
+   const name=node.name||node.displayName||node.abbreviation||'';
+   Object.entries(node).forEach(([k,v])=>walk(v,path+'/'+k+'/'+name));
+  };
+  walk(d,'');
+  if(!leaders){
+   // fallback: any leaders array
+   const cats=d.stats?.categories||d.categories||[];
+   const goals=cats.find(c=>/goal/i.test(c.name||c.displayName||''));
+   leaders=goals?.leaders||goals?.athletes||null;
+  }
+  if(!leaders||!leaders.length){box.innerHTML='<div class="empty">الهدافون غير متوفرين لهذا الدوري حالياً.</div>';return}
   box.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px">'
    +'<tr style="color:var(--muted)"><th style="padding:6px;text-align:right">#</th><th style="text-align:right">اللاعب</th><th style="text-align:right">الفريق</th><th>أهداف</th></tr>'
    +leaders.slice(0,15).map((l,i)=>'<tr style="border-top:1px solid #1c2440"><td style="padding:7px 6px">'+(i+1)+'</td>'
     +'<td style="font-weight:800">'+esc(l.athlete?.displayName||l.displayName||'')+'</td>'
-    +'<td>'+esc(l.athlete?.team?.displayName||l.team?.displayName||'')+'</td>'
-    +'<td style="text-align:center;font-weight:900;color:var(--cyan)">'+esc(l.displayValue||l.value||'')+'</td></tr>').join('')
+    +'<td>'+esc(l.athlete?.team?.displayName||l.team?.displayName||l.athlete?.team?.name||'')+'</td>'
+    +'<td style="text-align:center;font-weight:900;color:var(--cyan)">'+esc(l.displayValue??l.value??'')+'</td></tr>').join('')
    +'</table></div>';
  }catch(e){box.innerHTML='<div class="empty">تعذر تحميل الهدافين حالياً.</div>'}
 }
