@@ -753,7 +753,7 @@ async function loadMangaTags(){
  try{const d=await mangaFetch(MANGA_API+'/manga/tag');(d.data||[]).forEach(t=>{const en=(t.attributes?.name?.en||'').toLowerCase();mangaTagsMap[en]=t.id});mangaTagsLoaded=true}catch(e){}
 }
 function mangaTagId(key){const map={action:'action',romance:'romance',comedy:'comedy',fantasy:'fantasy',drama:'drama',horror:'horror',scifi:'sci-fi',adventure:'adventure'};return mangaTagsMap[map[key]||key]||null}
-function mangaCover(id,rels){const c=(rels||[]).find(r=>r.type==='cover_art');return c?('https://uploads.mangadex.org/covers/'+id+'/'+c.attributes.fileName+'.256.jpg'):PLACEHOLDER}
+function mangaCover(id,rels){const c=(rels||[]).find(r=>r.type==='cover_art');return c?('https://images.weserv.nl/?url='+encodeURIComponent('uploads.mangadex.org/covers/'+id+'/'+c.attributes.fileName+'.256.jpg')):PLACEHOLDER}
 function mangaTitle(attr){const t=attr.title||{};return t.ar||t.en||t.ja||t['ja-ro']||Object.values(t)[0]||'Manga'}
 function mangaCard(d){
  const title=mangaTitle(d.attributes);const cover=mangaCover(d.id,d.relationships);
