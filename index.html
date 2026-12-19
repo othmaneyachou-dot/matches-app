@@ -205,7 +205,7 @@ body{padding-bottom:118px}
 
 <div id="page-manga" class="page"><h2 class="page-title">📖 مانغا</h2>
   <div class="chips" id="mgChips"></div>
-  <div class="sec-head" style="padding:0 14px 8px"><h3>المكتبة</h3><span id="mgCount" style="font-size:11px;color:var(--muted)"></span></div>
+  <div id="mgContinue"></div><div class="sec-head" style="padding:0 14px 8px"><h3>المكتبة</h3><span id="mgCount" style="font-size:11px;color:var(--muted)"></span></div>
   <div class="grid" id="mgGrid"></div>
   <div class="loader" id="mgLoader" style="display:none">جاري تحميل المزيد...</div>
   <div style="text-align:center;padding:0 14px 24px"><button class="retry-btn" id="mgMore" style="display:none">تحميل المزيد من المانغا</button></div>
@@ -441,10 +441,29 @@ async function loadHome(){
   box.appendChild(makeRail('⭐ أنمي',pa.results||[],'tv'));
   box.appendChild(makeRail('📺 مسلسلات',ps.results||[],'tv'));
   box.appendChild(makeRail('🎬 أفلام',pm.results||[],'movie'));
+  loadRecoRail(box);
  }catch(e){
   box.innerHTML=stateHTML('تعذر تحميل الرئيسية. تحقق من الاتصال وحاول مرة أخرى.','retryHome');
   const r=$('retryHome');if(r)r.onclick=()=>loadHome();
  }finally{homeLoading=false}
+}
+
+async function loadRecoRail(box){
+ const favs=getFavs().filter(f=>f.type).slice(0,2);
+ if(!favs.length)return;
+ try{
+  const seen=new Set(getFavs().map(f=>f.id));const items=[];
+  for(const f of favs){
+   const d=await tmdb('/'+f.type+'/'+f.id+'/similar');
+   (d.results||[]).forEach(m=>{if(m.poster_path&&!seen.has(m.id)){seen.add(m.id);items.push({...m,_t:f.type})}});
+  }
+  if(items.length&&box.isConnected){
+   const rail=makeRail('💡 على ذوقك',items.slice(0,18),'movie');
+   // fix card types for tv recommendations
+   rail.querySelectorAll('.poster').forEach((el,i)=>{const m=items[i];if(m&&m._t==='tv')el.onclick=()=>openDetail('tv',m.id)});
+   box.appendChild(rail);
+  }
+ }catch(e){}
 }
 const catState={movies:{page:1,loading:false,seen:new Set()},series:{page:1,loading:false,seen:new Set()},anime:{page:1,loading:false,seen:new Set()}};
 
@@ -608,6 +627,16 @@ function renderMangaChips(){
   el.appendChild(b);
  });
 }
+
+function renderMangaContinue(){
+ const box=$('mgContinue');if(!box)return;box.innerHTML='';
+ let pr=null;try{pr=JSON.parse(localStorage.getItem('gto-manga-prog')||'null')}catch(e){}
+ if(!pr||!pr.id)return;
+ const d=document.createElement('button');d.className='ch-card';d.style.margin='0 14px 12px';d.style.width='calc(100% - 28px)';d.style.textAlign='right';
+ d.innerHTML='<div class="name">📖 أكمل القراءة: '+esc(pr.title||'')+'</div><div class="cat-name">آخر فصل وصلت ليه: '+esc(pr.chapter||'؟')+' — اضغط للمتابعة</div>';
+ d.onclick=()=>openMangaDetail(pr.id,pr.title,pr.cover);
+ box.appendChild(d);
+}
 async function loadManga(reset){
  if(mangaLoading&&!reset)return;
  if(reset){mangaOffset=0;mangaTotal=0;mangaSource='mangadex';$('mgGrid').innerHTML='<div class="loader">جاري تحميل المانغا...</div>';$('mgCount').textContent=''}
@@ -746,11 +775,12 @@ async function openMangaDetail(id,title,cover){
    const num=c.attributes.chapter||'?';const lang=c.attributes.translatedLanguage==='ar'?'عربي':'EN';
    const el=document.createElement('div');el.className='chapter-item';
    el.innerHTML='<span>الفصل '+esc(num)+'</span><small>'+lang+(c.attributes.title?' • '+esc(c.attributes.title):'')+'</small>';
-   el.onclick=()=>openMangaReader(c.id,title+' — فصل '+num);box.appendChild(el);
+   el.onclick=()=>openMangaReader(c.id,title+' — فصل '+num,id,title,cover,num);box.appendChild(el);
   });
  }catch(e){box.innerHTML=stateHTML('تعذر تحميل الفصول.','retryChapters');const r=$('retryChapters');if(r)r.onclick=()=>openMangaDetail(id,title,cover)}
 }
-async function openMangaReader(chapterId,title){
+async function openMangaReader(chapterId,title,mangaId,mangaTitle,cover,num){
+ if(mangaId){try{localStorage.setItem('gto-manga-prog',JSON.stringify({id:mangaId,title:mangaTitle,cover,chapter:num,at:Date.now()}))}catch(e){}}
  $('readerTitle').textContent=title;if(!$('mangaReader').classList.contains('show')){$('mangaReader').classList.add('show');pushLayer()}
  const pages=$('readerPages');pages.innerHTML='<div class="loader">جاري تحميل الصفحات...</div>';
  try{
@@ -1132,7 +1162,7 @@ function loadPage(page){
  if(page==='movies'){renderChips('mvChips',movieCats,activeMv,id=>{activeMv=id;loadPage('movies')});loadMovies(true)}
  if(page==='series'){renderChips('srChips',seriesCats,activeSr,id=>{activeSr=id;loadPage('series')});loadSeries(true)}
  if(page==='anime'){renderChips('anChips',animeCats,activeAn,id=>{activeAn=id;loadPage('anime')});loadAnime(true)}
- if(page==='manga'){renderMangaChips();loadManga(true)}
+ if(page==='manga'){renderMangaChips();renderMangaContinue();loadManga(true)}
  if(page==='matches'){loadMatches(0);initStandings()}
  if(page==='channels'){
   renderChannelChips();
