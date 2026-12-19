@@ -274,13 +274,23 @@ body.light .bottom-nav{background:rgba(255,255,255,.88)}
 .match-card{max-width:880px;margin-inline:auto}
 .hero img{object-position:center 25%}
 .sec-head h3{font-size:19px}
+
+#voiceSearch{position:absolute;inset-inline-end:40px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:rgba(139,92,246,.18);border:1px solid rgba(139,92,246,.45)}
+#search{padding-inline-end:82px}
+.filter-row{display:flex;gap:8px;padding:0 18px 8px;flex-wrap:wrap}
+.filter-row select{flex:1;min-width:110px;padding:10px 12px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel);color:var(--text);font-weight:700}
+.theme-dots{display:flex;gap:10px;margin-top:10px}
+.theme-dot{width:38px;height:38px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer}
+#matchModal{position:fixed;inset:0;background:rgba(3,5,10,.78);backdrop-filter:blur(8px);z-index:80;display:none;align-items:flex-end;justify-content:center}
+#matchModal.show{display:flex}
+#matchModal .box{background:var(--panel);width:min(640px,100%);max-height:86vh;overflow:auto;border-radius:26px 26px 0 0;padding:22px;border:1px solid rgba(139,92,246,.4)}
 </style>
 </head>
 <body>
 
 <header>
   <div class="brand"><div class="logo">GTO</div><h1>GTO</h1></div>
-  <div class="search-wrap"><input id="search" type="search" placeholder="ابحث عن فيلم، مسلسل، أنمي، مانغا..." aria-label="بحث"><button id="voiceSearch" aria-label="بحث صوتي" style="background:none;border:none;font-size:18px;cursor:pointer;padding:0 6px">🎙️</button><button id="clearSearch" aria-label="مسح البحث">✕</button></div>
+  <div class="search-wrap"><input id="search" type="search" placeholder="ابحث عن فيلم، مسلسل، أنمي، مانغا..." aria-label="بحث"><button id="voiceSearch" aria-label="بحث صوتي" style="font-size:15px;cursor:pointer">🎙️</button><button id="clearSearch" aria-label="مسح البحث">✕</button></div>
 </header>
 
 <div id="page-home" class="page active"><div class="hero" id="hero"></div><div id="homeRails"></div></div>
@@ -300,19 +310,30 @@ body.light .bottom-nav{background:rgba(255,255,255,.88)}
   <div class="match-tabs">
     <button class="match-tab active" data-off="0">اليوم</button>
     <button class="match-tab" data-off="1">غداً</button>
-    <button class="match-tab" data-off="-1">الأمس</button>
+    <button class="match-tab" data-off="-1">الأمس</button><button class="match-tab" data-off="2">+2 يوم</button><button class="match-tab" data-off="3">+3</button><button class="match-tab" data-off="4">+4</button><button class="match-tab" data-off="5">+5</button><button class="match-tab" data-off="6">+6</button>
   </div>
   <div style="padding:0 18px 6px"><input id="teamFilter" type="search" placeholder="🔍 صفِّ حسب فريق أو دوري... (مثال: Barcelona)" aria-label="تصفية المباريات" style="width:100%;padding:12px 16px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel);color:var(--text)"></div><div id="matchesList"></div>
   <div class="sec-head" style="padding:18px 14px 8px"><h3>🏆 ترتيب الدوري</h3></div>
   <div style="padding:0 14px 10px"><select id="standLeague" aria-label="اختر الدوري" style="width:100%;padding:11px;border-radius:12px;border:1px solid #26304d;background:#0d1322;color:#fff"></select></div>
   <div id="standings" style="padding:0 14px 24px"></div>
+  <div class="sec-head" style="padding:6px 14px 8px"><h3>⚽ هدّافو الدوري</h3></div>
+  <div id="scorers" style="padding:0 14px 24px"></div>
+  <div class="help-card"><h4>🔔 فريقك المفضل</h4><p>اكتب اسم فريقك (بالإنجليزية كما يظهر في المباريات) وفعّل التنبيهات، ونعلمك ملي تكون عندو مباراة اليوم.</p>
+  <div style="display:flex;gap:8px;margin-top:10px"><input id="favTeam" type="text" placeholder="مثال: Barcelona" style="flex:1;padding:11px 14px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel2);color:var(--text)"><button class="retry-btn" id="favTeamBtn">حفظ وتنبيه</button></div></div>
 </div>
 
 <div id="page-channels" class="page"><h2 class="page-title">📡 قنوات مجانية</h2><input id="chSearch" type="search" placeholder="🔍 ابحث عن قناة..." aria-label="بحث القنوات" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #26304d;background:#0d1322;color:#fff;margin-bottom:10px"><div class="chips" id="chChips"></div><p id="chCount" style="color:#94a3b8;font-size:13px;margin:4px 0 10px"></p><div class="grid" id="chGrid"></div><button id="chMore" class="btn" style="display:none;margin:14px auto">تحميل المزيد من القنوات</button></div>
-<div id="page-favs" class="page"><h2 class="page-title">❤ المفضلة</h2><div class="grid" id="favGrid"></div></div>
+<div id="page-favs" class="page"><h2 class="page-title">❤ المفضلة</h2><div id="epCalendar" style="padding:0 18px"></div><div class="grid" id="favGrid"></div></div>
 
 <div id="page-help" class="page"><h2 class="page-title">مساعدة</h2>
-  <div class="help-card" style="margin-top:14px"><h4>⚙️ الإعدادات</h4><p>بدّل مظهر التطبيق، أو ثبّتو على شاشتك الرئيسية من قائمة المتصفح ⋮ ← «تثبيت التطبيق».</p><button class="retry-btn" id="themeBtn" style="margin-top:10px">🌙 / ☀️ تبديل المظهر</button></div>
+  <div class="help-card" style="margin-top:14px"><h4>⚙️ الإعدادات</h4><p>بدّل مظهر التطبيق، أو ثبّتو على شاشتك الرئيسية من قائمة المتصفح ⋮ ← «تثبيت التطبيق».</p><button class="retry-btn" id="themeBtn" style="margin-top:10px">🌙 / ☀️ تبديل المظهر</button>
+  <div class="theme-dots">
+   <button class="theme-dot" data-grad="linear-gradient(135deg,#22d3ee,#8b5cf6 55%,#ec4899)" style="background:linear-gradient(135deg,#22d3ee,#ec4899)" aria-label="بنفسجي"></button>
+   <button class="theme-dot" data-grad="linear-gradient(135deg,#e50914,#7f1d1d)" style="background:linear-gradient(135deg,#e50914,#7f1d1d)" aria-label="أحمر"></button>
+   <button class="theme-dot" data-grad="linear-gradient(135deg,#38bdf8,#1d4ed8)" style="background:linear-gradient(135deg,#38bdf8,#1d4ed8)" aria-label="أزرق"></button>
+   <button class="theme-dot" data-grad="linear-gradient(135deg,#f59e0b,#b45309)" style="background:linear-gradient(135deg,#f59e0b,#b45309)" aria-label="ذهبي"></button>
+   <button class="theme-dot" data-grad="linear-gradient(135deg,#22c55e,#065f46)" style="background:linear-gradient(135deg,#22c55e,#065f46)" aria-label="أخضر"></button>
+  </div></div>
   <div class="help-card"><h4>📊 إحصائياتك</h4><p id="statsBox">—</p></div>
   <div class="help-card"><h4>مرحباً بك في GTO</h4><p>اكتشف الأفلام والمسلسلات والأنمي والمانغا، تابع مواعيد ونتائج المباريات، وشاهد القنوات المجانية المفتوحة.</p></div>
   <div class="help-card"><h4>المانغا</h4><p>تبويب مانغا يعرض آلاف المانغا من MangaDex مع تصنيفات وتمرير لا نهائي وقارئ صور كامل.</p></div>
@@ -331,7 +352,7 @@ body.light .bottom-nav{background:rgba(255,255,255,.88)}
     <div class="d-overview" id="dOverview"></div>
     <div class="d-actions">
       <button class="d-watch" id="dWatch">▶ الإعلان / أين تشاهد</button>
-      <button class="d-fav" id="dFav">♥</button><button class="d-fav" id="dShare" aria-label="مشاركة">↗</button>
+      <button class="d-fav" id="dFav">♥</button><button class="d-fav" id="dShare" aria-label="مشاركة">↗</button><button class="d-fav" id="dWatchlist" aria-label="بغيت نشوفها" title="بغيت نشوفها">🔖</button>
     </div>
     <div id="dCastWrap" style="display:none"><div class="sec-title">طاقم التمثيل</div><div id="dCast" style="display:flex;gap:10px;overflow-x:auto;padding:0 14px 6px"></div></div>
     <div id="dSimilarWrap" style="display:none"><div class="sec-title">أعمال مشابهة</div><div class="grid" id="dSimilar"></div></div>
@@ -640,6 +661,10 @@ async function loadCatalog(kind,reset){
   else if(active==='on_the_air')path=base+'&sort_by=popularity.desc&air_date.gte='+todayStr(-60)+'&air_date.lte='+todayStr(7);
   else path=base+'&sort_by=popularity.desc';
  }
+ const _f=window._filters&&window._filters[kind];
+  if(_f){if(_f.sort)path=path.replace(/sort_by=[^&]+/,'sort_by='+_f.sort);
+   if(_f.year)path+='&'+(kind==='movies'?'primary_release_year':'first_air_date_year')+'='+_f.year;
+   if(_f.rating)path+='&vote_average.gte='+_f.rating+'&vote_count.gte=100';}
  try{
   const d=await tmdb(path+'&page='+st.page);
   if(reset)grid.innerHTML='';
@@ -717,11 +742,15 @@ function renderMangaChips(){
 function renderMangaContinue(){
  const box=$('mgContinue');if(!box)return;box.innerHTML='';
  let pr=null;try{pr=JSON.parse(localStorage.getItem('gto-manga-prog')||'null')}catch(e){}
- if(!pr||!pr.id)return;
+ if(!pr||!pr.id){const mf0=getMangaFavs();if(mf0.length){const h=document.createElement('div');h.className='sec-head';h.innerHTML='<h3>♥ مفضلة المانغا</h3>';box.appendChild(h);mf0.forEach(m=>{const b=document.createElement('button');b.className='ch-card';b.style.margin='0 14px 10px';b.style.width='calc(100% - 28px)';b.style.textAlign='right';b.innerHTML='<div class="name">📖 '+esc(m.title||'')+'</div>';b.onclick=()=>openMangaDetail(m.id,m.title,m.cover);box.appendChild(b)})}return}
  const d=document.createElement('button');d.className='ch-card';d.style.margin='0 14px 12px';d.style.width='calc(100% - 28px)';d.style.textAlign='right';
  d.innerHTML='<div class="name">📖 أكمل القراءة: '+esc(pr.title||'')+'</div><div class="cat-name">آخر فصل وصلت ليه: '+esc(pr.chapter||'؟')+' — اضغط للمتابعة</div>';
  d.onclick=()=>openMangaDetail(pr.id,pr.title,pr.cover);
  box.appendChild(d);
+ const mf=getMangaFavs();
+ if(mf.length){const h=document.createElement('div');h.className='sec-head';h.innerHTML='<h3>♥ مفضلة المانغا</h3>';box.appendChild(h);
+  mf.forEach(m=>{const b=document.createElement('button');b.className='ch-card';b.style.margin='0 14px 10px';b.style.width='calc(100% - 28px)';b.style.textAlign='right';
+   b.innerHTML='<div class="name">📖 '+esc(m.title||'')+'</div>';b.onclick=()=>openMangaDetail(m.id,m.title,m.cover);box.appendChild(b)});}
 }
 async function loadManga(reset){
  if(mangaLoading&&!reset)return;
@@ -850,6 +879,9 @@ async function loadMangaAniList(reset){
 async function openMangaDetail(id,title,cover){
  $('mgCover').src=cover;$('mgTitle').textContent=title;$('mgDesc').textContent='';if(!$('mangaDetail').classList.contains('show')){$('mangaDetail').classList.add('show');pushLayer()}
  const box=$('mgChapters');box.innerHTML='<div class="loader">جاري تحميل الفصول...</div>';
+ let _mf=$('mgFavBtn');if(!_mf){_mf=document.createElement('button');_mf.id='mgFavBtn';_mf.className='retry-btn';_mf.style.margin='10px 18px';box.parentNode.insertBefore(_mf,box)}
+ const _updMf=()=>{_mf.textContent=getMangaFavs().some(x=>x.id===id)?'♥ في مفضلة المانغا':'♡ أضف لمفضلة المانغا'};_updMf();
+ _mf.onclick=()=>{let f=getMangaFavs();f=f.some(x=>x.id===id)?f.filter(x=>x.id!==id):[...f,{id,title,cover}];try{localStorage.setItem('gto-manga-favs',JSON.stringify(f))}catch(e){}_updMf();renderMangaContinue()};
  try{
   const d=await mangaFetch(MANGA_API+'/manga/'+id+'?includes[]=cover_art');
   $('mgDesc').textContent=d.data?.attributes?.description?.ar||d.data?.attributes?.description?.en||'';
@@ -999,8 +1031,8 @@ function initStandings(){
   const o=document.createElement('option');o.value=l.slug;o.textContent=l.name;sel.appendChild(o);
  });
  sel.value='eng.1';
- sel.onchange=()=>loadStandings(sel.value);
- loadStandings(sel.value);
+ sel.onchange=()=>{loadStandings(sel.value);loadScorers(sel.value)};
+ loadStandings(sel.value);loadScorers(sel.value);
 }
 let matchOff=0;
 async function loadMatches(off=0,silent=false){
@@ -1053,10 +1085,67 @@ async function loadMatches(off=0,silent=false){
    '<div class="match-vs">'+esc(center)+'</div>'+
    '<div class="match-team"><img src="'+esc(away.team?.logo||PLACEHOLDER)+'" alt="" loading="lazy"><span>'+esc(away.team?.displayName||away.team?.name||'')+'</span></div></div>'+
    (meta?'<div class="match-meta">'+esc(meta)+'</div>':'')+watchHint;
+  card.onclick=e=>{if(e.target.closest('a'))return;openMatchDetails(ev,leagueName,home,away,center,meta)};
   box.appendChild(card);
  });
+ notifyFavTeam(items);
 }
 
+
+function getWatchlist(){try{return JSON.parse(localStorage.getItem('gto-watchlist')||'[]')}catch(e){return[]}}
+function getMangaFavs(){try{return JSON.parse(localStorage.getItem('gto-manga-favs')||'[]')}catch(e){return[]}}
+async function loadScorers(slug){
+ const box=$('scorers');if(!box)return;box.innerHTML='<div class="loader">جاري تحميل الهدافين...</div>';
+ try{
+  const d=await fetchJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/leaders',15000);
+  const cats=d.categories||d.leaders||[];
+  const goals=cats.find(c=>/goal/i.test(c.name||c.displayName||''))||cats[0];
+  const leaders=goals?.leaders||[];
+  if(!leaders.length){box.innerHTML='<div class="empty">الهدافون غير متوفرين لهذا الدوري حالياً.</div>';return}
+  box.innerHTML='<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px">'
+   +'<tr style="color:var(--muted)"><th style="padding:6px;text-align:right">#</th><th style="text-align:right">اللاعب</th><th style="text-align:right">الفريق</th><th>أهداف</th></tr>'
+   +leaders.slice(0,15).map((l,i)=>'<tr style="border-top:1px solid #1c2440"><td style="padding:7px 6px">'+(i+1)+'</td>'
+    +'<td style="font-weight:800">'+esc(l.athlete?.displayName||l.displayName||'')+'</td>'
+    +'<td>'+esc(l.athlete?.team?.displayName||l.team?.displayName||'')+'</td>'
+    +'<td style="text-align:center;font-weight:900;color:var(--cyan)">'+esc(l.displayValue||l.value||'')+'</td></tr>').join('')
+   +'</table></div>';
+ }catch(e){box.innerHTML='<div class="empty">تعذر تحميل الهدافين حالياً.</div>'}
+}
+async function openMatchDetails(ev,leagueName,home,away,center,meta){
+ const modal=$('matchModal'),body=$('mmBody');modal.classList.add('show');
+ const hn=home.team?.displayName||'',an=away.team?.displayName||'';
+ body.innerHTML='<h3 style="font-size:20px;font-weight:900;margin-bottom:6px">'+esc(hn)+' <span style="color:var(--cyan)">'+esc(center)+'</span> '+esc(an)+'</h3>'
+  +'<p style="color:var(--muted);font-size:13px">'+esc(leagueName)+(meta?' • '+esc(meta):'')+'</p><div class="loader">جاري تحميل التفاصيل...</div>';
+ const slug=(MATCH_LEAGUES.find(l=>l.name===leagueName)||{}).slug;
+ if(!slug)return;
+ try{
+  const d=await fetchJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+slug+'/summary?event='+ev.id,15000);
+  const details=d.header?.competitions?.[0]?.details||d.details||[];
+  const goals=details.filter(x=>x.scoringPlay||/goal/i.test(x.type?.text||''));
+  const lineups=d.rosters||[];
+  let html='<h3 style="font-size:20px;font-weight:900;margin-bottom:6px">'+esc(hn)+' <span style="color:var(--cyan)">'+esc(center)+'</span> '+esc(an)+'</h3>'
+   +'<p style="color:var(--muted);font-size:13px;margin-bottom:14px">'+esc(leagueName)+(meta?' • '+esc(meta):'')+'</p>';
+  if(goals.length)html+='<h4 style="margin:12px 0 8px">⚽ الأهداف</h4>'+goals.map(g=>{
+    const who=(g.athletesInvolved||[]).map(a=>a.displayName).join('، ');
+    return '<div style="padding:8px 0;border-top:1px solid var(--stroke);font-size:13.5px">⏱ '+esc(g.clock?.displayValue||'')+' — <b>'+esc(who||g.type?.text||'هدف')+'</b></div>'}).join('');
+  if(lineups.length)html+='<h4 style="margin:16px 0 8px">👥 التشكيلة</h4>'+lineups.map(r=>{
+    const names=(r.roster||[]).filter(x=>x.starter).map(x=>x.athlete?.displayName).filter(Boolean).join('، ');
+    return names?'<div style="font-size:13px;line-height:1.9;margin-bottom:10px"><b>'+esc(r.team?.displayName||'')+':</b> '+esc(names)+'</div>':''}).join('');
+  if(!goals.length&&!lineups.length)html+='<div class="empty">لا توجد تفاصيل إضافية لهذه المباراة بعد — التشكيلة تظهر عادة قبل الانطلاق بساعة.</div>';
+  body.innerHTML=html;
+ }catch(e){body.innerHTML='<div class="empty">تعذر تحميل تفاصيل المباراة.</div>'}
+}
+function notifyFavTeam(items){
+ try{
+  const team=(localStorage.getItem('gto-fav-team')||'').trim().toLowerCase();
+  if(!team||matchOff!==0||!('Notification' in window)||Notification.permission!=='granted')return;
+  const hit=items.find(({ev})=>JSON.stringify(ev).toLowerCase().includes(team));
+  if(!hit)return;
+  const key='gto-notified-'+hit.ev.id;
+  if(localStorage.getItem(key))return;localStorage.setItem(key,'1');
+  new Notification('⚽ مباراة فريقك اليوم',{body:hit.ev.name||'فريقك المفضل يلعب اليوم — افتح GTO للتفاصيل'});
+ }catch(e){}
+}
 /* Detail */
 async function openDetail(type,id){
  currentType=type;currentId=id;currentImdb='';
@@ -1083,6 +1172,8 @@ async function openDetail(type,id){
  $('dFav').classList.toggle('on',isFav(id,type));
  $('dWatch').onclick=()=>{if(type==='movie')showServerModal('movie',id,currentTitle,1,1,currentTitle,data.poster_path);else{$('dEpsWrap').style.display='block';buildSeasons(id,currentTitle,data.poster_path,data.number_of_seasons||1,cur)}};
  $('dFav').onclick=()=>{toggleFav(id,type);$('dFav').classList.toggle('on',isFav(id,type))};
+ const _wl=$('dWatchlist');if(_wl){const upd=()=>{_wl.style.opacity=getWatchlist().some(x=>x.id===id&&x.type===type)?'1':'.45'};upd();
+ _wl.onclick=()=>{let w=getWatchlist();w=w.some(x=>x.id===id&&x.type===type)?w.filter(x=>!(x.id===id&&x.type===type)):[...w,{id,type,title:currentTitle}];try{localStorage.setItem('gto-watchlist',JSON.stringify(w))}catch(e){}upd()};}
  if(type==='tv'){$('dEpsWrap').style.display='block';buildSeasons(id,currentTitle,data.poster_path,data.number_of_seasons||1,cur)}else $('dEpsWrap').style.display='none';
  $('dShare').onclick=async()=>{const url=location.origin+location.pathname+'#/'+(type==='movie'?'movies':'series');
   try{if(navigator.share)await navigator.share({title:currentTitle,text:currentTitle+' — على GTO',url});else{await navigator.clipboard.writeText(url);alert('تم نسخ الرابط')}}catch(e){}};
@@ -1283,7 +1374,7 @@ document.querySelectorAll('.match-tab').forEach(t=>t.onclick=()=>{
 });
 
 /* ===== Favorites (parallel load, correct type, live refresh) ===== */
-async function loadFavs(){
+async function loadFavs(){loadEpCalendar();
  const g=$('favGrid');const favs=getFavs();
  if(!favs.length){g.innerHTML='<div class="empty">لا توجد عناصر في المفضلة بعد.<br>اضغط ♥ على أي فيلم أو مسلسل لإضافته هنا.</div>';return}
  g.innerHTML='<div class="loader">جاري تحميل المفضلة...</div>';
@@ -1384,9 +1475,61 @@ if(_tf)_tf.addEventListener('input',()=>{const q=_tf.value.trim().toLowerCase();
 function renderStats(){const b=$('statsBox');if(!b)return;
  let mg=null;try{mg=JSON.parse(localStorage.getItem('gto-manga-prog')||'null')}catch(e){}
  b.innerHTML='❤ أعمال مفضلة: <b>'+getFavs().length+'</b> &nbsp;•&nbsp; 📡 قنوات مفضلة: <b>'+chFavs.length+'</b><br>🎬 في قائمة المتابعة: <b>'+Object.keys(prog).length+'</b>'+(mg?'<br>📖 آخر مانغا: <b>'+esc(mg.title||'')+'</b> — فصل '+esc(mg.chapter||'؟'):'');}
+
+// Filters UI
+window._filters={movies:{},series:{},anime:{}};
+[['movies','mvGrid'],['series','srGrid'],['anime','anGrid']].forEach(([kind,gid])=>{
+ const grid=$(gid);if(!grid)return;
+ const row=document.createElement('div');row.className='filter-row';
+ const years=['<option value="">كل السنوات</option>'];for(let y=new Date().getFullYear();y>=1980;y--)years.push('<option>'+y+'</option>');
+ row.innerHTML='<select data-f="sort" aria-label="الترتيب"><option value="">الترتيب: الافتراضي</option><option value="popularity.desc">الأكثر شعبية</option><option value="vote_average.desc">الأعلى تقييمًا</option><option value="'+(kind==='movies'?'primary_release_date.desc':'first_air_date.desc')+'">الأحدث</option></select>'
+  +'<select data-f="year" aria-label="السنة">'+years.join('')+'</select>'
+  +'<select data-f="rating" aria-label="التقييم"><option value="">أي تقييم</option><option value="6">★ 6+</option><option value="7">★ 7+</option><option value="8">★ 8+</option></select>';
+ grid.parentNode.insertBefore(row,grid);
+ row.querySelectorAll('select').forEach(sel=>sel.onchange=()=>{window._filters[kind][sel.dataset.f]=sel.value;loadCatalog(kind,true)});
+});
+// Random pick + watchlist rail buttons on home
+const _rand=document.createElement('div');_rand.style.cssText='padding:4px 18px 10px;display:flex;gap:10px;flex-wrap:wrap';
+_rand.innerHTML='<button class="retry-btn" id="randomBtn">🎲 اقترح لي شي حاجة</button>';
+const _hr=$('homeRails');if(_hr)_hr.parentNode.insertBefore(_rand,_hr);
+const _rb=$('randomBtn');if(_rb)_rb.onclick=async()=>{_rb.textContent='🎲 جاري الاختيار...';
+ try{const type=Math.random()<.5?'movie':'tv';const page=1+Math.floor(Math.random()*8);
+  const d=await tmdb('/discover/'+type+'?sort_by=popularity.desc&vote_average.gte=7&vote_count.gte=300&page='+page);
+  const list=(d.results||[]).filter(m=>m.poster_path);
+  if(list.length)openDetail(type,list[Math.floor(Math.random()*list.length)].id);
+ }catch(e){}finally{_rb.textContent='🎲 اقترح لي شي حاجة'}};
+// Color themes
+function applyGrad(g){document.documentElement.style.setProperty('--grad',g);try{localStorage.setItem('gto-grad',g)}catch(e){}}
+try{const g=localStorage.getItem('gto-grad');if(g)document.documentElement.style.setProperty('--grad',g)}catch(e){}
+document.querySelectorAll('.theme-dot').forEach(b=>b.onclick=()=>applyGrad(b.dataset.grad));
+// Fav team
+const _ft=$('favTeam'),_ftb=$('favTeamBtn');
+if(_ft){try{_ft.value=localStorage.getItem('gto-fav-team')||''}catch(e){}}
+if(_ftb)_ftb.onclick=async()=>{try{localStorage.setItem('gto-fav-team',_ft.value.trim())}catch(e){}
+ if('Notification' in window&&Notification.permission==='default')await Notification.requestPermission();
+ _ftb.textContent='✅ تحفظ';setTimeout(()=>_ftb.textContent='حفظ وتنبيه',2000);loadMatches(0,true)};
+// Match modal close
+const _mm=$('matchModal');if(_mm){$('mmClose').onclick=()=>_mm.classList.remove('show');_mm.onclick=e=>{if(e.target===_mm)_mm.classList.remove('show')}};
+// Episode calendar + watchlist on favs page
+async function loadEpCalendar(){
+ const box=$('epCalendar');if(!box)return;
+ const tvFavs=getFavs().filter(f=>f.type==='tv').slice(0,10);
+ const wl=getWatchlist();
+ let html='';
+ if(wl.length)html+='<div class="sec-head" style="padding:10px 0"><h3>🔖 بغيت نشوفها ('+wl.length+')</h3></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
+  +wl.map(w=>'<button class="chip" onclick="openDetail(\''+w.type+'\','+w.id+')">'+esc(w.title||w.id)+'</button>').join('')+'</div>';
+ if(tvFavs.length){
+  const rows=[];
+  for(const f of tvFavs){try{const d=await tmdb('/tv/'+f.id);const nx=d.next_episode_to_air;
+   if(nx)rows.push('<div style="padding:9px 0;border-top:1px solid var(--stroke);font-size:13.5px">📺 <b>'+esc(d.name||'')+'</b> — حلقة '+nx.episode_number+' بتاريخ <b>'+esc(nx.air_date||'')+'</b></div>')}catch(e){}}
+  if(rows.length)html+='<div class="sec-head" style="padding:10px 0"><h3>🗓️ الحلقات القادمة</h3></div>'+rows.join('');
+ }
+ box.innerHTML=html;
+}
 renderStats();
 setInterval(()=>{if(currentPage==='matches'&&matchOff===0&&!document.hidden)loadMatches(0,true)},60000);
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
+<div id="matchModal"><div class="box"><button class="retry-btn" id="mmClose" style="float:left">✕ إغلاق</button><div id="mmBody"></div></div></div>
 </body>
 </html>
