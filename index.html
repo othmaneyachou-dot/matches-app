@@ -353,7 +353,7 @@ input[type=search]::-webkit-search-cancel-button{display:none}
   <div style="display:flex;gap:8px;margin-top:10px"><input id="favTeam" type="text" placeholder="مثال: Barcelona" style="flex:1;padding:11px 14px;border-radius:999px;border:1px solid var(--stroke);background:var(--panel2);color:var(--text)"><button class="retry-btn" id="favTeamBtn">حفظ وتنبيه</button></div></div>
 </div>
 
-<div id="page-channels" class="page"><h2 class="page-title">📡 قنوات مجانية</h2><input id="chSearch" type="search" placeholder="🔍 ابحث عن قناة..." aria-label="بحث القنوات" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #26304d;background:#0d1322;color:#fff;margin-bottom:10px"><div class="chips" id="chChips"></div><p id="chCount" style="color:#94a3b8;font-size:13px;margin:4px 0 10px"></p><div class="grid" id="chGrid"></div><button id="chMore" class="btn" style="display:none;margin:14px auto">تحميل المزيد من القنوات</button></div>
+<div id="page-channels" class="page"><h2 class="page-title">📡 قنوات مجانية</h2><input id="chSearch" type="search" placeholder="🔍 ابحث عن قناة..." aria-label="بحث القنوات" style="width:100%;padding:12px 14px;border-radius:12px;border:1px solid #26304d;background:#0d1322;color:#fff;margin-bottom:10px"><div class="chips" id="chCountries"></div><div class="chips" id="chChips"></div><p id="chCount" style="color:#94a3b8;font-size:13px;margin:4px 0 10px"></p><div class="grid" id="chGrid"></div><button id="chMore" class="btn" style="display:none;margin:14px auto">تحميل المزيد من القنوات</button></div>
 <div id="page-favs" class="page"><h2 class="page-title">❤ المفضلة</h2><div id="epCalendar" style="padding:0 18px"></div><div class="grid" id="favGrid"></div></div>
 
 <div id="page-help" class="page"><h2 class="page-title">مساعدة</h2>
@@ -574,6 +574,19 @@ async function loadHome(){
    $('heroFav').onclick=()=>toggleFav(b.id,bt);
   }
   box.innerHTML='';
+  (async()=>{try{
+   const strip=document.createElement('div');strip.innerHTML='<div class="sec-head"><h3>⚽ مباريات اليوم</h3></div><div id="homeMatches" style="display:flex;gap:10px;overflow-x:auto;padding:0 18px 8px"></div>';
+   box.insertBefore(strip,box.firstChild);
+   const leagues=['mar.1','eng.1','esp.1','uefa.champions'];
+   const all=await Promise.all(leagues.map(l=>fetchJSON('https://site.api.espn.com/apis/site/v2/sports/soccer/'+l+'/scoreboard',12000).catch(()=>null)));
+   const evs=all.flatMap(d=>d&&d.events||[]).slice(0,12);const hm=$('homeMatches');if(!hm)return;
+   if(!evs.length){hm.innerHTML='<span style="color:var(--muted);font-size:13px">لا مباريات اليوم في الدوريات الكبرى</span>';return}
+   evs.forEach(ev=>{const comp=ev.competitions&&ev.competitions[0];if(!comp)return;const cs=comp.competitors||[];
+    const card=document.createElement('button');card.className='ch-card';card.style.cssText='min-width:210px;text-align:center';
+    const t=new Date(ev.date).toLocaleTimeString('ar-MA',{hour:'2-digit',minute:'2-digit',timeZone:'Africa/Casablanca'});
+    card.innerHTML=cs.map(c=>'<div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(c.team.shortDisplayName||c.team.displayName)+'</span><b>'+esc(c.score||'')+'</b></div>').join('')+'<div class="cat-name">'+esc(ev.status&&ev.status.type&&ev.status.type.shortDetail||t)+'</div>';
+    card.onclick=()=>showPage('matches');hm.appendChild(card)});
+  }catch(e){}})();
   const c=makeContinueRail();if(c)box.appendChild(c);
   box.appendChild(makeRail('🔥 ترند',(tr.results||[]).filter(x=>x.media_type!=='person'),'movie'));
   box.appendChild(makeRail('⭐ أنمي',pa.results||[],'tv'));
@@ -996,7 +1009,27 @@ async function loadChannelPlaylist(){
  chPlaylistLoading=false;
  if(currentPage==='channels')loadPage('channels');
 }
-function renderChannelChips(){
+const CH_COUNTRIES=[['ma','🇲🇦 المغرب'],['eg','🇪🇬 مصر'],['sa','🇸🇦 السعودية'],['dz','🇩🇿 الجزائر'],['tn','🇹🇳 تونس'],['ae','🇦🇪 الإمارات'],['qa','🇶🇦 قطر'],['jo','🇯🇴 الأردن'],['lb','🇱🇧 لبنان'],['iq','🇮🇶 العراق'],['tr','🇹🇷 تركيا']];
+const chCountryLoaded={};
+async function loadCountryChannels(code){
+ if(chCountryLoaded[code])return;chCountryLoaded[code]=true;
+ try{
+  const txt=await (await fetch('https://iptv-org.github.io/iptv/countries/'+code+'.m3u')).text();
+  const pay=/(bein|osn|tod|shahid|netflix|disney|hbo|canal\+|dazn|sky sports|ssc)/i;
+  let meta=null;const seen=new Set(allChannels.map(c=>c.name.toLowerCase()));
+  for(const line of txt.split('\n')){
+   if(line.startsWith('#EXTINF')){const name=(line.split(',').pop()||'').trim();const logo=(line.match(/tvg-logo="([^"]*)"/)||[])[1]||'';meta={name,logo}}
+   else if(meta&&line.trim().startsWith('https://')){const url=line.trim();
+    if(meta.name&&!pay.test(meta.name)&&!seen.has(meta.name.toLowerCase())){seen.add(meta.name.toLowerCase());allChannels.push({name:meta.name,cat:'country:'+code,url,logo:meta.logo})}
+    meta=null}
+  }
+ }catch(e){}
+ if(currentPage==='channels'){renderChannelChips();renderChannels(activeChannelCat)}
+}
+function renderCountryChips(){
+ renderChips('chCountries',CH_COUNTRIES.map(([code,name])=>({name,id:'country:'+code})),activeChannelCat,async id=>{activeChannelCat=id;chShown=120;$('chCount').textContent='جارٍ تحميل قنوات البلد...';await loadCountryChannels(id.slice(8));renderCountryChips();renderChannelChips();renderChannels(id)});
+}
+function renderChannelChips(){renderCountryChips();
  const counts={};allChannels.forEach(c=>counts[c.cat]=(counts[c.cat]||0)+1);
  const cats=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,16);
  const list=[{name:'الكل ('+allChannels.length+')',id:'All'},{name:'♥ مفضلتي ('+chFavs.length+')',id:'fav'},...cats.map(c=>({name:c+' ('+counts[c]+')',id:c}))];
