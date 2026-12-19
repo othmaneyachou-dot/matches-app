@@ -797,12 +797,12 @@ async function loadManga(reset){
  try{
   await loadMangaTags();
   const q=($('mgSearch')?$('mgSearch').value:'').trim()||searchEl.value.trim();
-  let url=MANGA_API+'/manga?limit=60&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&hasAvailableChapters=true&availableTranslatedLanguage[]=ar';
+  let url=MANGA_API+'/manga?limit=60&offset='+mangaOffset+'&includes[]=cover_art&contentRating[]=safe&contentRating[]=suggestive&contentRating[]=erotica&hasAvailableChapters=true&translatedLanguage[]=ar';
   if(q)url+='&title='+encodeURIComponent(q)+'&order[relevance]=desc';
   else{
    if(activeMangaCat==='popular')url+='&order[followedCount]=desc';
    else if(activeMangaCat==='latest')url+='&order[latestUploadedChapter]=desc';
-   else if(activeMangaCat==='arabic')url+='&translatedLanguage[]=ar&order[followedCount]=desc';
+   else if(activeMangaCat==='arabic')url+='&order[followedCount]=desc';
    else if(activeMangaCat.startsWith('demo:'))url+='&publicationDemographic[]='+activeMangaCat.slice(5)+'&order[followedCount]=desc';
    else{const tid=mangaTagId(activeMangaCat);url+=(tid?'&includedTags[]='+tid:'')+'&order[followedCount]=desc'}
   }
