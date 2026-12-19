@@ -999,7 +999,7 @@ function renderChannels(cat){
   :'جارٍ تحميل مئات القنوات المجانية...';
  list.slice(0,chShown).forEach(c=>{
   const d=document.createElement('button');d.className='ch-card';
-  d.innerHTML='<span class="live-dot">LIVE</span><span class="ch-fav" role="button" aria-label="مفضلة" style="float:left;font-size:16px;color:'+(chFavs.includes(c.name)?'#ec4899':'#64748b')+'">♥</span>'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" loading="lazy" style="width:54px;height:54px;object-fit:contain;margin:6px auto;display:block" onerror="this.remove()">':'')+'<div class="name">'+esc(c.name)+'</div><div class="cat-name">'+esc(c.note||(c.cat+' • بث مجاني'))+(c.link?' ↗':'')+'</div>';
+  d.innerHTML=(c.cat==='منصات مجانية'?'':'<span class="live-dot">LIVE</span>')+'<span class="ch-fav" role="button" aria-label="مفضلة" style="float:left;font-size:16px;color:'+(chFavs.includes(c.name)?'#ec4899':'#64748b')+'">♥</span>'+(c.logo?'<img src="'+esc(c.logo)+'" alt="" loading="lazy" style="width:54px;height:54px;object-fit:contain;margin:6px auto;display:block" onerror="this.remove()">':'')+'<div class="name">'+esc(c.name)+'</div><div class="cat-name">'+esc(c.note||(c.cat+' • بث مجاني'))+(c.link?' ↗':'')+'</div>';
   d.onclick=()=>{if(c.link)window.open(c.link,'_blank','noopener');else playDirect(c.url,c.name)};
   const fv=d.querySelector('.ch-fav');if(fv)fv.onclick=e=>{e.stopPropagation();toggleChFav(c.name);renderChannelChips();renderChannels(activeChannelCat)};
   b.appendChild(d);
