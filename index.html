@@ -1182,24 +1182,33 @@ function pitchHTML(rosters){
    if(a.startsWith('R')||a.endsWith('-R'))return 2;
    return 1;
   };
-  const rowsMap={};
-  starters.forEach(p=>{const l=lineOf(p);(rowsMap[l]=rowsMap[l]||[]).push(p)});
-  const lineKeys=Object.keys(rowsMap).map(Number).sort((a,b)=>a-b);
+  const rank=p=>{
+   const a=(p.position?.abbreviation||'').toUpperCase();
+   const order=['LB','LWB','CD-L','CB-L','CD','CB','CD-R','CB-R','RB','RWB','LM','LW','DM','CDM','CM','AM','CAM','RM','RW','F','ST','CF'];
+   const i=order.indexOf(a);return i<0?50:i;
+  };
+  const sorted=[...starters].sort((a,b)=>lineOf(a)-lineOf(b)||rank(a)-rank(b));
+  const formationLines=String(team.formation||'').split('-').map(n=>parseInt(n)||0).filter(Boolean);
+  let chunks=[];
+  if(formationLines.length&&formationLines.reduce((a,b)=>a+b,1)===sorted.length){
+   let i=0;[1,...formationLines].forEach(c=>{chunks.push(sorted.slice(i,i+c));i+=c});
+  }else{
+   const rowsMap={};sorted.forEach(p=>{const l=lineOf(p);(rowsMap[l]=rowsMap[l]||[]).push(p)});
+   chunks=Object.keys(rowsMap).map(Number).sort((a,b)=>a-b).map(k=>rowsMap[k]);
+  }
   let out='';
-  lineKeys.forEach((lk,ri)=>{
-   const row=rowsMap[lk].sort((a,b)=>sideOf(a)-sideOf(b)||String(a.athlete?.displayName).localeCompare(String(b.athlete?.displayName)));
-   const frac=lineKeys.length>1?ri/(lineKeys.length-1):0;
-   const y=topHalf?(4.5+frac*42):(95.5-frac*42);
+  chunks.forEach((row,ri)=>{
+   const frac=chunks.length>1?ri/(chunks.length-1):0;
+   const y=topHalf?(4.5+frac*40):(95.5-frac*40);
    row.forEach((p,i)=>{
     const x=row.length===1?50:(11+(78*i/(row.length-1)));
     const name=p.athlete?.shortName||p.athlete?.displayName||'';
     const last=name.split(' ').slice(-1)[0]||name;
     const ini=(p.athlete?.displayName||'?').split(' ').map(w=>w[0]).slice(0,2).join('');
-    const face='';
     const rt=playerRating(p);
     out+='<div class="pl" data-player="'+esc(p.athlete?.displayName||'')+'" style="left:'+x+'%;top:'+y+'%">'
      +'<span class="rt" style="background:'+ratingColor(rt)+'">'+rt.toFixed(1)+'</span>'
-     +'<div class="face">'+(face?'<img src="'+esc(face)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;ini&quot;>'+esc(ini)+'</div>\'">':'<div class="ini">'+esc(ini)+'</div>')+'</div>'
+     +'<div class="face"><div class="ini">'+esc(ini)+'</div></div>'
      +'<div class="nm">'+esc(last)+'</div><div class="pos">'+esc(p.position?.abbreviation||'')+(p.jersey?' • '+esc(p.jersey):'')+'</div></div>';
    });
   });
@@ -1212,7 +1221,7 @@ function pitchHTML(rosters){
 
 async function fillPlayerFaces(root){
  const els=[...root.querySelectorAll('.pl[data-player]')];
- let cache={};try{cache=JSON.parse(localStorage.getItem('gto-faces')||'{}')}catch(e){}
+ let cache={};try{cache=JSON.parse(localStorage.getItem('gto-faces2')||'{}')}catch(e){}
  for(const el of els){
   const name=el.dataset.player;if(!name)continue;
   let url=cache[name];
@@ -1222,8 +1231,8 @@ async function fillPlayerFaces(root){
     const pl=(d.player||[])[0];
     url=pl?(pl.strCutout||pl.strThumb||''):'';
    }catch(e){url=''}
-   cache[name]=url;
-   try{localStorage.setItem('gto-faces',JSON.stringify(cache))}catch(e){}
+   if(url){cache[name]=url;try{localStorage.setItem('gto-faces2',JSON.stringify(cache))}catch(e){}}
+   await new Promise(r=>setTimeout(r,320));
   }
   if(url){const f=el.querySelector('.face');if(f)f.innerHTML='<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.remove()">'}
  }
