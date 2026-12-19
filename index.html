@@ -1195,9 +1195,9 @@ function pitchHTML(rosters){
     const name=p.athlete?.shortName||p.athlete?.displayName||'';
     const last=name.split(' ').slice(-1)[0]||name;
     const ini=(p.athlete?.displayName||'?').split(' ').map(w=>w[0]).slice(0,2).join('');
-    const face=p.athlete?.id?'https://a.espncdn.com/i/headshots/soccer/players/full/'+p.athlete.id+'.png':'';
+    const face='';
     const rt=playerRating(p);
-    out+='<div class="pl" style="left:'+x+'%;top:'+y+'%">'
+    out+='<div class="pl" data-player="'+esc(p.athlete?.displayName||'')+'" style="left:'+x+'%;top:'+y+'%">'
      +'<span class="rt" style="background:'+ratingColor(rt)+'">'+rt.toFixed(1)+'</span>'
      +'<div class="face">'+(face?'<img src="'+esc(face)+'" alt="" loading="lazy" onerror="this.outerHTML=\'<div class=&quot;ini&quot;>'+esc(ini)+'</div>\'">':'<div class="ini">'+esc(ini)+'</div>')+'</div>'
      +'<div class="nm">'+esc(last)+'</div><div class="pos">'+esc(p.position?.abbreviation||'')+(p.jersey?' • '+esc(p.jersey):'')+'</div></div>';
@@ -1208,6 +1208,25 @@ function pitchHTML(rosters){
  return '<div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;padding:0 4px"><span>'+esc(away?.team?.displayName||'')+' ('+esc(away?.formation||'')+')</span><span>'+esc(home?.team?.displayName||'')+' ('+esc(home?.formation||'')+')</span></div>'
   +'<div class="pitch"><div class="circle"></div><div class="box-t"></div><div class="box-b"></div>'
   +place(away,true)+place(home,false)+'</div>';
+}
+
+async function fillPlayerFaces(root){
+ const els=[...root.querySelectorAll('.pl[data-player]')];
+ let cache={};try{cache=JSON.parse(localStorage.getItem('gto-faces')||'{}')}catch(e){}
+ for(const el of els){
+  const name=el.dataset.player;if(!name)continue;
+  let url=cache[name];
+  if(url===undefined){
+   try{
+    const d=await fetchJSON('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?p='+encodeURIComponent(name),8000);
+    const pl=(d.player||[])[0];
+    url=pl?(pl.strCutout||pl.strThumb||''):'';
+   }catch(e){url=''}
+   cache[name]=url;
+   try{localStorage.setItem('gto-faces',JSON.stringify(cache))}catch(e){}
+  }
+  if(url){const f=el.querySelector('.face');if(f)f.innerHTML='<img src="'+esc(url)+'" alt="" loading="lazy" onerror="this.remove()">'}
+ }
 }
 async function openMatchDetails(ev,leagueName,home,away,center,meta){
  const modal=$('matchModal'),body=$('mmBody');modal.classList.add('show');
@@ -1239,7 +1258,7 @@ async function openMatchDetails(ev,leagueName,home,away,center,meta){
    html+=subs;
   }
   if(!goals.length&&!lineups.length)html+='<div class="empty">لا توجد تفاصيل إضافية لهذه المباراة بعد — التشكيلة تظهر عادة قبل الانطلاق بساعة.</div>';
-  body.innerHTML=html;
+  body.innerHTML=html;fillPlayerFaces(body);
  }catch(e){body.innerHTML='<div class="empty">تعذر تحميل تفاصيل المباراة.</div>'}
 }
 function notifyFavTeam(items){
