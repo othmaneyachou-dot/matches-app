@@ -78,12 +78,7 @@ jobs:
             "name": "gto-native-player",
             "version": "1.0.0",
             "description": "GTO Native ExoPlayer Plugin",
-            "cordova": {
-              "id": "gto-native-player",
-              "platforms": ["android"]
-            },
-            "keywords": ["cordova", "exoplayer", "gto"],
-            "author": "GTO",
+            "cordova": { "id": "gto-native-player", "platforms": ["android"] },
             "license": "MIT"
           }
           EOF
@@ -168,11 +163,10 @@ jobs:
               if (sub != null && !sub.isEmpty()) {
                 String mime = sub.toLowerCase().contains(".vtt") ? "text/vtt" : "application/x-subrip";
                 MediaItem.SubtitleConfiguration sc = new MediaItem.SubtitleConfiguration.Builder(Uri.parse(sub))
-                  .setMimeType(mime).setLanguage("ar").setLabel("العربية").setSelectionFlags(C.SELECTION_FLAG_DEFAULT).build();
+                  .setMimeType(mime).setLanguage("ar").setSelectionFlags(C.SELECTION_FLAG_DEFAULT).build();
                 mb.setSubtitleConfigurations(Collections.singletonList(sc));
               }
               player.setMediaItem(mb.build());
-              player.setTrackSelectionParameters(player.getTrackSelectionParameters().buildUpon().setPreferredTextLanguage("ar").setSelectUndeterminedTextLanguage(true).build());
               player.prepare();
               player.play();
             }
